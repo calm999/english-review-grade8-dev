@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=21-dev';
+const DATA_URL = './units_data.json?v=22-dev';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -34,6 +34,7 @@ const state = {
   lineMicFeedback: {},
   activeLineMicKey: null,
   syncSliceStopAt: null,
+  syncDockObserver: null,
   vocabFilter: 'all',
   vocabPosFilter: 'all',
   vocabSearch: '',
@@ -2668,10 +2669,42 @@ function renderReadingViewHtml(reading) {
   `;
 }
 
+function renderSyncFloatingDockHtml(audioDuration = '') {
+  const rateLabel = state.dialogueRate === 0.6 ? '0.6x' : state.dialogueRate === 0.75 ? '0.75x' : '1.0x';
+  return `
+    <div class="sync-floating-dock" id="syncFloatingDock" role="region" aria-label="التحكم السريع بالصوت">
+      <button type="button" class="sync-float-play-btn" id="syncFloatPlayBtn">▶ تشغيل</button>
+      <div class="sync-float-meta">
+        <span class="sync-float-dot" aria-hidden="true"></span>
+        <span class="sync-float-time ltr" dir="ltr" id="syncFloatTime">0:00${audioDuration ? ` / ${escapeHtml(audioDuration)}` : ''}</span>
+      </div>
+      <div class="sync-float-actions">
+        <button type="button" class="sync-float-mini-btn" id="syncFloatBackBtn" title="رجوع 5 ثوانٍ" aria-label="رجوع 5 ثوانٍ">⏪ 5ث</button>
+        <button type="button" class="sync-float-mini-btn ltr" dir="ltr" id="syncFloatSpeedBtn" title="تغيير سرعة الصوت" aria-label="تغيير سرعة الصوت">${rateLabel}</button>
+      </div>
+    </div>
+  `;
+}
+
 function bindInteractiveSyncReader(container, unit) {
+  if (state.syncDockObserver) {
+    try {
+      state.syncDockObserver.disconnect();
+    } catch {
+      // ignore
+    }
+    state.syncDockObserver = null;
+  }
+
   const shell = container.querySelector('.sync-reader-shell');
+  const audioBar = container.querySelector('[data-sync-audio-bar]');
   const audioEl = container.querySelector('#syncReaderAudio');
   const mainPlayBtn = container.querySelector('#syncMainPlayBtn');
+  const floatingDock = container.querySelector('#syncFloatingDock');
+  const floatPlayBtn = container.querySelector('#syncFloatPlayBtn');
+  const floatTime = container.querySelector('#syncFloatTime');
+  const floatBackBtn = container.querySelector('#syncFloatBackBtn');
+  const floatSpeedBtn = container.querySelector('#syncFloatSpeedBtn');
   const nowStatus = container.querySelector('#syncNowStatus');
   const nowText = container.querySelector('#syncNowText');
   const syncItems = [...container.querySelectorAll('[data-sync-item]')];
@@ -2680,6 +2713,32 @@ function bindInteractiveSyncReader(container, unit) {
 
   let lastHighlightedEl = null;
   state.syncSliceStopAt = null;
+
+  const updateFloatTimeDisplay = () => {
+    if (!floatTime || !audioEl) return;
+    const cur = formatClockSec(audioEl.currentTime || 0);
+    const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? formatClockSec(audioEl.duration) : '';
+    floatTime.textContent = dur ? `${cur} / ${dur}` : cur;
+  };
+
+  const syncPlayButtonsUI = (isPlaying, ended = false) => {
+    if (mainPlayBtn) {
+      mainPlayBtn.classList.toggle('is-playing', isPlaying);
+      mainPlayBtn.textContent = isPlaying
+        ? '⏸ إيقاف مؤقت'
+        : ended
+          ? '▶ إعادة التشغيل'
+          : '▶ متابعة مع التحديد';
+    }
+    if (floatPlayBtn) {
+      floatPlayBtn.classList.toggle('is-playing', isPlaying);
+      floatPlayBtn.textContent = isPlaying ? '⏸ إيقاف' : ended ? '▶ إعادة' : '▶ تشغيل';
+    }
+    if (floatingDock) {
+      floatingDock.classList.toggle('is-playing', isPlaying);
+    }
+    if (nowStatus) nowStatus.classList.toggle('is-live', isPlaying);
+  };
 
   const applyRate = (rate) => {
     state.dialogueRate = rate;
@@ -2696,7 +2755,26 @@ function bindInteractiveSyncReader(container, unit) {
     container.querySelectorAll('[data-sync-speed]').forEach((b) => {
       b.classList.toggle('active', Number(b.dataset.syncSpeed) === rate);
     });
+    if (floatSpeedBtn) {
+      floatSpeedBtn.textContent = rate === 0.6 ? '0.6x' : rate === 0.75 ? '0.75x' : '1.0x';
+    }
   };
+
+  // إظهار الزر العائم تلقائياً فور اختفاء زر التشغيل العلوي أثناء النزول في الصفحة
+  const observeTarget = mainPlayBtn || audioBar;
+  if (floatingDock && observeTarget && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const scrolledPast = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        floatingDock.classList.toggle('is-visible', scrolledPast);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(observeTarget);
+    state.syncDockObserver = observer;
+  }
 
   if (audioEl) {
     applyRate(state.dialogueRate);
@@ -2740,6 +2818,7 @@ function bindInteractiveSyncReader(container, unit) {
 
     const updateHighlight = () => {
       const t = audioEl.currentTime || 0;
+      updateFloatTimeDisplay();
 
       // إيقاف تلقائي عند انتهاء تكرار جملة واحدة فقط
       if (state.syncSliceStopAt !== null && t >= state.syncSliceStopAt) {
@@ -2765,6 +2844,18 @@ function bindInteractiveSyncReader(container, unit) {
       }
     };
 
+    const toggleMainPlayback = () => {
+      state.syncSliceStopAt = null;
+      if (audioEl.paused) {
+        stopListening();
+        stopAllPlayback(audioEl);
+        audioEl.playbackRate = state.dialogueRate;
+        audioEl.play().catch(() => showToast('تعذر تشغيل الصوت، اضغط على زر التشغيل في المشغل.'));
+      } else {
+        audioEl.pause();
+      }
+    };
+
     const jumpAndPlay = (startSec, stopAtSec = null) => {
       stopListening();
       stopAllPlayback(audioEl);
@@ -2774,6 +2865,7 @@ function bindInteractiveSyncReader(container, unit) {
       // تفعيل التحديد فوراً لحظة الضغط حتى قبل اكتمال تحميل الصوت
       highlightByTime(targetSec + 0.05);
       if (nowText) nowText.textContent = `جاري التشغيل • ${formatClockSec(targetSec)}`;
+      if (floatTime) floatTime.textContent = formatClockSec(targetSec);
       const doSeekAndPlay = () => {
         try {
           audioEl.currentTime = targetSec;
@@ -2782,6 +2874,7 @@ function bindInteractiveSyncReader(container, unit) {
         }
         audioEl.play().catch(() => {});
         highlightByTime(targetSec + 0.05);
+        updateFloatTimeDisplay();
       };
       if (audioEl.readyState >= 1) {
         doSeekAndPlay();
@@ -2791,35 +2884,26 @@ function bindInteractiveSyncReader(container, unit) {
       }
     };
 
+    audioEl.addEventListener('loadedmetadata', updateFloatTimeDisplay);
+
     audioEl.addEventListener('play', () => {
       stopListening();
       stopAllPlayback(audioEl);
       audioEl.playbackRate = state.dialogueRate;
-      if (mainPlayBtn) {
-        mainPlayBtn.classList.add('is-playing');
-        mainPlayBtn.textContent = '⏸ إيقاف مؤقت';
-      }
-      if (nowStatus) nowStatus.classList.add('is-live');
+      syncPlayButtonsUI(true, false);
       updateHighlight();
     });
 
     audioEl.addEventListener('pause', () => {
-      if (mainPlayBtn) {
-        mainPlayBtn.classList.remove('is-playing');
-        mainPlayBtn.textContent = '▶ متابعة مع التحديد';
-      }
-      if (nowStatus) nowStatus.classList.remove('is-live');
+      syncPlayButtonsUI(false, false);
       if (nowText) nowText.textContent = `متوقف • ${formatClockSec(audioEl.currentTime)}`;
+      updateFloatTimeDisplay();
     });
 
     audioEl.addEventListener('ended', () => {
       state.syncSliceStopAt = null;
       lastHighlightedEl = null;
-      if (mainPlayBtn) {
-        mainPlayBtn.classList.remove('is-playing');
-        mainPlayBtn.textContent = '▶ إعادة التشغيل';
-      }
-      if (nowStatus) nowStatus.classList.remove('is-live');
+      syncPlayButtonsUI(false, true);
       if (nowText) nowText.textContent = 'انتهى التسجيل ✓';
       syncItems.forEach((it) => {
         it.classList.remove('is-reading');
@@ -2833,16 +2917,26 @@ function bindInteractiveSyncReader(container, unit) {
     audioEl.addEventListener('timeupdate', updateHighlight);
     audioEl.addEventListener('seeked', updateHighlight);
 
-    mainPlayBtn?.addEventListener('click', () => {
-      state.syncSliceStopAt = null;
-      if (audioEl.paused) {
-        stopListening();
-        stopAllPlayback(audioEl);
-        audioEl.playbackRate = state.dialogueRate;
-        audioEl.play().catch(() => showToast('تعذر تشغيل الصوت، اضغط على زر التشغيل في المشغل.'));
-      } else {
-        audioEl.pause();
+    mainPlayBtn?.addEventListener('click', toggleMainPlayback);
+    floatPlayBtn?.addEventListener('click', toggleMainPlayback);
+
+    floatBackBtn?.addEventListener('click', () => {
+      const nextTime = Math.max(0, (audioEl.currentTime || 0) - 5);
+      try {
+        audioEl.currentTime = nextTime;
+      } catch {
+        // ignore
       }
+      updateHighlight();
+    });
+
+    floatSpeedBtn?.addEventListener('click', () => {
+      const order = [1, 0.75, 0.6];
+      const nextIdx = (order.indexOf(state.dialogueRate) + 1) % order.length;
+      const rate = order[nextIdx];
+      applyRate(rate);
+      const label = rate === 0.6 ? 'بطيء جداً (0.6x)' : rate === 0.75 ? 'بطيء (0.75x)' : 'عادي (1.0x)';
+      showToast(`سرعة الصوت: ${label}`);
     });
 
     container.querySelectorAll('[data-jump-sec]').forEach((btn) => {
@@ -3018,12 +3112,16 @@ function renderConversationSection() {
   `;
 
   let bodyHtml = '';
+  let activeDuration = '';
   if (state.convSubTab === 'listen_discuss' && unit.listenDiscuss) {
     bodyHtml = renderListenDiscussViewHtml(unit.listenDiscuss);
+    activeDuration = unit.listenDiscuss.audioDuration || '';
   } else if (state.convSubTab === 'reading' && unit.reading) {
     bodyHtml = renderReadingViewHtml(unit.reading);
+    activeDuration = unit.reading.audioDuration || '';
   } else if (unit.conversation) {
     bodyHtml = renderConversationViewHtml(unit, unit.conversation);
+    activeDuration = unit.conversation.audioDuration || '';
   }
 
   const shellClasses = [
@@ -3038,6 +3136,7 @@ function renderConversationSection() {
     ${switcherHtml}
     <div class="${shellClasses}">
       ${bodyHtml}
+      ${renderSyncFloatingDockHtml(activeDuration)}
     </div>
   `;
 
