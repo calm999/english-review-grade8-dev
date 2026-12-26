@@ -8,6 +8,7 @@
     "version": "2.0-dev",
     "companyName": "AMZ Labs",
     "feedbackEmail": "c.ahmad2030@gmail.com",
+    "newsletterSheetWebhookUrl": "",
     "supabaseUrl": "https://qvdgtvhrqqcotyhonpyk.supabase.co",
     "supabaseAnonKey": "sb_publishable_z1NxN5zWdYUuczViv-ObUg_qOjo4a9i"
   },

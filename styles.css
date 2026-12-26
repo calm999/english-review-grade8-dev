@@ -1032,9 +1032,97 @@ code {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.unit-tabs-5 {
+  position: relative;
+  top: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.unit-tabs-5 .tab-btn:first-child {
+  grid-column: 1 / -1;
+}
+
+.extras-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.extras-section-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.extras-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.extras-section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--brand);
+}
+
+.extras-section-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.extras-rule-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.extras-rule-group:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.extras-rule-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.extras-rule-heading strong {
+  font-size: 0.92rem;
+  color: var(--ink-primary);
+}
+
+.extras-rule-heading .ltr {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
 @media (min-width: 640px) {
   .unit-tabs-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .unit-tabs-5 {
+    position: sticky;
+    top: 65px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .unit-tabs-5 .tab-btn:first-child {
+    grid-column: auto;
   }
 }
 

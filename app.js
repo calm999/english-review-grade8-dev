@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=20-dev';
+const DATA_URL = './units_data.json?v=21-dev';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -25,7 +25,7 @@ const state = {
   data: null,
   progress: loadProgress(),
   currentUnitId: null,
-  currentTab: 'vocab',
+  currentTab: 'conversation',
   convSubTab: 'listen_discuss',
   showArabicInSync: true,
   autoScrollSync: true,
@@ -108,10 +108,12 @@ const el = {
   tabCountVocab: document.getElementById('tabCountVocab'),
   tabCountGrammar: document.getElementById('tabCountGrammar'),
   tabCountConversation: document.getElementById('tabCountConversation'),
+  tabCountExtras: document.getElementById('tabCountExtras'),
   tabCountQuiz: document.getElementById('tabCountQuiz'),
   panelVocab: document.getElementById('panelVocab'),
   panelGrammar: document.getElementById('panelGrammar'),
   panelConversation: document.getElementById('panelConversation'),
+  panelExtras: document.getElementById('panelExtras'),
   panelQuiz: document.getElementById('panelQuiz'),
 
   speechUnsupportedBanner: document.getElementById('speechUnsupportedBanner'),
@@ -129,6 +131,7 @@ const el = {
   grammarBookAudioBox: document.getElementById('grammarBookAudioBox'),
   grammarList: document.getElementById('grammarList'),
   conversationContainer: document.getElementById('conversationContainer'),
+  extrasContainer: document.getElementById('extrasContainer'),
   quizContainer: document.getElementById('quizContainer'),
 
   resourcesModal: document.getElementById('resourcesModal'),
@@ -1126,7 +1129,21 @@ function getPosLabelAr(pos) {
   return map[pos] || pos;
 }
 
-function openUnit(unitId, tab = 'vocab') {
+function countUnitExtraResources(unit) {
+  if (!unit) return 0;
+  let total = 0;
+  (unit.grammar || []).forEach((g) => {
+    total += (g.videos || []).length;
+    const links = g.searchLinks || {};
+    if (links.googleAr) total += 1;
+    if (links.googleEn) total += 1;
+    if (links.youtube) total += 1;
+  });
+  total += (unit.conversation?.videos || []).length;
+  return total;
+}
+
+function openUnit(unitId, tab = 'conversation') {
   const unit = (state.data?.units || []).find((u) => u.id === unitId);
   if (!unit) return;
 
@@ -1135,6 +1152,7 @@ function openUnit(unitId, tab = 'vocab') {
 
   state.currentUnitId = unitId;
   state.currentTab = tab;
+  state.convSubTab = 'listen_discuss';
   state.vocabFilter = 'all';
   state.vocabPosFilter = 'all';
   state.vocabSearch = '';
@@ -1165,7 +1183,10 @@ function openUnit(unitId, tab = 'vocab') {
   if (el.tabCountConversation) {
     const lessonCount =
       (unit.listenDiscuss ? 1 : 0) + (unit.conversation ? 1 : 0) + (unit.reading ? 1 : 0);
-    el.tabCountConversation.textContent = String(lessonCount || (unit.conversation?.videos || []).length);
+    el.tabCountConversation.textContent = String(lessonCount || 1);
+  }
+  if (el.tabCountExtras) {
+    el.tabCountExtras.textContent = String(countUnitExtraResources(unit));
   }
   el.tabCountQuiz.textContent = String((unit.quiz || []).length);
 
@@ -1199,14 +1220,16 @@ function switchUnitTab(tabName) {
     btn.setAttribute('aria-selected', String(isActive));
   });
 
+  el.panelConversation?.classList.toggle('hidden', tabName !== 'conversation');
   el.panelVocab.classList.toggle('hidden', tabName !== 'vocab');
   el.panelGrammar.classList.toggle('hidden', tabName !== 'grammar');
-  el.panelConversation?.classList.toggle('hidden', tabName !== 'conversation');
+  el.panelExtras?.classList.toggle('hidden', tabName !== 'extras');
   el.panelQuiz.classList.toggle('hidden', tabName !== 'quiz');
 
+  if (tabName === 'conversation') renderConversationSection();
   if (tabName === 'vocab') renderVocabList();
   if (tabName === 'grammar') renderGrammarList();
-  if (tabName === 'conversation') renderConversationSection();
+  if (tabName === 'extras') renderExtrasSection();
   if (tabName === 'quiz') renderQuizSection();
 }
 
@@ -1246,42 +1269,13 @@ function renderVocabList() {
 
   if (el.vocabBookAudioBox && state.renderedVocabAudioUnitId !== unit.id) {
     state.renderedVocabAudioUnitId = unit.id;
-    const vocabTracks = getUnitAudioTracks(unit, ['pronunciation', 'listen_discuss']);
-    const interactiveCta = unit.listenDiscuss
-      ? `
-        <div class="vocab-interactive-cta">
-          <div class="vocab-interactive-cta-text">
-            <strong>✨ الاستماع والمناقشة والمحادثة والقراءة بالصور والتحديد المباشر</strong>
-            <span>تابع نص الكتاب وصور الشخصيات والمشاهد مع التحديد التلقائي المتزامن مع الصوت الأصلي</span>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary btn-sm" id="jumpToInteractiveLdBtn">🎧 افتح الاستماع بالصور</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="jumpToInteractiveConvBtn">💬 المحادثة</button>
-            <button type="button" class="btn btn-outline btn-sm" id="jumpToInteractiveReadBtn">📖 القراءة</button>
-          </div>
-        </div>
-      `
-      : '';
-    el.vocabBookAudioBox.innerHTML =
-      interactiveCta +
-      renderBookAudioSectionHtml(
-        vocabTracks,
-        '🎧 الصوتيات الأصلية للكتاب — الاستماع والنطق',
-        'تسجيلات كتاب Super Goal 2 الرسمية (مع خيار الإبطاء 0.75x و 0.6x)'
-      );
+    const vocabTracks = getUnitAudioTracks(unit, ['pronunciation']);
+    el.vocabBookAudioBox.innerHTML = renderBookAudioSectionHtml(
+      vocabTracks,
+      '🎧 الصوت الأصلي للكتاب — تدريب النطق (Pronunciation)',
+      'استمع لدرس النطق الرسمي من كتاب Super Goal 2 (مع خيار الإبطاء 0.75x و 0.6x)'
+    );
     bindBookAudioPlayers(el.vocabBookAudioBox);
-    document.getElementById('jumpToInteractiveLdBtn')?.addEventListener('click', () => {
-      state.convSubTab = 'listen_discuss';
-      switchUnitTab('conversation');
-    });
-    document.getElementById('jumpToInteractiveConvBtn')?.addEventListener('click', () => {
-      state.convSubTab = 'conversation';
-      switchUnitTab('conversation');
-    });
-    document.getElementById('jumpToInteractiveReadBtn')?.addEventListener('click', () => {
-      state.convSubTab = 'reading';
-      switchUnitTab('conversation');
-    });
   }
 
   const vocab = unit.vocabulary || [];
@@ -1789,14 +1783,11 @@ function renderGrammarList() {
   populateArabicVoiceSelect();
 
   if (el.grammarBookAudioBox) {
-    let grammarTracks = getUnitAudioTracks(unit, ['pair_work', 'listening']);
-    if (!grammarTracks.some((t) => t.kind === 'pair_work')) {
-      grammarTracks = getUnitAudioTracks(unit, ['listen_discuss', 'listening']);
-    }
+    const grammarTracks = getUnitAudioTracks(unit, ['pair_work', 'listening']);
     el.grammarBookAudioBox.innerHTML = renderBookAudioSectionHtml(
       grammarTracks,
       '🎧 الصوتيات الأصلية للكتاب — التطبيق والاستماع للقواعد',
-      'استمع للتطبيق الثنائي (Pair Work) والاستماع الأصلي للوحدة مباشرة'
+      'استمع للتطبيق الثنائي (Pair Work) والاستماع الرسمي للوحدة مباشرة'
     );
     bindBookAudioPlayers(el.grammarBookAudioBox);
   }
@@ -1807,7 +1798,7 @@ function renderGrammarList() {
     el.grammarList.innerHTML = `
       <div class="empty-template-card">
         <h3>هيكل القواعد جاهز لـ ${escapeHtml(unit.number)}</h3>
-        <p>أضف قواعد الوحدة وأرقام الصفحات وروابط الفيديو في مصفوفة <code>grammar</code> داخل ملف <code>units_data.json</code> وستظهر هنا تلقائياً.</p>
+        <p>أضف قواعد الوحدة وأرقام الصفحات في مصفوفة <code>grammar</code> داخل ملف <code>units_data.json</code> وستظهر هنا تلقائياً.</p>
       </div>
     `;
     return;
@@ -1838,48 +1829,6 @@ function renderGrammarList() {
           `
         )
         .join('');
-
-      const videos = g.videos || [];
-      const videosHtml = videos.length
-        ? `
-          <div class="videos-grid">
-            ${videos
-              .map(
-                (v, vIdx) => `
-                  <div class="video-card">
-                    <button
-                      type="button"
-                      class="video-thumb-btn"
-                      data-play-video="${gIdx}:${vIdx}"
-                      aria-label="تشغيل فيديو: ${escapeHtml(v.title)}"
-                    >
-                      <img src="https://i.ytimg.com/vi/${escapeHtml(v.youtubeId)}/hqdefault.jpg" alt="" loading="lazy" />
-                      <span class="video-play-badge">
-                        <span class="video-play-circle">
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <polygon points="6 4 20 12 6 20 6 4"/>
-                          </svg>
-                        </span>
-                      </span>
-                    </button>
-                    <div class="video-card-body">
-                      ${v.accent ? `<span class="video-accent-pill">${escapeHtml(v.accent)}</span>` : ''}
-                      <h4 class="video-card-title ltr" dir="ltr" style="text-align:right;">${escapeHtml(v.title)}</h4>
-                      <div class="video-card-channel">${escapeHtml(v.channel || '')}</div>
-                      <div class="video-card-actions">
-                        <button type="button" class="btn btn-primary btn-sm" data-play-video="${gIdx}:${vIdx}">▶ تشغيل هنا</button>
-                        <a class="btn btn-outline btn-sm" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>
-                      </div>
-                    </div>
-                  </div>
-                `
-              )
-              .join('')}
-          </div>
-        `
-        : '';
-
-      const links = g.searchLinks || {};
 
       return `
         <article class="grammar-card">
@@ -1920,27 +1869,6 @@ function renderGrammarList() {
           <p class="grammar-explanation">${escapeHtml(g.explanationAr)}</p>
 
           <div class="grammar-examples">${examplesHtml}</div>
-
-          <div class="grammar-links-section">
-            <p class="grammar-links-title">${videos.length ? 'فيديوهات شرح القاعدة بصوت ناطقين أصليين (Native Speakers — نطق واضح):' : 'شرح إضافي:'}</p>
-            ${videosHtml}
-            <div class="search-links-row">
-              ${
-                links.googleAr
-                  ? `<a class="search-link-btn" href="${escapeHtml(links.googleAr)}" target="_blank" rel="noopener noreferrer">
-                      <span>🔍 شرح مكتوب بالعربية</span>
-                    </a>`
-                  : ''
-              }
-              ${
-                links.googleEn
-                  ? `<a class="search-link-btn" href="${escapeHtml(links.googleEn)}" target="_blank" rel="noopener noreferrer">
-                      <span>🌐 أمثلة وتمارين بالإنجليزية</span>
-                    </a>`
-                  : ''
-              }
-            </div>
-          </div>
         </article>
       `;
     })
@@ -1983,14 +1911,6 @@ function renderGrammarList() {
       stopListening();
       stopAllPlayback();
       speakWithTTS(btn.dataset.speakText, 0.94, btn);
-    });
-  });
-
-  el.grammarList.querySelectorAll('[data-play-video]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const [gIdx, vIdx] = btn.dataset.playVideo.split(':').map(Number);
-      const video = grammarItems[gIdx]?.videos?.[vIdx];
-      if (video) openVideoModal(video);
     });
   });
 }
@@ -2610,42 +2530,6 @@ function renderConversationViewHtml(unit, conv) {
       `
       : '';
 
-  const videosHtml = videos.length
-    ? `
-      <article class="dialogue-card">
-        <h3 class="grammar-title-ar" style="margin-bottom:6px;">🎬 فيديوهات محادثة إضافية بصوت ناطقين أصليين</h3>
-        <p class="grammar-explanation" style="margin-bottom:14px;">اختر أي فيديو إضافي للاستماع والتدريب على الترديد:</p>
-        <div class="videos-grid">
-          ${videos
-            .map(
-              (v, vIdx) => `
-                <div class="video-card">
-                  <button type="button" class="video-thumb-btn" data-play-conv-video="${vIdx}" aria-label="تشغيل فيديو: ${escapeHtml(v.title)}">
-                    <img src="https://i.ytimg.com/vi/${escapeHtml(v.youtubeId)}/hqdefault.jpg" alt="" loading="lazy" />
-                    <span class="video-play-badge">
-                      <span class="video-play-circle">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                      </span>
-                    </span>
-                  </button>
-                  <div class="video-card-body">
-                    ${v.accent ? `<span class="video-accent-pill">${escapeHtml(v.accent)}</span>` : ''}
-                    <h4 class="video-card-title ltr" dir="ltr" style="text-align:right;">${escapeHtml(v.title)}</h4>
-                    <div class="video-card-channel">${escapeHtml(v.channel || '')}</div>
-                    <div class="video-card-actions">
-                      <button type="button" class="btn btn-primary btn-sm" data-play-conv-video="${vIdx}">▶ تشغيل هنا</button>
-                      <a class="btn btn-outline btn-sm" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>
-                    </div>
-                  </div>
-                </div>
-              `
-            )
-            .join('')}
-        </div>
-      </article>
-    `
-    : '';
-
   return `
     ${renderSyncAudioBarHtml({
       titleAr: conv.titleAr,
@@ -2663,7 +2547,6 @@ function renderConversationViewHtml(unit, conv) {
     ${yourEndingHtml}
     ${realTalkHtml}
     ${renderQaRevealCardHtml('❓ أسئلة حول المحادثة (About the Conversation — اضغط للإجابة)', conv.aboutQuestions)}
-    ${videosHtml}
   `;
 }
 
@@ -3170,6 +3053,179 @@ function renderConversationSection() {
   });
 
   bindInteractiveSyncReader(el.conversationContainer, unit);
+}
+
+/* ==========================================================================
+   ب-3) تبويب «دروس إضافية» — جميع المصادر الخارجية وفيديوهات الناطقين الأصليين
+   ========================================================================== */
+
+function renderExtraVideoCardHtml(v, dataKey) {
+  return `
+    <div class="video-card">
+      <button type="button" class="video-thumb-btn" data-extra-video="${escapeHtml(dataKey)}" aria-label="تشغيل فيديو: ${escapeHtml(v.title)}">
+        <img src="https://i.ytimg.com/vi/${escapeHtml(v.youtubeId)}/hqdefault.jpg" alt="" loading="lazy" />
+        <span class="video-play-badge">
+          <span class="video-play-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"/>
+            </svg>
+          </span>
+        </span>
+      </button>
+      <div class="video-card-body">
+        ${v.accent ? `<span class="video-accent-pill">${escapeHtml(v.accent)}</span>` : ''}
+        <h4 class="video-card-title ltr" dir="ltr" style="text-align:right;">${escapeHtml(v.title)}</h4>
+        <div class="video-card-channel">${escapeHtml(v.channel || '')}</div>
+        <div class="video-card-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-extra-video="${escapeHtml(dataKey)}">▶ تشغيل هنا</button>
+          <a class="btn btn-outline btn-sm" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderExtrasSection() {
+  const unit = getCurrentUnit();
+  if (!unit || !el.extrasContainer) return;
+
+  const grammarItems = unit.grammar || [];
+  const convVideos = unit.conversation?.videos || [];
+  const videoLookup = {};
+
+  // 1) فيديوهات شرح القواعد مجمّعة حسب كل قاعدة
+  const grammarVideoGroups = grammarItems
+    .map((g, gIdx) => {
+      const vids = g.videos || [];
+      if (!vids.length) return '';
+      const cardsHtml = vids
+        .map((v, vIdx) => {
+          const key = `g:${gIdx}:${vIdx}`;
+          videoLookup[key] = v;
+          return renderExtraVideoCardHtml(v, key);
+        })
+        .join('');
+      return `
+        <div class="extras-rule-group">
+          <div class="extras-rule-heading">
+            <strong>${escapeHtml(g.titleAr)}</strong>
+            <span class="ltr" dir="ltr">${escapeHtml(g.titleEn)}</span>
+          </div>
+          <div class="videos-grid">${cardsHtml}</div>
+        </div>
+      `;
+    })
+    .filter(Boolean)
+    .join('');
+
+  // 2) فيديوهات المحادثة والترديد
+  const convVideosHtml = convVideos.length
+    ? `
+      <article class="extras-section-card">
+        <div class="extras-section-head">
+          <h3 class="extras-section-title">🗣️ فيديوهات محادثة وترديد بصوت ناطقين أصليين (Shadowing)</h3>
+          <p class="extras-section-sub">استمع لمحادثات حقيقية بلهجة واضحة وكرر الجمل لتقوية الطلاقة والنطق.</p>
+        </div>
+        <div class="videos-grid">
+          ${convVideos
+            .map((v, vIdx) => {
+              const key = `c:${vIdx}`;
+              videoLookup[key] = v;
+              return renderExtraVideoCardHtml(v, key);
+            })
+            .join('')}
+        </div>
+      </article>
+    `
+    : '';
+
+  // 3) روابط البحث والشروحات المكتوبة الخارجية
+  const searchLinkGroups = grammarItems
+    .map((g) => {
+      const links = g.searchLinks || {};
+      const hasAny = links.googleAr || links.googleEn || links.youtube;
+      if (!hasAny) return '';
+      return `
+        <div class="extras-rule-group">
+          <div class="extras-rule-heading">
+            <strong>${escapeHtml(g.titleAr)}</strong>
+            <span class="ltr" dir="ltr">${escapeHtml(g.titleEn)}</span>
+          </div>
+          <div class="search-links-row">
+            ${
+              links.googleAr
+                ? `<a class="search-link-btn" href="${escapeHtml(links.googleAr)}" target="_blank" rel="noopener noreferrer">
+                    <span>🔍 شرح مكتوب بالعربية</span>
+                  </a>`
+                : ''
+            }
+            ${
+              links.googleEn
+                ? `<a class="search-link-btn" href="${escapeHtml(links.googleEn)}" target="_blank" rel="noopener noreferrer">
+                    <span>🌐 أمثلة وتمارين بالإنجليزية</span>
+                  </a>`
+                : ''
+            }
+            ${
+              links.youtube
+                ? `<a class="search-link-btn" href="${escapeHtml(links.youtube)}" target="_blank" rel="noopener noreferrer">
+                    <span>▶ بحث يوتيوب عن القاعدة</span>
+                  </a>`
+                : ''
+            }
+          </div>
+        </div>
+      `;
+    })
+    .filter(Boolean)
+    .join('');
+
+  if (!grammarVideoGroups && !convVideosHtml && !searchLinkGroups) {
+    el.extrasContainer.innerHTML = `
+      <div class="empty-template-card">
+        <h3>لا توجد مصادر إضافية مضافة لـ ${escapeHtml(unit.number)} حالياً</h3>
+        <p>يمكن إضافة فيديوهات وروابط شروحات خارجية لهذه الوحدة في ملف <code>units_data.json</code>.</p>
+      </div>
+    `;
+    return;
+  }
+
+  el.extrasContainer.innerHTML = `
+    ${
+      grammarVideoGroups
+        ? `
+          <article class="extras-section-card">
+            <div class="extras-section-head">
+              <h3 class="extras-section-title">🎬 فيديوهات شرح القواعد بصوت ناطقين أصليين (Native Speakers)</h3>
+              <p class="extras-section-sub">شروحات مرئية مختارة بعناية لكل قاعدة في ${escapeHtml(unit.number)} — يمكنك تشغيلها مباشرة داخل التطبيق.</p>
+            </div>
+            ${grammarVideoGroups}
+          </article>
+        `
+        : ''
+    }
+    ${convVideosHtml}
+    ${
+      searchLinkGroups
+        ? `
+          <article class="extras-section-card">
+            <div class="extras-section-head">
+              <h3 class="extras-section-title">🔍 شروحات وتمارين خارجية إضافية</h3>
+              <p class="extras-section-sub">روابط بحث موجهة بالعربية والإنجليزية لمزيد من الأمثلة والتدريبات لكل قاعدة.</p>
+            </div>
+            ${searchLinkGroups}
+          </article>
+        `
+        : ''
+    }
+  `;
+
+  el.extrasContainer.querySelectorAll('[data-extra-video]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const video = videoLookup[btn.dataset.extraVideo];
+      if (video) openVideoModal(video);
+    });
+  });
 }
 
 /* ==========================================================================
@@ -4335,6 +4391,30 @@ async function handleRegisterSubmit(e) {
       if (newsletter && email) {
         await hitAbacusCounter('newsletter');
       }
+    }
+
+    if (newsletter && email) {
+      await Promise.allSettled([
+        sendPrivateToOwnerInbox(`[${getAppVersionLabel()}] اشتراك جديد في النشرة البريدية (${role})`, {
+          الصفة: role,
+          الاسم: name || '—',
+          البريد_الإلكتروني: email,
+          رقم_الجوال: phone || '—',
+          المصدر: 'التسجيل الاختياري + النشرة البريدية',
+          الإصدار: getAppVersionLabel()
+        }),
+        syncNewsletterToGoogleSheet({
+          type: 'newsletter',
+          email,
+          name: name || '',
+          role,
+          phone: phone || '',
+          source: 'registration',
+          app_version: getAppVersionLabel(),
+          created_at: record.createdAt
+        })
+      ]);
+    } else if (!isSupabaseConfigured()) {
       savedRemotely = await sendPrivateToOwnerInbox(
         `[${getAppVersionLabel()}] تسجيل جديد (${role})`,
         {
@@ -4342,7 +4422,7 @@ async function handleRegisterSubmit(e) {
           الاسم: name || '—',
           البريد_الإلكتروني: email || '—',
           رقم_الجوال: phone || '—',
-          اشتراك_النشرة_البريدية: newsletter ? 'نعم' : 'لا',
+          اشتراك_النشرة_البريدية: 'لا',
           الإصدار: getAppVersionLabel()
         }
       );
@@ -4364,6 +4444,22 @@ async function handleRegisterSubmit(e) {
       el.submitRegisterBtn.disabled = false;
       el.submitRegisterBtn.textContent = '✓ حفظ وإرسال البيانات';
     }
+  }
+}
+
+async function syncNewsletterToGoogleSheet(payload) {
+  const webhookUrl = (state.data?.meta?.newsletterSheetWebhookUrl || '').trim();
+  if (!webhookUrl || !/^https?:\/\//i.test(webhookUrl)) return false;
+  try {
+    await fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -4389,23 +4485,35 @@ async function handleNewsletterSubmit(e) {
     const entry = { email, source: 'footer', createdAt: new Date().toISOString() };
     appendLocalList(NEWSLETTER_STORAGE_KEY, entry);
 
-    if (isSupabaseConfigured()) {
-      await supabaseInsert('newsletter_subscribers', {
+    const tasks = [
+      sendPrivateToOwnerInbox(`[${getAppVersionLabel()}] اشتراك جديد في النشرة البريدية`, {
+        البريد_الإلكتروني: email,
+        المصدر: 'النشرة البريدية أسفل الصفحة',
+        التاريخ: entry.createdAt,
+        الإصدار: getAppVersionLabel()
+      }),
+      syncNewsletterToGoogleSheet({
+        type: 'newsletter',
         email,
         source: 'footer',
-        app_version: getAppVersionLabel()
-      });
-    } else {
-      await hitAbacusCounter('newsletter');
-      await sendPrivateToOwnerInbox(
-        `[${getAppVersionLabel()}] اشتراك جديد في النشرة البريدية`,
-        {
-          البريد_الإلكتروني: email,
-          المصدر: 'النشرة البريدية أسفل الصفحة',
-          الإصدار: getAppVersionLabel()
-        }
+        app_version: getAppVersionLabel(),
+        created_at: entry.createdAt
+      })
+    ];
+
+    if (isSupabaseConfigured()) {
+      tasks.push(
+        supabaseInsert('newsletter_subscribers', {
+          email,
+          source: 'footer',
+          app_version: getAppVersionLabel()
+        })
       );
+    } else {
+      tasks.push(hitAbacusCounter('newsletter'));
     }
+
+    await Promise.allSettled(tasks);
 
     if (el.newsletterEmailInput) el.newsletterEmailInput.value = '';
     if (el.newsletterStatusMsg) {

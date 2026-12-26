@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20-dev" />
+  <link rel="stylesheet" href="./styles.css?v=21-dev" />
 </head>
 <body>
   <div class="dev-env-ribbon" role="status">🚧 نسخة التطوير والتجربة (v2.0 Dev) — للتجارب والتعديلات الجديدة قبل اعتمادها في النسخة المستقرة v1.0</div>
@@ -157,8 +157,12 @@
       </div>
 
       <!-- تبويبات الوحدة -->
-      <nav class="unit-tabs unit-tabs-4" role="tablist" aria-label="أقسام الوحدة">
-        <button type="button" role="tab" class="tab-btn active" id="tabBtnVocab" data-tab="vocab" aria-selected="true" aria-controls="panelVocab">
+      <nav class="unit-tabs unit-tabs-5" role="tablist" aria-label="أقسام الوحدة">
+        <button type="button" role="tab" class="tab-btn active" id="tabBtnConversation" data-tab="conversation" aria-selected="true" aria-controls="panelConversation">
+          <span>🎧 الاستماع والمحادثة</span>
+          <span class="tab-count" id="tabCountConversation">3</span>
+        </button>
+        <button type="button" role="tab" class="tab-btn" id="tabBtnVocab" data-tab="vocab" aria-selected="false" aria-controls="panelVocab">
           <span>المفردات والنطق</span>
           <span class="tab-count" id="tabCountVocab">0</span>
         </button>
@@ -166,9 +170,9 @@
           <span>القواعد</span>
           <span class="tab-count" id="tabCountGrammar">0</span>
         </button>
-        <button type="button" role="tab" class="tab-btn" id="tabBtnConversation" data-tab="conversation" aria-selected="false" aria-controls="panelConversation">
-          <span>الاستماع والمحادثة</span>
-          <span class="tab-count" id="tabCountConversation">3</span>
+        <button type="button" role="tab" class="tab-btn" id="tabBtnExtras" data-tab="extras" aria-selected="false" aria-controls="panelExtras">
+          <span>دروس إضافية</span>
+          <span class="tab-count" id="tabCountExtras">0</span>
         </button>
         <button type="button" role="tab" class="tab-btn" id="tabBtnQuiz" data-tab="quiz" aria-selected="false" aria-controls="panelQuiz">
           <span>الاختبار</span>
@@ -176,8 +180,13 @@
         </button>
       </nav>
 
+      <!-- قسم الاستماع والمناقشة والمحادثة والقراءة (الأول افتراضياً) -->
+      <section id="panelConversation" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnConversation">
+        <div class="conversation-container" id="conversationContainer"></div>
+      </section>
+
       <!-- قسم المفردات والنطق -->
-      <section id="panelVocab" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnVocab">
+      <section id="panelVocab" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnVocab">
         <!-- تنبيه دعم الميكروفون (يظهر فقط إذا لم يكن المتصفح داعماً) -->
         <div class="notice-banner notice-warning hidden" id="speechUnsupportedBanner" role="status">
           <strong>تنبيه الميكروفون:</strong>
@@ -223,9 +232,9 @@
         <div class="grammar-list" id="grammarList"></div>
       </section>
 
-      <!-- قسم المحادثة وفيديوهات الناطقين الأصليين -->
-      <section id="panelConversation" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnConversation">
-        <div class="conversation-container" id="conversationContainer"></div>
+      <!-- قسم الدروس الإضافية (المصادر الخارجية وفيديوهات الناطقين الأصليين) -->
+      <section id="panelExtras" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnExtras">
+        <div class="extras-container" id="extrasContainer"></div>
       </section>
 
       <!-- قسم الاختبار السريع -->
@@ -648,6 +657,6 @@
     <p class="lightbox-caption" id="lightboxCaption"></p>
   </div>
 
-  <script src="./app.js?v=20-dev" defer></script>
+  <script src="./app.js?v=21-dev" defer></script>
 </body>
 </html>
