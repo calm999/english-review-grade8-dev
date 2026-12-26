@@ -3,22 +3,22 @@
  * يقرأ البيانات ديناميكياً من units_data.json ويحفظ تقدم الطالب في LocalStorage.
  */
 
-const STORAGE_KEY = 'en_review_g8_progress_v1';
-const DATA_URL = './units_data.json?v=19';
+const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
+const DATA_URL = './units_data.json?v=20-dev';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
-const AUDIO_CACHE_KEY = 'en_review_g8_human_audio_v1';
-const ARABIC_VOICE_KEY = 'en_review_g8_ar_voice_v1';
-const RATING_STORAGE_KEY = 'en_review_g8_rating_v1';
-const FEEDBACK_LOG_KEY = 'en_review_g8_feedback_log_v1';
-const REGISTER_STORAGE_KEY = 'en_review_g8_registrations_v1';
-const MY_PROFILE_KEY = 'en_review_g8_my_profile_v1';
-const NEWSLETTER_STORAGE_KEY = 'en_review_g8_newsletter_v1';
-const LOCAL_VISITS_KEY = 'en_review_g8_local_visits_v1';
-const SESSION_VISIT_KEY = 'en_review_g8_session_counted_v1';
-const COUNTER_NAMESPACE = 'amzlabs-sg2-g8';
+const AUDIO_CACHE_KEY = 'en_review_g8_dev_human_audio_v2';
+const ARABIC_VOICE_KEY = 'en_review_g8_dev_ar_voice_v2';
+const RATING_STORAGE_KEY = 'en_review_g8_dev_rating_v2';
+const FEEDBACK_LOG_KEY = 'en_review_g8_dev_feedback_log_v2';
+const REGISTER_STORAGE_KEY = 'en_review_g8_dev_registrations_v2';
+const MY_PROFILE_KEY = 'en_review_g8_dev_my_profile_v2';
+const NEWSLETTER_STORAGE_KEY = 'en_review_g8_dev_newsletter_v2';
+const LOCAL_VISITS_KEY = 'en_review_g8_dev_local_visits_v2';
+const SESSION_VISIT_KEY = 'en_review_g8_dev_session_counted_v2';
+const COUNTER_NAMESPACE = 'amzlabs-sg2-g8-dev';
 
 // حالة التطبيق المركزية
 const state = {
