@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=22-dev';
+const DATA_URL = './units_data.json?v=23-dev';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -27,6 +27,8 @@ const state = {
   currentUnitId: null,
   currentTab: 'conversation',
   convSubTab: 'listen_discuss',
+  activeSceneFilter: 'all',
+  activeSceneScope: null,
   showArabicInSync: true,
   autoScrollSync: true,
   roleplayMode: false,
@@ -1154,6 +1156,8 @@ function openUnit(unitId, tab = 'conversation') {
   state.currentUnitId = unitId;
   state.currentTab = tab;
   state.convSubTab = 'listen_discuss';
+  state.activeSceneFilter = 'all';
+  state.activeSceneScope = null;
   state.vocabFilter = 'all';
   state.vocabPosFilter = 'all';
   state.vocabSearch = '';
@@ -2247,6 +2251,45 @@ function renderQaRevealCardHtml(titleAr, items) {
   `;
 }
 
+function renderScenePickerHtml(items, titleField, labelAr = 'اختر فقرة لعرضها وتشغيلها وحدها:') {
+  if (!items || items.length < 2) return '';
+  const active = String(state.activeSceneFilter ?? 'all');
+  const pillsHtml = items
+    .map((item, idx) => {
+      const title = item[titleField] || `فقرة ${idx + 1}`;
+      const isAct = active === String(idx);
+      return `<button type="button" class="scene-picker-pill${isAct ? ' active' : ''}" data-scene-filter="${idx}" aria-pressed="${isAct}">${idx + 1}. ${escapeHtml(title)}</button>`;
+    })
+    .join('');
+  return `
+    <div class="scene-picker-card" role="group" aria-label="اختيار فقرة مستقلة">
+      <span class="scene-picker-label">📌 ${escapeHtml(labelAr)}</span>
+      <div class="scene-picker-pills">
+        <button type="button" class="scene-picker-pill${active === 'all' ? ' active' : ''}" data-scene-filter="all" aria-pressed="${active === 'all'}">الكل (${items.length})</button>
+        ${pillsHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderScenePlayerStripHtml(sIdx, start, end) {
+  const dur = Math.max(1, Math.round((Number(end) || 0) - (Number(start) || 0)));
+  const rateLabel = state.dialogueRate === 0.6 ? '0.6x' : state.dialogueRate === 0.75 ? '0.75x' : '1.0x';
+  return `
+    <div class="scene-player-strip" data-scene-player="${sIdx}">
+      <div class="scene-player-row">
+        <button type="button" class="scene-play-btn" data-scene-play-toggle="${sIdx}">▶ تشغيل هذه الفقرة</button>
+        <button type="button" class="scene-ctrl-btn" data-scene-replay="${sIdx}" title="إعادة تشغيل هذه الفقرة من البداية">🔁 إعادة</button>
+        <button type="button" class="scene-ctrl-btn ltr" dir="ltr" data-scene-speed="${sIdx}" title="تغيير سرعة الصوت">${rateLabel}</button>
+        <span class="scene-time-label ltr" dir="ltr" data-scene-time="${sIdx}">0:00 / ${formatClockSec(dur)}</span>
+      </div>
+      <div class="scene-progress-track" dir="ltr" data-scene-track="${sIdx}" role="slider" aria-label="شريط تقدم هذه الفقرة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="scene-progress-fill" data-scene-fill="${sIdx}"></div>
+      </div>
+    </div>
+  `;
+}
+
 function renderListenDiscussViewHtml(ld) {
   const spreadsHtml =
     ld.spreadImages && ld.spreadImages.length
@@ -2276,9 +2319,11 @@ function renderListenDiscussViewHtml(ld) {
       `
       : '';
 
+  const activeFilter = String(state.activeSceneFilter ?? 'all');
   let globalLineIndex = 0;
   const scenesHtml = (ld.scenes || [])
     .map((scene, sIdx) => {
+      const isHidden = activeFilter !== 'all' && activeFilter !== String(sIdx);
       const linesHtml = (scene.lines || [])
         .map((ln, lIdx) => {
           const idx = globalLineIndex++;
@@ -2289,6 +2334,7 @@ function renderListenDiscussViewHtml(ld) {
               data-sync-item
               data-sync-idx="${idx}"
               data-scene-idx="${sIdx}"
+              data-scene-end="${scene.end}"
               data-start="${ln.start}"
               data-end="${ln.end}"
               data-en="${escapeHtml(ln.en)}"
@@ -2304,7 +2350,7 @@ function renderListenDiscussViewHtml(ld) {
                   </span>
                   <div style="display:flex;align-items:center;gap:6px;">
                     <span class="sync-reading-badge">🔊 يقرأ الآن</span>
-                    <span class="sync-time-chip ltr" dir="ltr">${formatClockSec(ln.start)}</span>
+                    <span class="sync-time-chip ltr" dir="ltr">${formatClockSec(Math.max(0, ln.start - scene.start))}</span>
                   </div>
                 </div>
                 <p class="sync-text-en ltr" dir="ltr">${escapeHtml(ln.en)}</p>
@@ -2322,17 +2368,15 @@ function renderListenDiscussViewHtml(ld) {
         .join('');
 
       return `
-        <article class="sync-scene-card" data-scene-card="${sIdx}" data-scene-start="${scene.start}" data-scene-end="${scene.end}">
+        <article class="sync-scene-card${isHidden ? ' hidden' : ''}" data-scene-card="${sIdx}" data-scene-start="${scene.start}" data-scene-end="${scene.end}">
           <div class="sync-scene-badge-bar">
             <div class="sync-scene-title-wrap">
               <h4 class="sync-scene-title-ar">${escapeHtml(scene.titleAr)}</h4>
               <p class="sync-scene-title-en ltr" dir="ltr">${escapeHtml(scene.titleEn)}</p>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span class="scene-live-pill">🔊 المشهد الحالي</span>
-              <button type="button" class="scene-jump-btn" data-jump-sec="${scene.start}">▶ استمع للمشهد</button>
-            </div>
+            <span class="scene-live-pill">🔊 تعمل الآن</span>
           </div>
+          ${renderScenePlayerStripHtml(sIdx, scene.start, scene.end)}
           ${
             scene.image
               ? `
@@ -2366,6 +2410,7 @@ function renderListenDiscussViewHtml(ld) {
       audioDuration: ld.audioDuration,
       showRoleplay: false
     })}
+    ${renderScenePickerHtml(ld.scenes, 'titleAr', 'اختر الفقرة أو المحادثة لتعمل وحدها بأزرارها المستقلة:')}
     ${ld.introAr ? `<p class="grammar-explanation" style="margin:0;">${escapeHtml(ld.introAr)}</p>` : ''}
     ${spreadsHtml}
     <div class="sync-scenes-list">${scenesHtml}</div>
@@ -2552,9 +2597,11 @@ function renderConversationViewHtml(unit, conv) {
 }
 
 function renderReadingViewHtml(reading) {
+  const activeFilter = String(state.activeSceneFilter ?? 'all');
   let sentIdx = 0;
   const sectionsHtml = (reading.sections || [])
     .map((sec, sIdx) => {
+      const isHidden = activeFilter !== 'all' && activeFilter !== String(sIdx);
       const hasTwo = Boolean(sec.image && sec.secondaryImage);
       const mediaHtml = sec.image
         ? `
@@ -2595,6 +2642,7 @@ function renderReadingViewHtml(reading) {
               data-sync-item
               data-sync-idx="${idx}"
               data-scene-idx="${sIdx}"
+              data-scene-end="${sec.end}"
               data-start="${st.start}"
               data-end="${st.end}"
               data-en="${escapeHtml(st.en)}"
@@ -2607,7 +2655,7 @@ function renderReadingViewHtml(reading) {
                   <span class="sync-speaker-tag">جملة ${idxInSec + 1}</span>
                   <div style="display:flex;align-items:center;gap:6px;">
                     <span class="sync-reading-badge">🔊 يقرأ الآن</span>
-                    <span class="sync-time-chip ltr" dir="ltr">${formatClockSec(st.start)}</span>
+                    <span class="sync-time-chip ltr" dir="ltr">${formatClockSec(Math.max(0, st.start - sec.start))}</span>
                   </div>
                 </div>
                 <p class="sync-text-en ltr" dir="ltr">${escapeHtml(st.en)}</p>
@@ -2625,17 +2673,15 @@ function renderReadingViewHtml(reading) {
         .join('');
 
       return `
-        <article class="sync-scene-card" data-scene-card="${sIdx}" data-scene-start="${sec.start}" data-scene-end="${sec.end}">
+        <article class="sync-scene-card${isHidden ? ' hidden' : ''}" data-scene-card="${sIdx}" data-scene-start="${sec.start}" data-scene-end="${sec.end}">
           <div class="sync-scene-badge-bar">
             <div class="sync-scene-title-wrap">
               <h4 class="sync-scene-title-ar">${escapeHtml(sec.headingAr)}</h4>
               <p class="sync-scene-title-en ltr" dir="ltr">${escapeHtml(sec.headingEn)}</p>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span class="scene-live-pill">🔊 الفقرة الحالية</span>
-              <button type="button" class="scene-jump-btn" data-jump-sec="${sec.start}">▶ استمع للفقرة</button>
-            </div>
+            <span class="scene-live-pill">🔊 تعمل الآن</span>
           </div>
+          ${renderScenePlayerStripHtml(sIdx, sec.start, sec.end)}
           ${mediaHtml}
           <div class="sync-lines-stack">${sentsHtml}</div>
         </article>
@@ -2653,6 +2699,7 @@ function renderReadingViewHtml(reading) {
       audioDuration: reading.audioDuration,
       showRoleplay: false
     })}
+    ${renderScenePickerHtml(reading.sections, 'headingAr', 'اختر فقرة القراءة لتعمل وحدها بأزرارها المستقلة:')}
     ${
       reading.beforeReadingEn
         ? `
@@ -2709,26 +2756,106 @@ function bindInteractiveSyncReader(container, unit) {
   const nowText = container.querySelector('#syncNowText');
   const syncItems = [...container.querySelectorAll('[data-sync-item]')];
   const sceneCards = [...container.querySelectorAll('[data-scene-card]')];
+  const sceneFilterBtns = [...container.querySelectorAll('[data-scene-filter]')];
   const speakerBadges = [...container.querySelectorAll('[data-speaker-badge]')];
 
   let lastHighlightedEl = null;
   state.syncSliceStopAt = null;
+  state.activeSceneScope =
+    state.activeSceneFilter !== 'all' && sceneCards.some((c) => c.dataset.sceneCard === String(state.activeSceneFilter))
+      ? Number(state.activeSceneFilter)
+      : null;
+
+  const getSceneCardByIdx = (idx) => sceneCards.find((c) => Number(c.dataset.sceneCard) === Number(idx)) || null;
+
+  const getSceneBounds = (card) => ({
+    idx: Number(card.dataset.sceneCard),
+    start: Number(card.dataset.sceneStart) || 0,
+    end: Number(card.dataset.sceneEnd) || 0
+  });
+
+  const getFocusedSceneCard = () => {
+    if (state.activeSceneFilter === 'all' || state.activeSceneFilter === null || state.activeSceneFilter === undefined) {
+      return null;
+    }
+    return getSceneCardByIdx(state.activeSceneFilter);
+  };
+
+  const updateScenePlayersUI = () => {
+    if (!sceneCards.length) return;
+    const t = audioEl ? audioEl.currentTime || 0 : 0;
+    const isPlaying = Boolean(audioEl && !audioEl.paused);
+
+    sceneCards.forEach((card) => {
+      const { idx, start, end } = getSceneBounds(card);
+      const dur = Math.max(1, end - start);
+      const playBtn = card.querySelector(`[data-scene-play-toggle="${idx}"]`);
+      const timeEl = card.querySelector(`[data-scene-time="${idx}"]`);
+      const fillEl = card.querySelector(`[data-scene-fill="${idx}"]`);
+      const trackEl = card.querySelector(`[data-scene-track="${idx}"]`);
+
+      const inRange = t >= start - 0.15 && t <= end + 0.15;
+      const isThisPlaying = isPlaying && (state.activeSceneScope === idx || (state.activeSceneScope === null && inRange));
+      const isPausedMidScene =
+        !isPlaying && state.activeSceneScope === idx && t > start + 0.25 && t < end - 0.25;
+      const showElapsed = inRange && (isPlaying || state.activeSceneScope === idx || card.classList.contains('is-active-scene'));
+
+      if (playBtn) {
+        playBtn.classList.toggle('is-playing', isThisPlaying);
+        playBtn.textContent = isThisPlaying
+          ? '⏸ إيقاف الفقرة'
+          : isPausedMidScene
+            ? '▶ متابعة الفقرة'
+            : '▶ تشغيل هذه الفقرة';
+      }
+
+      const elapsed = showElapsed ? Math.min(dur, Math.max(0, t - start)) : 0;
+      const pct = showElapsed ? Math.min(100, Math.max(0, (elapsed / dur) * 100)) : 0;
+      if (timeEl) {
+        timeEl.textContent = `${formatClockSec(elapsed)} / ${formatClockSec(Math.round(dur))}`;
+      }
+      if (fillEl) {
+        fillEl.style.width = `${pct.toFixed(1)}%`;
+      }
+      if (trackEl) {
+        trackEl.setAttribute('aria-valuenow', String(Math.round(pct)));
+      }
+    });
+  };
 
   const updateFloatTimeDisplay = () => {
     if (!floatTime || !audioEl) return;
+    const focused = getFocusedSceneCard();
+    if (focused) {
+      const { start, end } = getSceneBounds(focused);
+      const dur = Math.max(1, end - start);
+      const t = audioEl.currentTime || 0;
+      const elapsed = t >= start - 0.15 && t <= end + 0.25 ? Math.min(dur, Math.max(0, t - start)) : 0;
+      floatTime.textContent = `${formatClockSec(elapsed)} / ${formatClockSec(Math.round(dur))}`;
+      return;
+    }
     const cur = formatClockSec(audioEl.currentTime || 0);
     const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? formatClockSec(audioEl.duration) : '';
     floatTime.textContent = dur ? `${cur} / ${dur}` : cur;
   };
 
   const syncPlayButtonsUI = (isPlaying, ended = false) => {
+    const focused = getFocusedSceneCard();
     if (mainPlayBtn) {
       mainPlayBtn.classList.toggle('is-playing', isPlaying);
-      mainPlayBtn.textContent = isPlaying
-        ? '⏸ إيقاف مؤقت'
-        : ended
-          ? '▶ إعادة التشغيل'
-          : '▶ متابعة مع التحديد';
+      if (focused) {
+        mainPlayBtn.textContent = isPlaying
+          ? '⏸ إيقاف الفقرة'
+          : ended
+            ? '▶ إعادة الفقرة'
+            : '▶ تشغيل هذه الفقرة';
+      } else {
+        mainPlayBtn.textContent = isPlaying
+          ? '⏸ إيقاف مؤقت'
+          : ended
+            ? '▶ إعادة التشغيل'
+            : '▶ متابعة مع التحديد';
+      }
     }
     if (floatPlayBtn) {
       floatPlayBtn.classList.toggle('is-playing', isPlaying);
@@ -2738,6 +2865,7 @@ function bindInteractiveSyncReader(container, unit) {
       floatingDock.classList.toggle('is-playing', isPlaying);
     }
     if (nowStatus) nowStatus.classList.toggle('is-live', isPlaying);
+    updateScenePlayersUI();
   };
 
   const applyRate = (rate) => {
@@ -2747,6 +2875,7 @@ function bindInteractiveSyncReader(container, unit) {
     } catch {
       // ignore
     }
+    const rateLabel = rate === 0.6 ? '0.6x' : rate === 0.75 ? '0.75x' : '1.0x';
     if (audioEl) {
       audioEl.playbackRate = rate;
       if ('preservesPitch' in audioEl) audioEl.preservesPitch = true;
@@ -2755,9 +2884,23 @@ function bindInteractiveSyncReader(container, unit) {
     container.querySelectorAll('[data-sync-speed]').forEach((b) => {
       b.classList.toggle('active', Number(b.dataset.syncSpeed) === rate);
     });
+    container.querySelectorAll('[data-scene-speed]').forEach((b) => {
+      b.textContent = rateLabel;
+    });
     if (floatSpeedBtn) {
-      floatSpeedBtn.textContent = rate === 0.6 ? '0.6x' : rate === 0.75 ? '0.75x' : '1.0x';
+      floatSpeedBtn.textContent = rateLabel;
     }
+  };
+
+  const clearSyncVisualHighlights = () => {
+    lastHighlightedEl = null;
+    syncItems.forEach((it) => {
+      it.classList.remove('is-reading');
+      const bar = it.querySelector('[data-line-progress]');
+      if (bar) bar.style.width = '0%';
+    });
+    sceneCards.forEach((c) => c.classList.remove('is-active-scene'));
+    speakerBadges.forEach((b) => b.classList.remove('is-speaking-speaker'));
   };
 
   // إظهار الزر العائم تلقائياً فور اختفاء زر التشغيل العلوي أثناء النزول في الصفحة
@@ -2820,13 +2963,21 @@ function bindInteractiveSyncReader(container, unit) {
       const t = audioEl.currentTime || 0;
       updateFloatTimeDisplay();
 
-      // إيقاف تلقائي عند انتهاء تكرار جملة واحدة فقط
+      // إيقاف تلقائي عند انتهاء الفقرة المستقلة أو تكرار جملة واحدة
       if (state.syncSliceStopAt !== null && t >= state.syncSliceStopAt) {
+        const wasSceneScoped = state.activeSceneScope !== null;
         audioEl.pause();
         state.syncSliceStopAt = null;
+        clearSyncVisualHighlights();
+        syncPlayButtonsUI(false, true);
+        if (nowText) {
+          nowText.textContent = wasSceneScoped ? 'انتهت هذه الفقرة ✓' : 'انتهت الجملة ✓';
+        }
+        return;
       }
 
       const activeItem = highlightByTime(t);
+      updateScenePlayersUI();
 
       if (activeItem && activeItem !== lastHighlightedEl) {
         lastHighlightedEl = activeItem;
@@ -2835,37 +2986,29 @@ function bindInteractiveSyncReader(container, unit) {
         }
       }
 
-      if (nowText) {
-        if (!audioEl.paused) {
-          nowText.textContent = activeItem
-            ? `جاري القراءة • ${formatClockSec(t)}`
-            : `جاري التشغيل • ${formatClockSec(t)}`;
-        }
+      if (nowText && !audioEl.paused) {
+        const scopeCard = state.activeSceneScope !== null ? getSceneCardByIdx(state.activeSceneScope) : null;
+        const displaySec = scopeCard ? Math.max(0, t - getSceneBounds(scopeCard).start) : t;
+        nowText.textContent = activeItem
+          ? `جاري القراءة • ${formatClockSec(displaySec)}`
+          : `جاري التشغيل • ${formatClockSec(displaySec)}`;
       }
     };
 
-    const toggleMainPlayback = () => {
-      state.syncSliceStopAt = null;
-      if (audioEl.paused) {
-        stopListening();
-        stopAllPlayback(audioEl);
-        audioEl.playbackRate = state.dialogueRate;
-        audioEl.play().catch(() => showToast('تعذر تشغيل الصوت، اضغط على زر التشغيل في المشغل.'));
-      } else {
-        audioEl.pause();
-      }
-    };
-
-    const jumpAndPlay = (startSec, stopAtSec = null) => {
+    const jumpAndPlay = (startSec, stopAtSec = null, sceneScopeIdx = null) => {
       stopListening();
       stopAllPlayback(audioEl);
       state.syncSliceStopAt = stopAtSec;
+      state.activeSceneScope = sceneScopeIdx;
       audioEl.playbackRate = state.dialogueRate;
       const targetSec = Math.max(0, Number(startSec) || 0);
       // تفعيل التحديد فوراً لحظة الضغط حتى قبل اكتمال تحميل الصوت
       highlightByTime(targetSec + 0.05);
-      if (nowText) nowText.textContent = `جاري التشغيل • ${formatClockSec(targetSec)}`;
-      if (floatTime) floatTime.textContent = formatClockSec(targetSec);
+      const scopeCard = sceneScopeIdx !== null ? getSceneCardByIdx(sceneScopeIdx) : null;
+      const displaySec = scopeCard ? Math.max(0, targetSec - getSceneBounds(scopeCard).start) : targetSec;
+      if (nowText) nowText.textContent = `جاري التشغيل • ${formatClockSec(displaySec)}`;
+      updateFloatTimeDisplay();
+      updateScenePlayersUI();
       const doSeekAndPlay = () => {
         try {
           audioEl.currentTime = targetSec;
@@ -2875,6 +3018,7 @@ function bindInteractiveSyncReader(container, unit) {
         audioEl.play().catch(() => {});
         highlightByTime(targetSec + 0.05);
         updateFloatTimeDisplay();
+        updateScenePlayersUI();
       };
       if (audioEl.readyState >= 1) {
         doSeekAndPlay();
@@ -2884,7 +3028,47 @@ function bindInteractiveSyncReader(container, unit) {
       }
     };
 
-    audioEl.addEventListener('loadedmetadata', updateFloatTimeDisplay);
+    const toggleMainPlayback = () => {
+      if (!audioEl.paused) {
+        audioEl.pause();
+        return;
+      }
+      const focused = getFocusedSceneCard();
+      if (focused) {
+        const { idx, start, end } = getSceneBounds(focused);
+        const t = audioEl.currentTime || 0;
+        if (state.activeSceneScope === idx && t >= start && t < end - 0.15) {
+          stopListening();
+          stopAllPlayback(audioEl);
+          state.syncSliceStopAt = end;
+          audioEl.playbackRate = state.dialogueRate;
+          audioEl.play().catch(() => showToast('تعذر تشغيل الصوت، اضغط على زر التشغيل في المشغل.'));
+        } else {
+          jumpAndPlay(start, end, idx);
+        }
+        return;
+      }
+      state.syncSliceStopAt = null;
+      state.activeSceneScope = null;
+      stopListening();
+      stopAllPlayback(audioEl);
+      audioEl.playbackRate = state.dialogueRate;
+      audioEl.play().catch(() => showToast('تعذر تشغيل الصوت، اضغط على زر التشغيل في المشغل.'));
+    };
+
+    const cycleAudioSpeed = () => {
+      const order = [1, 0.75, 0.6];
+      const nextIdx = (order.indexOf(state.dialogueRate) + 1) % order.length;
+      const rate = order[nextIdx];
+      applyRate(rate);
+      const label = rate === 0.6 ? 'بطيء جداً (0.6x)' : rate === 0.75 ? 'بطيء (0.75x)' : 'عادي (1.0x)';
+      showToast(`سرعة الصوت: ${label}`);
+    };
+
+    audioEl.addEventListener('loadedmetadata', () => {
+      updateFloatTimeDisplay();
+      updateScenePlayersUI();
+    });
 
     audioEl.addEventListener('play', () => {
       stopListening();
@@ -2896,22 +3080,20 @@ function bindInteractiveSyncReader(container, unit) {
 
     audioEl.addEventListener('pause', () => {
       syncPlayButtonsUI(false, false);
-      if (nowText) nowText.textContent = `متوقف • ${formatClockSec(audioEl.currentTime)}`;
+      const scopeCard = state.activeSceneScope !== null ? getSceneCardByIdx(state.activeSceneScope) : null;
+      const t = audioEl.currentTime || 0;
+      const displaySec = scopeCard ? Math.max(0, t - getSceneBounds(scopeCard).start) : t;
+      if (nowText && !nowText.textContent.includes('✓')) {
+        nowText.textContent = `متوقف • ${formatClockSec(displaySec)}`;
+      }
       updateFloatTimeDisplay();
     });
 
     audioEl.addEventListener('ended', () => {
       state.syncSliceStopAt = null;
-      lastHighlightedEl = null;
+      clearSyncVisualHighlights();
       syncPlayButtonsUI(false, true);
       if (nowText) nowText.textContent = 'انتهى التسجيل ✓';
-      syncItems.forEach((it) => {
-        it.classList.remove('is-reading');
-        const bar = it.querySelector('[data-line-progress]');
-        if (bar) bar.style.width = '0%';
-      });
-      sceneCards.forEach((c) => c.classList.remove('is-active-scene'));
-      speakerBadges.forEach((b) => b.classList.remove('is-speaking-speaker'));
     });
 
     audioEl.addEventListener('timeupdate', updateHighlight);
@@ -2921,7 +3103,10 @@ function bindInteractiveSyncReader(container, unit) {
     floatPlayBtn?.addEventListener('click', toggleMainPlayback);
 
     floatBackBtn?.addEventListener('click', () => {
-      const nextTime = Math.max(0, (audioEl.currentTime || 0) - 5);
+      const scopeCard =
+        state.activeSceneScope !== null ? getSceneCardByIdx(state.activeSceneScope) : getFocusedSceneCard();
+      const minStart = scopeCard ? getSceneBounds(scopeCard).start : 0;
+      const nextTime = Math.max(minStart, (audioEl.currentTime || 0) - 5);
       try {
         audioEl.currentTime = nextTime;
       } catch {
@@ -2930,19 +3115,104 @@ function bindInteractiveSyncReader(container, unit) {
       updateHighlight();
     });
 
-    floatSpeedBtn?.addEventListener('click', () => {
-      const order = [1, 0.75, 0.6];
-      const nextIdx = (order.indexOf(state.dialogueRate) + 1) % order.length;
-      const rate = order[nextIdx];
-      applyRate(rate);
-      const label = rate === 0.6 ? 'بطيء جداً (0.6x)' : rate === 0.75 ? 'بطيء (0.75x)' : 'عادي (1.0x)';
-      showToast(`سرعة الصوت: ${label}`);
+    floatSpeedBtn?.addEventListener('click', cycleAudioSpeed);
+
+    // أزرار اختيار فقرة مستقلة (قائمة الطعام وحدها / المحادثة 1 وحدها / المحادثة 2 وحدها...)
+    sceneFilterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.sceneFilter;
+        state.activeSceneFilter = val;
+        state.activeSceneScope = val === 'all' ? null : Number(val);
+        state.syncSliceStopAt = null;
+        if (!audioEl.paused) audioEl.pause();
+
+        sceneFilterBtns.forEach((p) => {
+          const isAct = p.dataset.sceneFilter === val;
+          p.classList.toggle('active', isAct);
+          p.setAttribute('aria-pressed', String(isAct));
+        });
+
+        sceneCards.forEach((card) => {
+          const hide = val !== 'all' && card.dataset.sceneCard !== val;
+          card.classList.toggle('hidden', hide);
+        });
+
+        clearSyncVisualHighlights();
+        syncPlayButtonsUI(false, false);
+        updateFloatTimeDisplay();
+
+        if (nowText) {
+          nowText.textContent =
+            val === 'all' ? 'جاهز للتشغيل الكامل' : `جاهز لتشغيل الفقرة ${Number(val) + 1} وحدها`;
+        }
+      });
+    });
+
+    // أزرار التشغيل المستقلة داخل كل فقرة ومحادثة
+    container.querySelectorAll('[data-scene-play-toggle]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sIdx = Number(btn.dataset.scenePlayToggle);
+        const card = getSceneCardByIdx(sIdx);
+        if (!card) return;
+        const { start, end } = getSceneBounds(card);
+        const t = audioEl.currentTime || 0;
+        const isPlayingThis =
+          !audioEl.paused && (state.activeSceneScope === sIdx || (state.activeSceneScope === null && t >= start - 0.15 && t < end));
+
+        if (isPlayingThis) {
+          audioEl.pause();
+        } else if (state.activeSceneScope === sIdx && t >= start && t < end - 0.15) {
+          stopListening();
+          stopAllPlayback(audioEl);
+          state.syncSliceStopAt = end;
+          audioEl.playbackRate = state.dialogueRate;
+          audioEl.play().catch(() => showToast('تعذر تشغيل الصوت.'));
+        } else {
+          jumpAndPlay(start, end, sIdx);
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-scene-replay]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sIdx = Number(btn.dataset.sceneReplay);
+        const card = getSceneCardByIdx(sIdx);
+        if (!card) return;
+        const { start, end } = getSceneBounds(card);
+        jumpAndPlay(start, end, sIdx);
+      });
+    });
+
+    container.querySelectorAll('[data-scene-speed]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cycleAudioSpeed();
+      });
+    });
+
+    container.querySelectorAll('[data-scene-track]').forEach((track) => {
+      track.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sIdx = Number(track.dataset.sceneTrack);
+        const card = getSceneCardByIdx(sIdx);
+        if (!card) return;
+        const { start, end } = getSceneBounds(card);
+        const rect = track.getBoundingClientRect();
+        if (!rect.width) return;
+        const isRtl = getComputedStyle(track).direction === 'rtl';
+        const rawRatio = isRtl ? (rect.right - e.clientX) / rect.width : (e.clientX - rect.left) / rect.width;
+        const ratio = Math.min(0.98, Math.max(0, rawRatio));
+        const target = start + ratio * Math.max(1, end - start);
+        jumpAndPlay(target, end, sIdx);
+      });
     });
 
     container.querySelectorAll('[data-jump-sec]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        jumpAndPlay(Number(btn.dataset.jumpSec), null);
+        jumpAndPlay(Number(btn.dataset.jumpSec), null, null);
       });
     });
 
@@ -2961,7 +3231,11 @@ function bindInteractiveSyncReader(container, unit) {
             if (pill) pill.textContent = isPicked ? '✓ اختيارك' : '▶ استمع';
           });
         }
-        jumpAndPlay(Number(item.dataset.start), null);
+        const hasSceneBound = item.dataset.sceneEnd !== undefined && item.dataset.sceneEnd !== '';
+        const sceneEnd = hasSceneBound ? Number(item.dataset.sceneEnd) : null;
+        const sceneIdx =
+          hasSceneBound && item.dataset.sceneIdx !== undefined ? Number(item.dataset.sceneIdx) : null;
+        jumpAndPlay(Number(item.dataset.start), sceneEnd, sceneIdx);
       };
 
       item.addEventListener('click', (e) => {
@@ -2983,7 +3257,8 @@ function bindInteractiveSyncReader(container, unit) {
         if (!item) return;
         const start = Number(item.dataset.start);
         const end = Number(item.dataset.end);
-        jumpAndPlay(start, end);
+        const sceneIdx = item.dataset.sceneIdx !== undefined ? Number(item.dataset.sceneIdx) : null;
+        jumpAndPlay(start, end, sceneIdx);
         showToast('🔁 تكرار هذه الجملة فقط');
       });
     });
@@ -2999,6 +3274,9 @@ function bindInteractiveSyncReader(container, unit) {
         startSyncLineMicPractice(key, item.dataset.en || '', slot, btn);
       });
     });
+
+    syncPlayButtonsUI(false, false);
+    updateFloatTimeDisplay();
   }
 
   container.querySelectorAll('[data-sync-speed]').forEach((btn) => {
@@ -3147,6 +3425,8 @@ function renderConversationSection() {
       stopListening();
       stopAllPlayback();
       state.convSubTab = next;
+      state.activeSceneFilter = 'all';
+      state.activeSceneScope = null;
       renderConversationSection();
     });
   });
