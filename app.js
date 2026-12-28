@@ -4,7 +4,45 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=23-dev';
+const DATA_URL = './units_data.json?v=24-dev';
+
+/* مجموعة أيقونات SVG أحادية اللون موحّدة (بديل نظيف للرموز التعبيرية المتباينة) */
+function uiIcon(name, cls = 'ui-ico ui-ico-sm') {
+  const paths = {
+    play: '<polygon points="6 4 20 12 6 20 6 4"/>',
+    pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
+    volume: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>',
+    headphones: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+    message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+    eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>',
+    scroll: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+    zoom: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/>',
+    image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+    bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+    check: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+    help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    video: '<rect width="18" height="14" x="3" y="5" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    rewind: '<polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/>'
+  };
+  const d = paths[name] || '';
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+}
+
+/* عزل الكلمات والعبارات الإنجليزية داخل النص العربي لمنع انقلاب النقاط وعلامات الترقيم */
+function escapeBiDiHtml(text) {
+  const escaped = escapeHtml(text || '');
+  return escaped
+    .replace(/([A-Za-z][A-Za-z0-9\s/'\-&?]{1,})/g, (m) => `<span class="ltr" dir="ltr">${m.trim()}</span>${m.endsWith(' ') ? ' ' : ''}`)
+    .replace(/<\/span>([:؛.!؟])/g, '</span>\u200F$1');
+}
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -537,18 +575,31 @@ function renderBookAudioTrackRowHtml(track) {
 
 function renderBookAudioSectionHtml(tracks, titleAr, subtitleAr = '', embedded = false) {
   if (!tracks || !tracks.length) return '';
-  return `
-    <div class="book-audio-card${embedded ? ' is-embedded' : ''}">
-      <div class="book-audio-head">
-        <div>
-          <h3 class="book-audio-title">${escapeHtml(titleAr)}</h3>
-          ${subtitleAr ? `<p class="book-audio-sub">${escapeHtml(subtitleAr)}</p>` : ''}
+  if (embedded) {
+    return `
+      <div class="book-audio-card is-embedded">
+        <div class="book-audio-tracks">
+          ${tracks.map(renderBookAudioTrackRowHtml).join('')}
         </div>
       </div>
+    `;
+  }
+  const cleanTitle = String(titleAr || '').replace(/^🎧\s*/, '');
+  const countLabel = tracks.length === 1 ? 'مقطع صوتي 1' : `${tracks.length} مقاطع صوتية`;
+  return `
+    <details class="book-audio-collapsible">
+      <summary>
+        <span class="book-audio-summary-left">
+          ${uiIcon('headphones')}
+          <span>${escapeBiDiHtml(cleanTitle)}</span>
+        </span>
+        <span class="book-audio-summary-badge">${countLabel} ▾</span>
+      </summary>
       <div class="book-audio-tracks">
+        ${subtitleAr ? `<p class="book-audio-sub" style="margin:0 0 2px;">${escapeBiDiHtml(subtitleAr)}</p>` : ''}
         ${tracks.map(renderBookAudioTrackRowHtml).join('')}
       </div>
-    </div>
+    </details>
   `;
 }
 
@@ -1075,7 +1126,7 @@ function renderHomeView() {
           </div>
           <h3 class="unit-card-title-en ltr" dir="ltr">${escapeHtml(unit.titleEn)}</h3>
           <p class="unit-card-title-ar">${escapeHtml(unit.titleAr)}</p>
-          <p class="unit-card-summary">${escapeHtml(unit.summaryAr)}</p>
+          <p class="unit-card-summary">${escapeBiDiHtml(unit.summaryAr)}</p>
           ${
             p.hasContent
               ? `<div class="unit-mini-bar" aria-hidden="true">
@@ -1419,14 +1470,16 @@ function renderVocabList() {
           </div>
 
           <div class="syllables-row">
-            <span class="syllables-label">المقاطع الصوتية:</span>
+            <div class="syllables-head">
+              <span class="syllables-label">المقاطع الصوتية</span>
+              <span class="syllable-count-chip">${(() => {
+                const n = countSyllables(item.syllables);
+                return n === 1 ? 'مقطع واحد' : n === 2 ? 'مقطعان' : `${n} مقاطع`;
+              })()}</span>
+            </div>
             <div class="syllables-pills ltr" dir="ltr">
               ${renderSyllablePills(item.syllables, item.stressedIndex)}
             </div>
-            <span class="syllable-count-chip">${(() => {
-              const n = countSyllables(item.syllables);
-              return n === 1 ? 'مقطع واحد' : n === 2 ? 'مقطعان' : `${n} مقاطع`;
-            })()}</span>
           </div>
 
           <p class="word-meaning-ar">${escapeHtml(item.arabic)}</p>
@@ -1866,12 +1919,13 @@ function renderGrammarList() {
           ${g.formula ? `<div class="grammar-formula ltr" dir="ltr">${escapeHtml(g.formula)}</div>` : ''}
 
           <div class="grammar-explain-head">
-            <span class="grammar-explain-label">شرح قاعدة <span class="ltr" dir="ltr">${escapeHtml(g.titleEn)}</span>:</span>
+            <span class="grammar-explain-label">شرح القاعدة</span>
             <button type="button" class="btn btn-outline btn-sm" data-play-grammar-lesson="${gIdx}">
-              🔊 استماع للقاعدة والشرح
+              ${uiIcon('volume')}
+              <span>استماع للقاعدة والشرح</span>
             </button>
           </div>
-          <p class="grammar-explanation">${escapeHtml(g.explanationAr)}</p>
+          <p class="grammar-explanation">${escapeBiDiHtml(g.explanationAr)}</p>
 
           <div class="grammar-examples">${examplesHtml}</div>
         </article>
@@ -2175,20 +2229,20 @@ function renderSyncAudioBarHtml({ titleAr, titleEn, bookPage, audioUrl, audioCdC
       <div class="sync-audio-top">
         <div class="sync-audio-heading">
           <h3>${escapeHtml(titleAr)}</h3>
-          <p class="ltr" dir="ltr" style="text-align:right;">${escapeHtml(titleEn)}${audioCdCode ? ` • ${escapeHtml(audioCdCode)}` : ''}${audioDuration ? ` (${escapeHtml(audioDuration)})` : ''}</p>
+          <p class="ltr" dir="ltr">${escapeHtml(titleEn)}${audioCdCode ? ` • ${escapeHtml(audioCdCode)}` : ''}${audioDuration ? ` (${escapeHtml(audioDuration)})` : ''}</p>
         </div>
         ${
           bookPage
-            ? `<button type="button" class="btn btn-secondary btn-sm" data-sync-open-page="${escapeHtml(bookPage)}">📖 ص ${escapeHtml(bookPage)}</button>`
+            ? `<button type="button" class="btn btn-secondary btn-sm" data-sync-open-page="${escapeHtml(bookPage)}">${uiIcon('book')}<span>ص ${escapeHtml(bookPage)}</span></button>`
             : ''
         }
       </div>
 
       <div class="sync-audio-controls-row">
-        <button type="button" class="btn btn-primary sync-main-play-btn" id="syncMainPlayBtn">▶ تشغيل مع التحديد</button>
+        <button type="button" class="btn btn-primary sync-main-play-btn" id="syncMainPlayBtn">${uiIcon('play')}<span>تشغيل مع التحديد</span></button>
         <div class="dialogue-speed-bar" role="group" aria-label="سرعة الصوت">
           <button type="button" class="speed-pill${state.dialogueRate === 1 ? ' active' : ''}" data-sync-speed="1">1.0x</button>
-          <button type="button" class="speed-pill${state.dialogueRate === 0.75 ? ' active' : ''}" data-sync-speed="0.75">0.75x بطيء</button>
+          <button type="button" class="speed-pill${state.dialogueRate === 0.75 ? ' active' : ''}" data-sync-speed="0.75">0.75x</button>
           <button type="button" class="speed-pill${state.dialogueRate === 0.6 ? ' active' : ''}" data-sync-speed="0.6">0.6x</button>
         </div>
         <span class="sync-now-status" id="syncNowStatus">
@@ -2199,23 +2253,32 @@ function renderSyncAudioBarHtml({ titleAr, titleEn, bookPage, audioUrl, audioCdC
 
       <audio
         id="syncReaderAudio"
-        class="book-audio-player sync-audio-element"
-        controls
+        class="book-audio-player sync-audio-element is-custom-player"
         preload="metadata"
         src="${escapeHtml(audioUrl)}"
       ></audio>
 
+      <div class="sync-custom-progress-row">
+        <div class="sync-custom-track" id="syncCustomTrack" dir="ltr" role="slider" aria-label="شريط تقدم التسجيل الصوتي" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="sync-custom-fill" id="syncCustomFill"></div>
+        </div>
+        <span class="sync-custom-time ltr" dir="ltr" id="syncCustomTime">0:00${audioDuration ? ` / ${escapeHtml(audioDuration)}` : ''}</span>
+      </div>
+
       <div class="sync-study-toggles">
         <button type="button" class="sync-toggle-pill${state.showArabicInSync ? ' active' : ''}" id="toggleArabicSyncBtn">
-          ${state.showArabicInSync ? '👁️ إخفاء الترجمة' : '👁️ إظهار الترجمة'}
+          ${uiIcon(state.showArabicInSync ? 'eyeOff' : 'eye')}
+          <span>${state.showArabicInSync ? 'إخفاء الترجمة' : 'إظهار الترجمة'}</span>
         </button>
         <button type="button" class="sync-toggle-pill${state.autoScrollSync ? ' active' : ''}" id="toggleAutoScrollBtn">
-          📍 تتبع تلقائي: ${state.autoScrollSync ? 'مفعّل' : 'متوقف'}
+          ${uiIcon('scroll')}
+          <span>تتبع تلقائي: ${state.autoScrollSync ? 'مفعّل' : 'متوقف'}</span>
         </button>
         ${
           showRoleplay
             ? `<button type="button" class="sync-toggle-pill${state.roleplayMode ? ' roleplay-on' : ''}" id="toggleRoleplayBtn">
-                🎭 وضع التمثيل: ${state.roleplayMode ? 'مفعّل' : 'إيقاف'}
+                ${uiIcon('users')}
+                <span>وضع التمثيل: ${state.roleplayMode ? 'مفعّل' : 'إيقاف'}</span>
               </button>`
             : ''
         }
@@ -2224,11 +2287,15 @@ function renderSyncAudioBarHtml({ titleAr, titleEn, bookPage, audioUrl, audioCdC
   `;
 }
 
-function renderQaRevealCardHtml(titleAr, items) {
+function renderQaRevealCardHtml(titleAr, titleEn, iconName, items) {
   if (!items || !items.length) return '';
   return `
     <article class="interactive-extra-card">
-      <h4 class="interactive-extra-title">${escapeHtml(titleAr)}</h4>
+      <h4 class="interactive-extra-title">
+        ${uiIcon(iconName || 'check')}
+        <span>${escapeHtml(titleAr)}</span>
+        ${titleEn ? `<span class="ltr" dir="ltr" style="font-size:0.82rem;color:var(--ink-muted);font-weight:700;">(${escapeHtml(titleEn)})</span>` : ''}
+      </h4>
       <div class="qa-reveal-list">
         ${items
           .map(
@@ -2263,7 +2330,7 @@ function renderScenePickerHtml(items, titleField, labelAr = 'اختر فقرة �
     .join('');
   return `
     <div class="scene-picker-card" role="group" aria-label="اختيار فقرة مستقلة">
-      <span class="scene-picker-label">📌 ${escapeHtml(labelAr)}</span>
+      <span class="scene-picker-label">${uiIcon('filter')}<span>${escapeHtml(labelAr)}</span></span>
       <div class="scene-picker-pills">
         <button type="button" class="scene-picker-pill${active === 'all' ? ' active' : ''}" data-scene-filter="all" aria-pressed="${active === 'all'}">الكل (${items.length})</button>
         ${pillsHtml}
@@ -2278,8 +2345,8 @@ function renderScenePlayerStripHtml(sIdx, start, end) {
   return `
     <div class="scene-player-strip" data-scene-player="${sIdx}">
       <div class="scene-player-row">
-        <button type="button" class="scene-play-btn" data-scene-play-toggle="${sIdx}">▶ تشغيل هذه الفقرة</button>
-        <button type="button" class="scene-ctrl-btn" data-scene-replay="${sIdx}" title="إعادة تشغيل هذه الفقرة من البداية">🔁 إعادة</button>
+        <button type="button" class="scene-play-btn" data-scene-play-toggle="${sIdx}">${uiIcon('play')}<span>تشغيل هذه الفقرة</span></button>
+        <button type="button" class="scene-ctrl-btn" data-scene-replay="${sIdx}" title="إعادة تشغيل هذه الفقرة من البداية">${uiIcon('repeat')}<span>إعادة</span></button>
         <button type="button" class="scene-ctrl-btn ltr" dir="ltr" data-scene-speed="${sIdx}" title="تغيير سرعة الصوت">${rateLabel}</button>
         <span class="scene-time-label ltr" dir="ltr" data-scene-time="${sIdx}">0:00 / ${formatClockSec(dur)}</span>
       </div>
@@ -2296,7 +2363,7 @@ function renderListenDiscussViewHtml(ld) {
       ? `
         <details class="book-spread-details">
           <summary>
-            <span>🖼️ عرض صفحتي الكتاب كاملتين (ص ${escapeHtml(ld.bookPage)}) — اضغط للتكبير</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;">${uiIcon('image')}<span>عرض صفحتي الكتاب كاملتين (ص ${escapeHtml(ld.bookPage)})</span></span>
             <span>▾</span>
           </summary>
           <div class="book-spread-grid">
@@ -2342,25 +2409,25 @@ function renderListenDiscussViewHtml(ld) {
               role="button"
               aria-label="القفز إلى هذه الجملة وتشغيلها"
             >
-              <div class="sync-line-body">
-                <div class="sync-line-head">
+              <div class="sync-line-top-bar">
+                <div class="sync-line-speaker-wrap">
                   <span class="sync-speaker-tag">
                     <span class="ltr" dir="ltr">${escapeHtml(ln.speaker)}</span>
                     ${ln.speakerAr ? `<span>• ${escapeHtml(ln.speakerAr)}</span>` : ''}
                   </span>
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="sync-reading-badge">🔊 يقرأ الآن</span>
-                    <span class="sync-time-chip ltr" dir="ltr">${formatClockSec(Math.max(0, ln.start - scene.start))}</span>
+                </div>
+                <div class="sync-line-right-meta">
+                  <span class="sync-reading-badge">يقرأ الآن</span>
+                  <span class="sync-time-chip ltr" dir="ltr">${formatClockSec(Math.max(0, ln.start - scene.start))}</span>
+                  <div class="sync-line-tools">
+                    <button type="button" class="sync-mini-btn" data-repeat-slice="${idx}" title="كرر هذه الجملة فقط" aria-label="كرر هذه الجملة">${uiIcon('repeat')}</button>
+                    <button type="button" class="sync-mini-btn" data-mic-line="${idx}" title="جرّب نطق هذه الجملة" aria-label="جرّب نطق هذه الجملة">${uiIcon('mic')}</button>
                   </div>
                 </div>
-                <p class="sync-text-en ltr" dir="ltr">${escapeHtml(ln.en)}</p>
-                <p class="sync-text-ar">${escapeHtml(ln.ar)}</p>
-                <div data-mic-fb-slot="${idx}"></div>
               </div>
-              <div class="sync-line-tools">
-                <button type="button" class="sync-mini-btn" data-repeat-slice="${idx}" title="كرر هذه الجملة فقط" aria-label="كرر هذه الجملة">🔁</button>
-                <button type="button" class="sync-mini-btn" data-mic-line="${idx}" title="جرّب نطق هذه الجملة" aria-label="جرّب نطق هذه الجملة">🎤</button>
-              </div>
+              <p class="sync-text-en ltr" dir="ltr">${escapeHtml(ln.en)}</p>
+              <p class="sync-text-ar">${escapeHtml(ln.ar)}</p>
+              <div data-mic-fb-slot="${idx}"></div>
               <div class="sync-line-progress" data-line-progress></div>
             </div>
           `;
@@ -2374,7 +2441,7 @@ function renderListenDiscussViewHtml(ld) {
               <h4 class="sync-scene-title-ar">${escapeHtml(scene.titleAr)}</h4>
               <p class="sync-scene-title-en ltr" dir="ltr">${escapeHtml(scene.titleEn)}</p>
             </div>
-            <span class="scene-live-pill">🔊 تعمل الآن</span>
+            <span class="scene-live-pill">تعمل الآن</span>
           </div>
           ${renderScenePlayerStripHtml(sIdx, scene.start, scene.end)}
           ${
@@ -2389,7 +2456,7 @@ function renderListenDiscussViewHtml(ld) {
                     data-lightbox-src="${escapeHtml(scene.image)}"
                     data-lightbox-caption="${escapeHtml(scene.titleAr)}"
                   />
-                  <span class="conv-zoom-hint">🔍 اضغط للتكبير</span>
+                  <span class="conv-zoom-hint">${uiIcon('zoom')}<span>اضغط للتكبير</span></span>
                 </div>
               `
               : ''
@@ -2410,17 +2477,16 @@ function renderListenDiscussViewHtml(ld) {
       audioDuration: ld.audioDuration,
       showRoleplay: false
     })}
-    ${renderScenePickerHtml(ld.scenes, 'titleAr', 'اختر الفقرة أو المحادثة لتعمل وحدها بأزرارها المستقلة:')}
-    ${ld.introAr ? `<p class="grammar-explanation" style="margin:0;">${escapeHtml(ld.introAr)}</p>` : ''}
+    ${renderScenePickerHtml(ld.scenes, 'titleAr', 'اختر الفقرة أو المحادثة لتعمل وحدها:')}
+    ${ld.introAr ? `<p class="grammar-explanation" style="margin:0;">${escapeBiDiHtml(ld.introAr)}</p>` : ''}
     ${spreadsHtml}
     <div class="sync-scenes-list">${scenesHtml}</div>
-    ${renderQaRevealCardHtml('✅ تحقق سريع من الفهم (Quick Check — اضغط لإظهار الإجابة)', ld.quickCheck)}
+    ${renderQaRevealCardHtml('تحقق سريع من الفهم — اضغط لإظهار الإجابة', 'Quick Check', 'check', ld.quickCheck)}
   `;
 }
 
 function renderConversationViewHtml(unit, conv) {
   const dialogue = conv.dialogue || [];
-  const videos = conv.videos || [];
   const avatars = conv.avatars || {};
   const speakers = [...new Set(dialogue.map((d) => d.speaker))];
   const speakerArMap = {};
@@ -2441,7 +2507,7 @@ function renderConversationViewHtml(unit, conv) {
                 data-lightbox-src="${escapeHtml(conv.sceneImage)}"
                 data-lightbox-caption="${escapeHtml(conv.titleAr)}"
               />
-              <span class="conv-zoom-hint">🔍 اضغط لتكبير مشهد المحادثة</span>
+              <span class="conv-zoom-hint">${uiIcon('zoom')}<span>تكبير مشهد المحادثة</span></span>
             </div>
           `
           : ''
@@ -2484,27 +2550,27 @@ function renderConversationViewHtml(unit, conv) {
           role="button"
           aria-label="القفز إلى هذه الجملة"
         >
-          ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(ln.speaker)}" class="sync-line-avatar" loading="lazy" />` : ''}
-          <div class="sync-line-body">
-            <div class="sync-line-head">
+          <div class="sync-line-top-bar">
+            <div class="sync-line-speaker-wrap">
+              ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(ln.speaker)}" class="sync-line-avatar" loading="lazy" />` : ''}
               <span class="sync-speaker-tag">
                 <span class="ltr" dir="ltr">${escapeHtml(ln.speaker)}</span>
                 ${ln.speakerAr ? `<span>• ${escapeHtml(ln.speakerAr)}</span>` : ''}
               </span>
-              <div style="display:flex;align-items:center;gap:6px;">
-                <span class="sync-reading-badge">🔊 يتحدث الآن</span>
-                <span class="sync-time-chip ltr" dir="ltr">${formatClockSec(ln.start)}</span>
+            </div>
+            <div class="sync-line-right-meta">
+              <span class="sync-reading-badge">يتحدث الآن</span>
+              <span class="sync-time-chip ltr" dir="ltr">${formatClockSec(ln.start)}</span>
+              <div class="sync-line-tools">
+                <button type="button" class="sync-mini-btn" data-repeat-slice="${idx}" title="كرر هذه الجملة فقط" aria-label="كرر هذه الجملة">${uiIcon('repeat')}</button>
+                <button type="button" class="sync-mini-btn" data-mic-line="${idx}" title="جرّب نطق هذه الجملة" aria-label="جرّب نطق هذه الجملة">${uiIcon('mic')}</button>
               </div>
             </div>
-            ${isSecond ? `<span class="roleplay-mask-hint">🎭 دورك في التمثيل — انطقها ثم اضغط للإظهار</span>` : ''}
-            <p class="sync-text-en ltr" dir="ltr">${escapeHtml(ln.en)}</p>
-            <p class="sync-text-ar">${escapeHtml(ln.ar)}</p>
-            <div data-mic-fb-slot="${idx}"></div>
           </div>
-          <div class="sync-line-tools">
-            <button type="button" class="sync-mini-btn" data-repeat-slice="${idx}" title="كرر هذه الجملة فقط" aria-label="كرر هذه الجملة">🔁</button>
-            <button type="button" class="sync-mini-btn" data-mic-line="${idx}" title="جرّب نطق هذه الجملة" aria-label="جرّب نطق هذه الجملة">🎤</button>
-          </div>
+          ${isSecond ? `<span class="roleplay-mask-hint">دورك في التمثيل — انطقها ثم اضغط للإظهار</span>` : ''}
+          <p class="sync-text-en ltr" dir="ltr">${escapeHtml(ln.en)}</p>
+          <p class="sync-text-ar">${escapeHtml(ln.ar)}</p>
+          <div data-mic-fb-slot="${idx}"></div>
           <div class="sync-line-progress" data-line-progress></div>
         </div>
       `;
@@ -2516,9 +2582,13 @@ function renderConversationViewHtml(unit, conv) {
     const pickedNum = state.pickedEndings[unit.id] || 0;
     yourEndingHtml = `
       <article class="interactive-extra-card">
-        <h4 class="interactive-extra-title">🎯 اختر النهاية (Your Ending)</h4>
+        <h4 class="interactive-extra-title">
+          ${uiIcon('check')}
+          <span>اختر النهاية</span>
+          <span class="ltr" dir="ltr" style="font-size:0.82rem;color:var(--ink-muted);font-weight:700;">(Your Ending)</span>
+        </h4>
         <p class="grammar-explanation" style="margin:0;">
-          <strong class="ltr" dir="ltr" style="display:block;color:var(--ink-primary);">${escapeHtml(conv.yourEnding.promptEn)}</strong>
+          <strong class="ltr" dir="ltr" style="display:block;color:var(--ink-primary);text-align:left;">${escapeHtml(conv.yourEnding.promptEn)}</strong>
           ${escapeHtml(conv.yourEnding.promptAr)}
         </p>
         <div class="ending-options-list">
@@ -2537,10 +2607,10 @@ function renderConversationViewHtml(unit, conv) {
                 >
                   <span class="ending-num-badge">${opt.num}</span>
                   <div style="flex:1;min-width:0;">
-                    <p class="sync-text-en ltr" dir="ltr" style="font-size:0.9rem;">${escapeHtml(opt.en)}</p>
-                    <p class="sync-text-ar" style="font-size:0.8rem;">${escapeHtml(opt.ar)}</p>
+                    <p class="sync-text-en ltr" dir="ltr" style="font-size:0.94rem;">${escapeHtml(opt.en)}</p>
+                    <p class="sync-text-ar" style="font-size:0.84rem;border-top:none;padding-top:2px;">${escapeHtml(opt.ar)}</p>
                   </div>
-                  <span class="qa-reveal-pill">${pickedNum === opt.num ? '✓ اختيارك' : '▶ استمع'}</span>
+                  <span class="qa-reveal-pill">${pickedNum === opt.num ? '✓ اختيارك' : 'استمع'}</span>
                   <div class="sync-line-progress" data-line-progress></div>
                 </div>
               `
@@ -2555,7 +2625,11 @@ function renderConversationViewHtml(unit, conv) {
     conv.realTalk && conv.realTalk.length
       ? `
         <article class="interactive-extra-card">
-          <h4 class="interactive-extra-title">💬 تعبيرات شائعة في المحادثة (Real Talk)</h4>
+          <h4 class="interactive-extra-title">
+            ${uiIcon('message')}
+            <span>تعبيرات شائعة في المحادثة</span>
+            <span class="ltr" dir="ltr" style="font-size:0.82rem;color:var(--ink-muted);font-weight:700;">(Real Talk)</span>
+          </h4>
           <div class="realtalk-grid">
             ${conv.realTalk
               .map(
@@ -2566,7 +2640,7 @@ function renderConversationViewHtml(unit, conv) {
                       <p class="realtalk-meaning-en ltr" dir="ltr">${escapeHtml(rt.meaningEn)}</p>
                       <p class="realtalk-meaning-ar">${escapeHtml(rt.meaningAr)}</p>
                     </div>
-                    <button type="button" class="sync-mini-btn" data-realtalk-speak="${escapeHtml(rt.expr)}" title="استماع للنطق" aria-label="استماع للتعبير">🔊</button>
+                    <button type="button" class="sync-mini-btn" data-realtalk-speak="${escapeHtml(rt.expr)}" title="استماع للنطق" aria-label="استماع للتعبير">${uiIcon('volume')}</button>
                   </div>
                 `
               )
@@ -2592,7 +2666,7 @@ function renderConversationViewHtml(unit, conv) {
     </article>
     ${yourEndingHtml}
     ${realTalkHtml}
-    ${renderQaRevealCardHtml('❓ أسئلة حول المحادثة (About the Conversation — اضغط للإجابة)', conv.aboutQuestions)}
+    ${renderQaRevealCardHtml('أسئلة حول المحادثة — اضغط للإجابة', 'About the Conversation', 'help', conv.aboutQuestions)}
   `;
 }
 
@@ -2628,7 +2702,7 @@ function renderReadingViewHtml(reading) {
                   : ''
               }
             </div>
-            <span class="conv-zoom-hint">🔍 اضغط لتكبير الصورة</span>
+            <span class="conv-zoom-hint">${uiIcon('zoom')}<span>اضغط لتكبير الصورة</span></span>
           </div>
         `
         : '';
@@ -2650,22 +2724,22 @@ function renderReadingViewHtml(reading) {
               role="button"
               aria-label="القفز إلى هذه الجملة وتشغيلها"
             >
-              <div class="sync-line-body">
-                <div class="sync-line-head">
+              <div class="sync-line-top-bar">
+                <div class="sync-line-speaker-wrap">
                   <span class="sync-speaker-tag">جملة ${idxInSec + 1}</span>
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="sync-reading-badge">🔊 يقرأ الآن</span>
-                    <span class="sync-time-chip ltr" dir="ltr">${formatClockSec(Math.max(0, st.start - sec.start))}</span>
+                </div>
+                <div class="sync-line-right-meta">
+                  <span class="sync-reading-badge">يقرأ الآن</span>
+                  <span class="sync-time-chip ltr" dir="ltr">${formatClockSec(Math.max(0, st.start - sec.start))}</span>
+                  <div class="sync-line-tools">
+                    <button type="button" class="sync-mini-btn" data-repeat-slice="${idx}" title="كرر هذه الجملة فقط" aria-label="كرر هذه الجملة">${uiIcon('repeat')}</button>
+                    <button type="button" class="sync-mini-btn" data-mic-line="${idx}" title="جرّب قراءة الجملة" aria-label="جرّب قراءة الجملة">${uiIcon('mic')}</button>
                   </div>
                 </div>
-                <p class="sync-text-en ltr" dir="ltr">${escapeHtml(st.en)}</p>
-                <p class="sync-text-ar">${escapeHtml(st.ar)}</p>
-                <div data-mic-fb-slot="${idx}"></div>
               </div>
-              <div class="sync-line-tools">
-                <button type="button" class="sync-mini-btn" data-repeat-slice="${idx}" title="كرر هذه الجملة فقط" aria-label="كرر هذه الجملة">🔁</button>
-                <button type="button" class="sync-mini-btn" data-mic-line="${idx}" title="جرّب قراءة الجملة" aria-label="جرّب قراءة الجملة">🎤</button>
-              </div>
+              <p class="sync-text-en ltr" dir="ltr">${escapeHtml(st.en)}</p>
+              <p class="sync-text-ar">${escapeHtml(st.ar)}</p>
+              <div data-mic-fb-slot="${idx}"></div>
               <div class="sync-line-progress" data-line-progress></div>
             </div>
           `;
@@ -2679,7 +2753,7 @@ function renderReadingViewHtml(reading) {
               <h4 class="sync-scene-title-ar">${escapeHtml(sec.headingAr)}</h4>
               <p class="sync-scene-title-en ltr" dir="ltr">${escapeHtml(sec.headingEn)}</p>
             </div>
-            <span class="scene-live-pill">🔊 تعمل الآن</span>
+            <span class="scene-live-pill">تعمل الآن</span>
           </div>
           ${renderScenePlayerStripHtml(sIdx, sec.start, sec.end)}
           ${mediaHtml}
@@ -2699,20 +2773,20 @@ function renderReadingViewHtml(reading) {
       audioDuration: reading.audioDuration,
       showRoleplay: false
     })}
-    ${renderScenePickerHtml(reading.sections, 'headingAr', 'اختر فقرة القراءة لتعمل وحدها بأزرارها المستقلة:')}
+    ${renderScenePickerHtml(reading.sections, 'headingAr', 'اختر فقرة القراءة لتعمل وحدها:')}
     ${
       reading.beforeReadingEn
         ? `
           <div class="before-reading-box">
-            <strong>💡 قبل القراءة (Before Reading)</strong>
-            <div class="ltr" dir="ltr">${escapeHtml(reading.beforeReadingEn)}</div>
+            <strong>${uiIcon('bulb')}<span>قبل القراءة</span> <span class="ltr" dir="ltr" style="font-size:0.8rem;color:var(--ink-muted);">(Before Reading)</span></strong>
+            <div class="ltr" dir="ltr" style="text-align:left;">${escapeHtml(reading.beforeReadingEn)}</div>
             <p>${escapeHtml(reading.beforeReadingAr || '')}</p>
           </div>
         `
         : ''
     }
     <div class="sync-scenes-list">${sectionsHtml}</div>
-    ${renderQaRevealCardHtml('📝 أسئلة ما بعد القراءة (After Reading — اضغط لإظهار الإجابة)', reading.afterReading)}
+    ${renderQaRevealCardHtml('أسئلة ما بعد القراءة — اضغط لإظهار الإجابة', 'After Reading', 'help', reading.afterReading)}
   `;
 }
 
@@ -2720,13 +2794,13 @@ function renderSyncFloatingDockHtml(audioDuration = '') {
   const rateLabel = state.dialogueRate === 0.6 ? '0.6x' : state.dialogueRate === 0.75 ? '0.75x' : '1.0x';
   return `
     <div class="sync-floating-dock" id="syncFloatingDock" role="region" aria-label="التحكم السريع بالصوت">
-      <button type="button" class="sync-float-play-btn" id="syncFloatPlayBtn">▶ تشغيل</button>
+      <button type="button" class="sync-float-play-btn" id="syncFloatPlayBtn">${uiIcon('play')}<span>تشغيل</span></button>
       <div class="sync-float-meta">
         <span class="sync-float-dot" aria-hidden="true"></span>
         <span class="sync-float-time ltr" dir="ltr" id="syncFloatTime">0:00${audioDuration ? ` / ${escapeHtml(audioDuration)}` : ''}</span>
       </div>
       <div class="sync-float-actions">
-        <button type="button" class="sync-float-mini-btn" id="syncFloatBackBtn" title="رجوع 5 ثوانٍ" aria-label="رجوع 5 ثوانٍ">⏪ 5ث</button>
+        <button type="button" class="sync-float-mini-btn" id="syncFloatBackBtn" title="رجوع 5 ثوانٍ" aria-label="رجوع 5 ثوانٍ">${uiIcon('rewind')}<span>5ث</span></button>
         <button type="button" class="sync-float-mini-btn ltr" dir="ltr" id="syncFloatSpeedBtn" title="تغيير سرعة الصوت" aria-label="تغيير سرعة الصوت">${rateLabel}</button>
       </div>
     </div>
@@ -2747,6 +2821,9 @@ function bindInteractiveSyncReader(container, unit) {
   const audioBar = container.querySelector('[data-sync-audio-bar]');
   const audioEl = container.querySelector('#syncReaderAudio');
   const mainPlayBtn = container.querySelector('#syncMainPlayBtn');
+  const customTrack = container.querySelector('#syncCustomTrack');
+  const customFill = container.querySelector('#syncCustomFill');
+  const customTime = container.querySelector('#syncCustomTime');
   const floatingDock = container.querySelector('#syncFloatingDock');
   const floatPlayBtn = container.querySelector('#syncFloatPlayBtn');
   const floatTime = container.querySelector('#syncFloatTime');
@@ -2802,11 +2879,11 @@ function bindInteractiveSyncReader(container, unit) {
 
       if (playBtn) {
         playBtn.classList.toggle('is-playing', isThisPlaying);
-        playBtn.textContent = isThisPlaying
-          ? '⏸ إيقاف الفقرة'
+        playBtn.innerHTML = isThisPlaying
+          ? `${uiIcon('pause')}<span>إيقاف الفقرة</span>`
           : isPausedMidScene
-            ? '▶ متابعة الفقرة'
-            : '▶ تشغيل هذه الفقرة';
+            ? `${uiIcon('play')}<span>متابعة الفقرة</span>`
+            : `${uiIcon('play')}<span>تشغيل هذه الفقرة</span>`;
       }
 
       const elapsed = showElapsed ? Math.min(dur, Math.max(0, t - start)) : 0;
@@ -2824,19 +2901,31 @@ function bindInteractiveSyncReader(container, unit) {
   };
 
   const updateFloatTimeDisplay = () => {
-    if (!floatTime || !audioEl) return;
+    if (!audioEl) return;
     const focused = getFocusedSceneCard();
     if (focused) {
       const { start, end } = getSceneBounds(focused);
       const dur = Math.max(1, end - start);
       const t = audioEl.currentTime || 0;
       const elapsed = t >= start - 0.15 && t <= end + 0.25 ? Math.min(dur, Math.max(0, t - start)) : 0;
-      floatTime.textContent = `${formatClockSec(elapsed)} / ${formatClockSec(Math.round(dur))}`;
+      const pct = Math.min(100, Math.max(0, (elapsed / dur) * 100));
+      const label = `${formatClockSec(elapsed)} / ${formatClockSec(Math.round(dur))}`;
+      if (floatTime) floatTime.textContent = label;
+      if (customTime) customTime.textContent = label;
+      if (customFill) customFill.style.width = `${pct.toFixed(1)}%`;
+      if (customTrack) customTrack.setAttribute('aria-valuenow', String(Math.round(pct)));
       return;
     }
-    const cur = formatClockSec(audioEl.currentTime || 0);
-    const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? formatClockSec(audioEl.duration) : '';
-    floatTime.textContent = dur ? `${cur} / ${dur}` : cur;
+    const curSec = audioEl.currentTime || 0;
+    const durSec = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 0;
+    const cur = formatClockSec(curSec);
+    const dur = durSec ? formatClockSec(durSec) : '';
+    const label = dur ? `${cur} / ${dur}` : cur;
+    const pct = durSec ? Math.min(100, Math.max(0, (curSec / durSec) * 100)) : 0;
+    if (floatTime) floatTime.textContent = label;
+    if (customTime) customTime.textContent = label;
+    if (customFill) customFill.style.width = `${pct.toFixed(1)}%`;
+    if (customTrack) customTrack.setAttribute('aria-valuenow', String(Math.round(pct)));
   };
 
   const syncPlayButtonsUI = (isPlaying, ended = false) => {
@@ -2844,22 +2933,26 @@ function bindInteractiveSyncReader(container, unit) {
     if (mainPlayBtn) {
       mainPlayBtn.classList.toggle('is-playing', isPlaying);
       if (focused) {
-        mainPlayBtn.textContent = isPlaying
-          ? '⏸ إيقاف الفقرة'
+        mainPlayBtn.innerHTML = isPlaying
+          ? `${uiIcon('pause')}<span>إيقاف الفقرة</span>`
           : ended
-            ? '▶ إعادة الفقرة'
-            : '▶ تشغيل هذه الفقرة';
+            ? `${uiIcon('play')}<span>إعادة الفقرة</span>`
+            : `${uiIcon('play')}<span>تشغيل هذه الفقرة</span>`;
       } else {
-        mainPlayBtn.textContent = isPlaying
-          ? '⏸ إيقاف مؤقت'
+        mainPlayBtn.innerHTML = isPlaying
+          ? `${uiIcon('pause')}<span>إيقاف مؤقت</span>`
           : ended
-            ? '▶ إعادة التشغيل'
-            : '▶ متابعة مع التحديد';
+            ? `${uiIcon('play')}<span>إعادة التشغيل</span>`
+            : `${uiIcon('play')}<span>متابعة مع التحديد</span>`;
       }
     }
     if (floatPlayBtn) {
       floatPlayBtn.classList.toggle('is-playing', isPlaying);
-      floatPlayBtn.textContent = isPlaying ? '⏸ إيقاف' : ended ? '▶ إعادة' : '▶ تشغيل';
+      floatPlayBtn.innerHTML = isPlaying
+        ? `${uiIcon('pause')}<span>إيقاف</span>`
+        : ended
+          ? `${uiIcon('play')}<span>إعادة</span>`
+          : `${uiIcon('play')}<span>تشغيل</span>`;
     }
     if (floatingDock) {
       floatingDock.classList.toggle('is-playing', isPlaying);
@@ -3275,6 +3368,21 @@ function bindInteractiveSyncReader(container, unit) {
       });
     });
 
+    customTrack?.addEventListener('click', (e) => {
+      const rect = customTrack.getBoundingClientRect();
+      if (!rect.width) return;
+      const isRtl = getComputedStyle(customTrack).direction === 'rtl';
+      const rawRatio = isRtl ? (rect.right - e.clientX) / rect.width : (e.clientX - rect.left) / rect.width;
+      const ratio = Math.min(0.98, Math.max(0, rawRatio));
+      const focused = getFocusedSceneCard();
+      if (focused) {
+        const { idx, start, end } = getSceneBounds(focused);
+        jumpAndPlay(start + ratio * Math.max(1, end - start), end, idx);
+      } else if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+        jumpAndPlay(ratio * audioEl.duration, null, null);
+      }
+    });
+
     syncPlayButtonsUI(false, false);
     updateFloatTimeDisplay();
   }
@@ -3292,13 +3400,13 @@ function bindInteractiveSyncReader(container, unit) {
     state.showArabicInSync = !state.showArabicInSync;
     shell?.classList.toggle('hide-ar', !state.showArabicInSync);
     e.currentTarget.classList.toggle('active', state.showArabicInSync);
-    e.currentTarget.textContent = state.showArabicInSync ? '👁️ إخفاء الترجمة' : '👁️ إظهار الترجمة';
+    e.currentTarget.innerHTML = `${uiIcon(state.showArabicInSync ? 'eyeOff' : 'eye')}<span>${state.showArabicInSync ? 'إخفاء الترجمة' : 'إظهار الترجمة'}</span>`;
   });
 
   container.querySelector('#toggleAutoScrollBtn')?.addEventListener('click', (e) => {
     state.autoScrollSync = !state.autoScrollSync;
     e.currentTarget.classList.toggle('active', state.autoScrollSync);
-    e.currentTarget.textContent = `📍 تتبع تلقائي: ${state.autoScrollSync ? 'مفعّل' : 'متوقف'}`;
+    e.currentTarget.innerHTML = `${uiIcon('scroll')}<span>تتبع تلقائي: ${state.autoScrollSync ? 'مفعّل' : 'متوقف'}</span>`;
   });
 
   container.querySelector('#toggleRoleplayBtn')?.addEventListener('click', (e) => {
@@ -3308,8 +3416,8 @@ function bindInteractiveSyncReader(container, unit) {
       container.querySelectorAll('.roleplay-revealed').forEach((n) => n.classList.remove('roleplay-revealed'));
     }
     e.currentTarget.classList.toggle('roleplay-on', state.roleplayMode);
-    e.currentTarget.textContent = `🎭 وضع التمثيل: ${state.roleplayMode ? 'مفعّل' : 'إيقاف'}`;
-    showToast(state.roleplayMode ? '🎭 وضع التمثيل مفعّل: انطق دور المتحدث الثاني ثم اضغط لإظهاره!' : 'تم إيقاف وضع التمثيل');
+    e.currentTarget.innerHTML = `${uiIcon('users')}<span>وضع التمثيل: ${state.roleplayMode ? 'مفعّل' : 'إيقاف'}</span>`;
+    showToast(state.roleplayMode ? 'وضع التمثيل مفعّل: انطق دور المتحدث الثاني ثم اضغط لإظهاره!' : 'تم إيقاف وضع التمثيل');
   });
 
   container.querySelectorAll('[data-sync-open-page]').forEach((btn) => {
@@ -3362,7 +3470,7 @@ function renderConversationSection() {
     el.conversationContainer.innerHTML = `
       <div class="empty-template-card">
         <h3>هيكل الاستماع والمحادثة جاهز لـ ${escapeHtml(unit.number)}</h3>
-        <p>أضف محتوى الوحدة في <code>units_data.json</code> ليظهر هنا تلقائياً.</p>
+        <p>المحتوى الصوتي والتفاعلي لهذه الوحدة سيظهر هنا فور إضافته.</p>
       </div>
     `;
     return;
@@ -3375,15 +3483,15 @@ function renderConversationSection() {
   const switcherHtml = `
     <div class="subtab-switcher" role="tablist" aria-label="أقسام الاستماع والمحادثة والقراءة">
       <button type="button" role="tab" class="subtab-btn${state.convSubTab === 'listen_discuss' ? ' active' : ''}" data-conv-subtab="listen_discuss" aria-selected="${state.convSubTab === 'listen_discuss'}">
-        <span>🎧 1. الاستماع والمناقشة</span>
+        <span class="subtab-label-row">${uiIcon('headphones')}<span>1. الاستماع</span></span>
         <span class="subtab-en ltr" dir="ltr">Listen &amp; Discuss</span>
       </button>
       <button type="button" role="tab" class="subtab-btn${state.convSubTab === 'conversation' ? ' active' : ''}" data-conv-subtab="conversation" aria-selected="${state.convSubTab === 'conversation'}">
-        <span>💬 6. المحادثة</span>
+        <span class="subtab-label-row">${uiIcon('message')}<span>6. المحادثة</span></span>
         <span class="subtab-en ltr" dir="ltr">Conversation</span>
       </button>
       <button type="button" role="tab" class="subtab-btn${state.convSubTab === 'reading' ? ' active' : ''}" data-conv-subtab="reading" aria-selected="${state.convSubTab === 'reading'}">
-        <span>📖 8. القراءة</span>
+        <span class="subtab-label-row">${uiIcon('book')}<span>8. القراءة</span></span>
         <span class="subtab-en ltr" dir="ltr">Reading</span>
       </button>
     </div>
@@ -3453,10 +3561,10 @@ function renderExtraVideoCardHtml(v, dataKey) {
       </button>
       <div class="video-card-body">
         ${v.accent ? `<span class="video-accent-pill">${escapeHtml(v.accent)}</span>` : ''}
-        <h4 class="video-card-title ltr" dir="ltr" style="text-align:right;">${escapeHtml(v.title)}</h4>
+        <h4 class="video-card-title ltr" dir="ltr">${escapeHtml(v.title)}</h4>
         <div class="video-card-channel">${escapeHtml(v.channel || '')}</div>
         <div class="video-card-actions">
-          <button type="button" class="btn btn-primary btn-sm" data-extra-video="${escapeHtml(dataKey)}">▶ تشغيل هنا</button>
+          <button type="button" class="btn btn-primary btn-sm" data-extra-video="${escapeHtml(dataKey)}">${uiIcon('play')}<span>تشغيل هنا</span></button>
           <a class="btn btn-outline btn-sm" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>
         </div>
       </div>
@@ -3502,7 +3610,7 @@ function renderExtrasSection() {
     ? `
       <article class="extras-section-card">
         <div class="extras-section-head">
-          <h3 class="extras-section-title">🗣️ فيديوهات محادثة وترديد بصوت ناطقين أصليين (Shadowing)</h3>
+          <h3 class="extras-section-title">${uiIcon('message')}<span>فيديوهات محادثة وترديد بصوت ناطقين أصليين</span> <span class="ltr" dir="ltr" style="font-size:0.82rem;color:var(--ink-muted);">(Shadowing)</span></h3>
           <p class="extras-section-sub">استمع لمحادثات حقيقية بلهجة واضحة وكرر الجمل لتقوية الطلاقة والنطق.</p>
         </div>
         <div class="videos-grid">
@@ -3534,21 +3642,21 @@ function renderExtrasSection() {
             ${
               links.googleAr
                 ? `<a class="search-link-btn" href="${escapeHtml(links.googleAr)}" target="_blank" rel="noopener noreferrer">
-                    <span>🔍 شرح مكتوب بالعربية</span>
+                    ${uiIcon('search')}<span>شرح مكتوب بالعربية</span>
                   </a>`
                 : ''
             }
             ${
               links.googleEn
                 ? `<a class="search-link-btn" href="${escapeHtml(links.googleEn)}" target="_blank" rel="noopener noreferrer">
-                    <span>🌐 أمثلة وتمارين بالإنجليزية</span>
+                    ${uiIcon('globe')}<span>أمثلة وتمارين بالإنجليزية</span>
                   </a>`
                 : ''
             }
             ${
               links.youtube
                 ? `<a class="search-link-btn" href="${escapeHtml(links.youtube)}" target="_blank" rel="noopener noreferrer">
-                    <span>▶ بحث يوتيوب عن القاعدة</span>
+                    ${uiIcon('video')}<span>بحث يوتيوب عن القاعدة</span>
                   </a>`
                 : ''
             }
@@ -3563,7 +3671,7 @@ function renderExtrasSection() {
     el.extrasContainer.innerHTML = `
       <div class="empty-template-card">
         <h3>لا توجد مصادر إضافية مضافة لـ ${escapeHtml(unit.number)} حالياً</h3>
-        <p>يمكن إضافة فيديوهات وروابط شروحات خارجية لهذه الوحدة في ملف <code>units_data.json</code>.</p>
+        <p>ستظهر المصادر والشروحات الإضافية لهذه الوحدة هنا فور توفرها.</p>
       </div>
     `;
     return;
@@ -3575,7 +3683,7 @@ function renderExtrasSection() {
         ? `
           <article class="extras-section-card">
             <div class="extras-section-head">
-              <h3 class="extras-section-title">🎬 فيديوهات شرح القواعد بصوت ناطقين أصليين (Native Speakers)</h3>
+              <h3 class="extras-section-title">${uiIcon('video')}<span>فيديوهات شرح القواعد بصوت ناطقين أصليين</span></h3>
               <p class="extras-section-sub">شروحات مرئية مختارة بعناية لكل قاعدة في ${escapeHtml(unit.number)} — يمكنك تشغيلها مباشرة داخل التطبيق.</p>
             </div>
             ${grammarVideoGroups}
@@ -3589,7 +3697,7 @@ function renderExtrasSection() {
         ? `
           <article class="extras-section-card">
             <div class="extras-section-head">
-              <h3 class="extras-section-title">🔍 شروحات وتمارين خارجية إضافية</h3>
+              <h3 class="extras-section-title">${uiIcon('search')}<span>شروحات وتمارين خارجية إضافية</span></h3>
               <p class="extras-section-sub">روابط بحث موجهة بالعربية والإنجليزية لمزيد من الأمثلة والتدريبات لكل قاعدة.</p>
             </div>
             ${searchLinkGroups}
@@ -3748,7 +3856,7 @@ function renderMcqQuestion(q, qs, progressPercent) {
         <div class="progress-fill" style="width: ${progressPercent}%"></div>
       </div>
 
-      <h3 class="quiz-question-ar">${escapeHtml(q.questionAr)}</h3>
+      <h3 class="quiz-question-ar">${escapeBiDiHtml(q.questionAr)}</h3>
       ${q.promptEn ? `<div class="quiz-prompt-en ltr" dir="ltr">${escapeHtml(q.promptEn)}</div>` : ''}
 
       <div class="quiz-options">${optionsHtml}</div>
@@ -4675,14 +4783,20 @@ function loadMyProfile() {
 function updateRegisterButtonLabels() {
   const profile = loadMyProfile();
   if (el.heroRegisterBtn) {
-    el.heroRegisterBtn.querySelector('span').textContent = profile
-      ? `✓ مسجّل (${profile.role || 'عضو'}) — تعديل`
-      : '👤 تسجيل اختياري (طالب / معلم)';
+    const sp = el.heroRegisterBtn.querySelector('span');
+    if (sp) {
+      sp.textContent = profile
+        ? `مسجّل (${profile.role || 'عضو'}) — تعديل`
+        : 'تسجيل اختياري (طالب / معلم)';
+    }
   }
   if (el.footerRegisterBtn) {
-    el.footerRegisterBtn.querySelector('span').textContent = profile
-      ? `✓ بياناتي المسجلة (${profile.role || 'عضو'})`
-      : '👤 تسجيل (طالب / معلم — اختياري)';
+    const sp = el.footerRegisterBtn.querySelector('span');
+    if (sp) {
+      sp.textContent = profile
+        ? `بياناتي (${profile.role || 'عضو'})`
+        : 'تسجيل (اختياري)';
+    }
   }
 }
 
@@ -5054,13 +5168,24 @@ async function loadAppData() {
 }
 
 function bindGlobalEvents() {
-  el.backHomeBtn.addEventListener('click', showHome);
-  el.retryLoadBtn.addEventListener('click', loadAppData);
-  el.openResourcesBtn.addEventListener('click', openResourcesModal);
-  el.heroResourcesBtn.addEventListener('click', openResourcesModal);
-  el.closeResourcesBtn.addEventListener('click', closeResourcesModal);
+  el.backHomeBtn?.addEventListener('click', showHome);
+  el.retryLoadBtn?.addEventListener('click', loadAppData);
+  el.openResourcesBtn?.addEventListener('click', openResourcesModal);
+  el.heroResourcesBtn?.addEventListener('click', openResourcesModal);
+  el.closeResourcesBtn?.addEventListener('click', closeResourcesModal);
 
-  el.resourcesModal.addEventListener('click', (e) => {
+  // منع ظهور شريط تمرير مزدوج على الجوال عند فتح أي نافذة منبثقة
+  const allModals = [...document.querySelectorAll('.modal-backdrop, .lightbox-backdrop')];
+  const syncBodyModalLock = () => {
+    const anyOpen = allModals.some((m) => !m.classList.contains('hidden'));
+    document.body.classList.toggle('modal-open', anyOpen);
+  };
+  if ('MutationObserver' in window && allModals.length) {
+    const modalObserver = new MutationObserver(syncBodyModalLock);
+    allModals.forEach((m) => modalObserver.observe(m, { attributes: true, attributeFilter: ['class'] }));
+  }
+
+  el.resourcesModal?.addEventListener('click', (e) => {
     if (e.target === el.resourcesModal) closeResourcesModal();
   });
 
