@@ -177,6 +177,13 @@
               "youtubeId": "b5DH_47ONnI",
               "url": "https://www.youtube.com/watch?v=b5DH_47ONnI"
             }
+          ],
+          "highlightKeywords": [
+            "is not",
+            "isn't",
+            "am",
+            "are",
+            "is"
           ]
         },
         {
@@ -220,6 +227,12 @@
               "youtubeId": "uHxfRp83BW0",
               "url": "https://www.youtube.com/watch?v=uHxfRp83BW0"
             }
+          ],
+          "highlightKeywords": [
+            "Where",
+            "Who",
+            "How",
+            "What"
           ]
         },
         {
@@ -259,6 +272,14 @@
               "youtubeId": "ZmIcf68kZOU",
               "url": "https://www.youtube.com/watch?v=ZmIcf68kZOU"
             }
+          ],
+          "highlightKeywords": [
+            "my",
+            "your",
+            "his",
+            "her",
+            "our",
+            "their"
           ]
         }
       ],
@@ -1342,7 +1363,16 @@
           "searchLinks": {
             "googleAr": "https://www.google.com/search?q=شرح+زمن+المضارع+المستمر+Present+Progressive+بالعربي",
             "googleEn": "https://www.google.com/search?q=present+progressive+tense+rules+and+examples"
-          }
+          },
+          "highlightKeywords": [
+            "aren't watching",
+            "are making",
+            "is filming",
+            "are rehearsing",
+            "am",
+            "is",
+            "are"
+          ]
         },
         {
           "id": "u2_g2",
@@ -1380,7 +1410,14 @@
           "searchLinks": {
             "googleAr": "https://www.google.com/search?q=الفرق+بين+المضارع+البسيط+والمضارع+المستمر+بالعربي",
             "googleEn": "https://www.google.com/search?q=simple+present+vs+present+continuous+exercises"
-          }
+          },
+          "highlightKeywords": [
+            "usually writes",
+            "is directing",
+            "is interviewing",
+            "every day",
+            "right now"
+          ]
         },
         {
           "id": "u2_g3",
@@ -1415,7 +1452,15 @@
           "searchLinks": {
             "googleAr": "https://www.google.com/search?q=شرح+صيغة+الأمر+Imperatives+في+اللغة+الإنجليزية",
             "googleEn": "https://www.google.com/search?q=imperatives+in+english+grammar+examples"
-          }
+          },
+          "highlightKeywords": [
+            "Don't look",
+            "Don't move",
+            "What's up?",
+            "Not much",
+            "Stand",
+            "read"
+          ]
         }
       ],
       "quiz": [
@@ -2405,7 +2450,14 @@
           "searchLinks": {
             "googleAr": "https://www.google.com/search?q=شرح+المضارع+البسيط+do+does+بالعربي",
             "googleEn": "https://www.google.com/search?q=simple+present+tense+jobs+questions+do+does"
-          }
+          },
+          "highlightKeywords": [
+            "does",
+            "do",
+            "repairs",
+            "works",
+            "design"
+          ]
         },
         {
           "id": "u3_g2",
@@ -2447,7 +2499,12 @@
           "searchLinks": {
             "googleAr": "https://www.google.com/search?q=شرح+ضمائر+الوصل+who+which+that+بالعربي",
             "googleEn": "https://www.google.com/search?q=relative+pronouns+who+which+that+grammar+exercises"
-          }
+          },
+          "highlightKeywords": [
+            "who",
+            "which",
+            "that"
+          ]
         },
         {
           "id": "u3_g3",
@@ -2485,7 +2542,13 @@
           "searchLinks": {
             "googleAr": "https://www.google.com/search?q=شرح+want+to+في+اللغة+الإنجليزية+بالعربي",
             "googleEn": "https://www.google.com/search?q=want+to+plus+infinitive+jobs+english+grammar"
-          }
+          },
+          "highlightKeywords": [
+            "wants to be",
+            "want to be",
+            "wants to",
+            "want to"
+          ]
         }
       ],
       "quiz": [
@@ -3444,7 +3507,15 @@
           "searchLinks": {
             "googleAr": "https://www.google.com/search?q=شرح+ظروف+التكرار+Adverbs+of+Frequency+بالعربي",
             "googleEn": "https://www.google.com/search?q=adverbs+of+frequency+word+order+examples"
-          }
+          },
+          "highlightKeywords": [
+            "always",
+            "usually",
+            "often",
+            "sometimes",
+            "seldom",
+            "never"
+          ]
         },
         {
           "id": "u4_g2",
@@ -3482,7 +3553,15 @@
           "searchLinks": {
             "googleAr": "https://www.google.com/search?q=شرح+How+often+once+twice+بالعربي",
             "googleEn": "https://www.google.com/search?q=how+often+questions+frequency+expressions+esl"
-          }
+          },
+          "highlightKeywords": [
+            "How often",
+            "three times a week",
+            "Twice a week",
+            "once a day",
+            "twice a week",
+            "three times a month"
+          ]
         },
         {
           "id": "u4_g3",
@@ -3520,7 +3599,14 @@
           "searchLinks": {
             "googleAr": "https://www.google.com/search?q=شرح+know+how+to+like+to+prefer+to+ثاني+متوسط",
             "googleEn": "https://www.google.com/search?q=know+how+to+grammar+examples+esl"
-          }
+          },
+          "highlightKeywords": [
+            "know how to",
+            "prefer to",
+            "like to",
+            "love to",
+            "hate to"
+          ]
         }
       ],
       "quiz": [
@@ -4526,7 +4612,14 @@
           "searchLinks": {
             "googleAr": "https://www.google.com/search?q=شرح+الأسماء+المعدودة+وغير+المعدودة+Count+Noncount+بالعربي",
             "googleEn": "https://www.google.com/search?q=count+and+noncount+nouns+food+grammar+exercises"
-          }
+          },
+          "highlightKeywords": [
+            "How many",
+            "How much",
+            "a sandwich",
+            "an orange",
+            "some honey"
+          ]
         },
         {
           "id": "u5_g2",
@@ -4568,7 +4661,12 @@
           "searchLinks": {
             "googleAr": "https://www.google.com/search?q=شرح+قاعدة+some+و+any+بالعربي",
             "googleEn": "https://www.google.com/search?q=some+and+any+english+grammar+rules+examples"
-          }
+          },
+          "highlightKeywords": [
+            "isn't any",
+            "any",
+            "some"
+          ]
         },
         {
           "id": "u5_g3",
@@ -4610,7 +4708,13 @@
           "searchLinks": {
             "googleAr": "https://www.google.com/search?q=شرح+too+much+too+many+enough+ثاني+متوسط",
             "googleEn": "https://www.google.com/search?q=too+much+too+many+enough+grammar+exercises"
-          }
+          },
+          "highlightKeywords": [
+            "too much",
+            "too many",
+            "enough",
+            "would like"
+          ]
         }
       ],
       "quiz": [
@@ -5920,6 +6024,12 @@
               "youtubeId": "O3FdGPehN-E",
               "url": "https://www.youtube.com/watch?v=O3FdGPehN-E"
             }
+          ],
+          "highlightKeywords": [
+            "wasn't",
+            "weren't",
+            "was",
+            "were"
           ]
         },
         {
@@ -5963,6 +6073,13 @@
               "youtubeId": "aAEEZiSUQB8",
               "url": "https://www.youtube.com/watch?v=aAEEZiSUQB8"
             }
+          ],
+          "highlightKeywords": [
+            "didn't miss",
+            "explored",
+            "admired",
+            "Did",
+            "win"
           ]
         },
         {
@@ -6006,6 +6123,11 @@
               "youtubeId": "tmDi8PEXr_Q",
               "url": "https://www.youtube.com/watch?v=tmDi8PEXr_Q"
             }
+          ],
+          "highlightKeywords": [
+            "really",
+            "very",
+            "quite"
           ]
         },
         {
@@ -6057,6 +6179,14 @@
               "youtubeId": "r6wRWsbgtQQ",
               "url": "https://www.youtube.com/watch?v=r6wRWsbgtQQ"
             }
+          ],
+          "highlightKeywords": [
+            "How was it?",
+            "What was it like?",
+            "I'm so sorry",
+            "out of this world",
+            "That's too bad.",
+            "You did?"
           ]
         }
       ],

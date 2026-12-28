@@ -5855,3 +5855,145 @@ body.modal-open {
   font-size: var(--text-sm);
 }
 
+/* ==========================================================================
+   تمييز الكلمات والمفاهيم النحوية بلون واضح ومختلف (Indigo-Violet Highlight)
+   ========================================================================== */
+
+.grammar-kw {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--font-en);
+  font-weight: 800;
+  color: #3730A3;
+  background: #EEF2FF;
+  border: 1px solid rgba(67, 56, 202, 0.24);
+  border-radius: 6px;
+  padding: 0 6px;
+  margin-inline: 1px;
+  line-height: 1.45;
+  vertical-align: baseline;
+}
+
+.grammar-formula .grammar-kw {
+  background: #FFFFFF;
+  color: #3730A3;
+  border-color: rgba(67, 56, 202, 0.32);
+  font-family: var(--font-mono);
+  font-size: 0.96em;
+  padding: 1px 6px;
+}
+
+.grammar-example-text .example-en .grammar-kw {
+  background: #EEF2FF;
+  color: #3730A3;
+  border: none;
+  border-bottom: 2px solid #4F46E5;
+  border-radius: 5px;
+  padding: 0 5px;
+  margin-inline: 0;
+}
+
+/* ==========================================================================
+   وضع الاستماع المستقل لكل فقرة/صفحة (بدون تشغيل التسجيل الطويل تلقائياً)
+   ========================================================================== */
+
+.sync-audio-bar.is-section-mode {
+  padding: 11px 13px;
+  gap: 8px;
+}
+
+.sync-section-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sync-full-track-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  font-family: var(--font-ar);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.sync-full-track-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--bg-teal-soft);
+}
+
+.sync-full-track-btn.is-playing {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #FFFFFF;
+}
+
+.sync-full-track-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.sync-full-track-panel.hidden {
+  display: none;
+}
+
+.scene-nav-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border);
+}
+
+.scene-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-ar);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.scene-nav-btn:hover:not(:disabled) {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--bg-teal-soft);
+}
+
+.scene-nav-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.scene-nav-counter {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+
