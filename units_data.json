@@ -25,113 +25,322 @@
       "audioTrackUrl": "./assets/audio/u1_listen_discuss.mp3",
       "vocabulary": [
         {
-          "id": "u1_v1",
-          "word": "exhibit",
-          "syllables": "ex-hib-it",
+          "id": "u1_w1",
+          "word": "Address",
+          "partOfSpeech": "Noun",
+          "syllables": "ad-dress",
           "stressedIndex": 1,
-          "partOfSpeech": "Noun",
-          "arabic": "معرض / معروضات",
-          "exampleEn": "We saw an amazing dinosaur exhibit at the museum.",
-          "exampleAr": "شاهدنا معرضاً مذهلاً للديناصورات في المتحف.",
+          "arabic": "عنوان",
+          "exampleEn": "Please write your address on the hotel form.",
+          "exampleAr": "من فضلك اكتب عنوانك في استمارة الفندق.",
           "audioUrl": ""
         },
         {
-          "id": "u1_v2",
-          "word": "vacation",
-          "syllables": "va-ca-tion",
-          "stressedIndex": 1,
+          "id": "u1_w2",
+          "word": "Age",
           "partOfSpeech": "Noun",
-          "arabic": "إجازة / عطلة",
-          "exampleEn": "My family is here on vacation for two weeks.",
-          "exampleAr": "عائلتي هنا في إجازة لمدة أسبوعين.",
+          "syllables": "age",
+          "stressedIndex": 0,
+          "arabic": "العمر",
+          "exampleEn": "Write your name and age on the registration card.",
+          "exampleAr": "اكتب اسمك وعمرك في بطاقة التسجيل.",
           "audioUrl": ""
         },
         {
-          "id": "u1_v3",
-          "word": "reservation",
-          "syllables": "res-er-va-tion",
-          "stressedIndex": 2,
+          "id": "u1_w3",
+          "word": "Credit card",
           "partOfSpeech": "Noun",
-          "arabic": "حجز (فندق أو مطعم)",
-          "exampleEn": "I have a hotel reservation under the name Khalid.",
-          "exampleAr": "لدي حجز فندقي باسم خالد.",
+          "syllables": "cred-it / card",
+          "stressedIndex": 0,
+          "arabic": "بطاقة ائتمانية / بنكية",
+          "exampleEn": "Can I pay for the room by credit card?",
+          "exampleAr": "هل يمكنني دفع قيمة الغرفة بالبطاقة البنكية؟",
           "audioUrl": ""
         },
         {
-          "id": "u1_v4",
-          "word": "museum",
-          "syllables": "mu-se-um",
-          "stressedIndex": 1,
+          "id": "u1_w4",
+          "word": "Date of birth",
           "partOfSpeech": "Noun",
-          "arabic": "متحف",
-          "exampleEn": "The national museum opens at nine o'clock.",
-          "exampleAr": "يفتح المتحف الوطني في الساعة التاسعة.",
+          "syllables": "date / of / birth",
+          "stressedIndex": 0,
+          "arabic": "تاريخ الميلاد",
+          "exampleEn": "The clerk asked for my date of birth.",
+          "exampleAr": "طلب موظف الاستقبال تاريخ ميلادي.",
           "audioUrl": ""
         },
         {
-          "id": "u1_v5",
-          "word": "festival",
+          "id": "u1_w5",
+          "word": "Elevator",
+          "partOfSpeech": "Noun",
+          "syllables": "el-e-va-tor",
+          "stressedIndex": 0,
+          "arabic": "مصعد",
+          "exampleEn": "Take the elevator to the fifth floor.",
+          "exampleAr": "استقل المصعد إلى الطابق الخامس.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w6",
+          "word": "Email address",
+          "partOfSpeech": "Noun",
+          "syllables": "e-mail / ad-dress",
+          "stressedIndex": 0,
+          "arabic": "عنوان البريد الإلكتروني",
+          "exampleEn": "What is your email address?",
+          "exampleAr": "ما هو عنوان بريدك الإلكتروني؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w7",
+          "word": "Festival",
+          "partOfSpeech": "Noun",
           "syllables": "fes-ti-val",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "مهرجان",
-          "exampleEn": "Many tourists visit the city during the winter festival.",
-          "exampleAr": "يزور الكثير من السياح المدينة خلال المهرجان الشتوي.",
+          "arabic": "مهرجان / حفل",
+          "exampleEn": "Welcome to the International Writers' Festival!",
+          "exampleAr": "مرحباً بك في مهرجان الكُتّاب الدولي!",
           "audioUrl": ""
         },
         {
-          "id": "u1_v6",
-          "word": "reception",
-          "syllables": "re-cep-tion",
+          "id": "u1_w8",
+          "word": "First name",
+          "partOfSpeech": "Noun",
+          "syllables": "first / name",
+          "stressedIndex": 0,
+          "arabic": "الاسم الأول",
+          "exampleEn": "My first name is Ibrahim.",
+          "exampleAr": "اسمي الأول هو إبراهيم.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w9",
+          "word": "Form",
+          "partOfSpeech": "Noun",
+          "syllables": "form",
+          "stressedIndex": 0,
+          "arabic": "نموذج / استمارة",
+          "exampleEn": "Please fill in this registration form.",
+          "exampleAr": "من فضلك املأ نموذج التسجيل هذا.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w10",
+          "word": "Hotel",
+          "partOfSpeech": "Noun",
+          "syllables": "ho-tel",
           "stressedIndex": 1,
-          "partOfSpeech": "Noun",
-          "arabic": "مكتب الاستقبال",
-          "exampleEn": "Please leave your room key at the reception desk.",
-          "exampleAr": "يرجى ترك مفتاح غرفتك في مكتب الاستقبال.",
+          "arabic": "فندق",
+          "exampleEn": "They are staying at a hotel near the beach.",
+          "exampleAr": "هم يقيمون في فندق بالقرب من الشاطئ.",
           "audioUrl": ""
         },
         {
-          "id": "u1_v7",
-          "word": "souvenir",
-          "syllables": "sou-ve-nir",
+          "id": "u1_w11",
+          "word": "Key card",
+          "partOfSpeech": "Noun",
+          "syllables": "key / card",
+          "stressedIndex": 0,
+          "arabic": "بطاقة المفتاح",
+          "exampleEn": "Here is your key card for room 405.",
+          "exampleAr": "تفضل بطاقة المفتاح الخاصة بالغرفة 405.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w12",
+          "word": "Last name",
+          "partOfSpeech": "Noun",
+          "syllables": "last / name",
+          "stressedIndex": 0,
+          "arabic": "الاسم الأخير / اللقب",
+          "exampleEn": "How do you spell your last name?",
+          "exampleAr": "كيف تتهجى اسمك الأخير؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w13",
+          "word": "Nationality",
+          "partOfSpeech": "Noun",
+          "syllables": "na-tion-al-i-ty",
           "stressedIndex": 2,
-          "partOfSpeech": "Noun",
-          "arabic": "هدية تذكارية",
-          "exampleEn": "She bought a small souvenir for her sister.",
-          "exampleAr": "اشترت هدية تذكارية صغيرة لأختها.",
+          "arabic": "الجنسية",
+          "exampleEn": "What is your nationality? — I am Saudi.",
+          "exampleAr": "ما هي جنسيتك؟ — أنا سعودي.",
           "audioUrl": ""
         },
         {
-          "id": "u1_v8",
-          "word": "introduce",
+          "id": "u1_w14",
+          "word": "Nickname",
+          "partOfSpeech": "Noun",
+          "syllables": "nick-name",
+          "stressedIndex": 0,
+          "arabic": "اللقب / اسم الشهرة",
+          "exampleEn": "His name is Francisco, and his nickname is Pancho.",
+          "exampleAr": "اسمه فرانسيسكو، ولقبه بانشو.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w15",
+          "word": "Occupation",
+          "partOfSpeech": "Noun",
+          "syllables": "oc-cu-pa-tion",
+          "stressedIndex": 2,
+          "arabic": "المهنة",
+          "exampleEn": "Please write your occupation on the form.",
+          "exampleAr": "من فضلك اكتب مهنتك في النموذج.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w16",
+          "word": "Participant",
+          "partOfSpeech": "Noun",
+          "syllables": "par-tic-i-pant",
+          "stressedIndex": 1,
+          "arabic": "مشارك",
+          "exampleEn": "Each participant receives a welcome badge.",
+          "exampleAr": "يحصل كل مشارك على بطاقة ترحيب.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w17",
+          "word": "Reception desk",
+          "partOfSpeech": "Noun",
+          "syllables": "re-cep-tion / desk",
+          "stressedIndex": 1,
+          "arabic": "مكتب الاستقبال",
+          "exampleEn": "Ask for your room key at the reception desk.",
+          "exampleAr": "اطلب مفتاح غرفتك من مكتب الاستقبال.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w18",
+          "word": "Reservation",
+          "partOfSpeech": "Noun",
+          "syllables": "res-er-va-tion",
+          "stressedIndex": 2,
+          "arabic": "الحجز",
+          "exampleEn": "Yes, please. I have a reservation under Ghazali.",
+          "exampleAr": "نعم من فضلك. لدي حجز باسم غزالي.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w19",
+          "word": "Spelling",
+          "partOfSpeech": "Noun",
+          "syllables": "spell-ing",
+          "stressedIndex": 0,
+          "arabic": "التهجئة / الإملاء",
+          "exampleEn": "Check the spelling of your last name.",
+          "exampleAr": "تأكد من تهجئة اسمك الأخير.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w20",
+          "word": "Telephone number",
+          "partOfSpeech": "Noun",
+          "syllables": "tel-e-phone / num-ber",
+          "stressedIndex": 0,
+          "arabic": "رقم الهاتف",
+          "exampleEn": "Could you give me your telephone number?",
+          "exampleAr": "هل يمكنك إعطائي رقم هاتفك؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w21",
+          "word": "Check into",
+          "partOfSpeech": "Verb",
+          "syllables": "check / in-to",
+          "stressedIndex": 0,
+          "arabic": "يسجّل الدخول في الفندق",
+          "exampleEn": "We will check into the hotel at 3:00 p.m.",
+          "exampleAr": "سنسجّل الدخول في الفندق الساعة الثالثة مساءً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w22",
+          "word": "Fill in",
+          "partOfSpeech": "Verb",
+          "syllables": "fill / in",
+          "stressedIndex": 0,
+          "arabic": "يملأ (نموذجاً)",
+          "exampleEn": "Please fill in your name and address.",
+          "exampleAr": "من فضلك املأ اسمك وعنوانك.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w23",
+          "word": "Greet",
+          "partOfSpeech": "Verb",
+          "syllables": "greet",
+          "stressedIndex": 0,
+          "arabic": "يحيّي / يسلّم على",
+          "exampleEn": "The hotel staff always greet guests warmly.",
+          "exampleAr": "موظفو الفندق يحيّون الضيوف دائماً بحفاوة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w24",
+          "word": "Introduce",
+          "partOfSpeech": "Verb",
           "syllables": "in-tro-duce",
           "stressedIndex": 2,
+          "arabic": "يقدّم / يعرّف بـ",
+          "exampleEn": "Let me introduce you to my friend Joe.",
+          "exampleAr": "دعني أعرّفك بصديقي جو.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w25",
+          "word": "Pay (for)",
           "partOfSpeech": "Verb",
-          "arabic": "يُقدّم / يُعرّف بشخص",
-          "exampleEn": "Let me introduce you to my new classmate.",
-          "exampleAr": "دعني أُعرّفك على زميلي الجديد في الصف.",
+          "syllables": "pay / for",
+          "stressedIndex": 0,
+          "arabic": "يدفع مقابل",
+          "exampleEn": "He will pay for the hotel room with his credit card.",
+          "exampleAr": "سيدفع قيمة غرفة الفندق ببطاقته البنكية.",
           "audioUrl": ""
         },
         {
-          "id": "u1_v9",
-          "word": "luggage",
-          "syllables": "lug-gage",
+          "id": "u1_w26",
+          "word": "Spell",
+          "partOfSpeech": "Verb",
+          "syllables": "spell",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "أمتعة السفر / حقائب",
-          "exampleEn": "The bellboy helped us carry our heavy luggage.",
-          "exampleAr": "ساعدنا عامل الفندق في حمل أمتعتنا الثقيلة.",
+          "arabic": "يتهجّى",
+          "exampleEn": "How do you spell your name?",
+          "exampleAr": "كيف تتهجى اسمك؟",
           "audioUrl": ""
         },
         {
-          "id": "u1_v10",
-          "word": "schedule",
-          "syllables": "sched-ule",
+          "id": "u1_w27",
+          "word": "Stay (in)",
+          "partOfSpeech": "Verb",
+          "syllables": "stay / in",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "جدول مواعيد",
-          "exampleEn": "Check the bus schedule before leaving the hotel.",
-          "exampleAr": "تحقق من جدول مواعيد الحافلة قبل مغادرة الفندق.",
+          "arabic": "يمكث / يقيم في",
+          "exampleEn": "We are going to stay in Jeddah for three days.",
+          "exampleAr": "سنقيم في جدة لمدة ثلاثة أيام.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w28",
+          "word": "On business",
+          "partOfSpeech": "Expression",
+          "syllables": "on / busi-ness",
+          "stressedIndex": 1,
+          "arabic": "في رحلة عمل",
+          "exampleEn": "Are you here on business or on vacation?",
+          "exampleAr": "هل أنت هنا في رحلة عمل أم في إجازة؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_w29",
+          "word": "On vacation",
+          "partOfSpeech": "Expression",
+          "syllables": "on / va-ca-tion",
+          "stressedIndex": 2,
+          "arabic": "في إجازة / رحلة استجمام",
+          "exampleEn": "No, I'm here on vacation with my family.",
+          "exampleAr": "لا، أنا هنا في إجازة مع عائلتي.",
           "audioUrl": ""
         }
       ],
@@ -288,38 +497,38 @@
           "id": "u1_q1",
           "type": "mcq",
           "category": "vocabulary",
-          "questionAr": "ما معنى كلمة (exhibit) باللغة العربية؟",
-          "promptEn": "We visited the science exhibit yesterday.",
+          "questionAr": "ما معنى كلمة (Reception desk) باللغة العربية؟",
+          "promptEn": "Please ask for your key card at the reception desk.",
           "options": [
-            "معرض / معروضات",
-            "أمتعة السفر",
-            "جدول مواعيد",
-            "مكتب الاستقبال"
+            "مكتب الاستقبال",
+            "بطاقة بنكية",
+            "تاريخ الميلاد",
+            "المصعد"
           ],
           "correctIndex": 0,
-          "explanationAr": "كلمة exhibit تعني معرضاً أو معروضات في متحف (تُنطق: ex-hib-it)."
+          "explanationAr": "كلمة (Reception desk) تعني مكتب الاستقبال في الفندق."
         },
         {
           "id": "u1_q2",
           "type": "mcq",
           "category": "syllables",
-          "questionAr": "اختر التقسيم الصحيح للمقاطع الصوتية (Syllables) لكلمة reservation:",
-          "promptEn": "reservation",
+          "questionAr": "اختر التقطيع الصوتي الصحيح لكلمة (Reservation):",
+          "promptEn": "Reservation (4 syllables)",
           "options": [
-            "re-serva-tion",
             "res-er-va-tion",
+            "re-serva-tion",
             "reser-va-tion",
-            "res-er-vat-ion"
+            "re-ser-vat-ion"
           ],
-          "correctIndex": 1,
-          "explanationAr": "تتكون كلمة reservation من 4 مقاطع صوتية واضحة: res-er-va-tion مع التشديد على المقطع الثالث (va)."
+          "correctIndex": 0,
+          "explanationAr": "تنقسم كلمة (Reservation) إلى 4 مقاطع صوتية واضحة: res-er-va-tion."
         },
         {
           "id": "u1_q3",
           "type": "mcq",
           "category": "grammar",
-          "questionAr": "أكمل الجملة بفعل الكينونة الصحيح:",
-          "promptEn": "______ your friends here on vacation?",
+          "questionAr": "أكمل السؤال بفعل الكينونة الصحيح (Verb Be):",
+          "promptEn": "______ you here on vacation?",
           "options": [
             "Is",
             "Am",
@@ -327,54 +536,54 @@
             "Be"
           ],
           "correctIndex": 2,
-          "explanationAr": "الفاعل (your friends) جمع، لذلك نستخدم الفعل المساعد Are في بداية السؤال."
+          "explanationAr": "مع الضمير (you) نستخدم دائماً فعل الكينونة (Are)."
         },
         {
           "id": "u1_q4",
           "type": "matching",
           "category": "vocabulary",
-          "questionAr": "صِل كل كلمة إنجليزية بمعناها العربي الصحيح:",
+          "questionAr": "وصّل كل كلمة إنجليزية من الوحدة الأولى بمعناها الصحيح:",
           "pairs": [
             {
-              "en": "souvenir",
-              "ar": "هدية تذكارية"
+              "en": "Reservation",
+              "ar": "الحجز"
             },
             {
-              "en": "luggage",
-              "ar": "أمتعة السفر"
+              "en": "Elevator",
+              "ar": "مصعد"
             },
             {
-              "en": "festival",
-              "ar": "مهرجان"
+              "en": "Nationality",
+              "ar": "الجنسية"
             },
             {
-              "en": "schedule",
-              "ar": "جدول مواعيد"
+              "en": "Check into",
+              "ar": "يسجّل الدخول للفندق"
             }
           ],
-          "explanationAr": "أحسنت! مراجعة هذه الكلمات الأربع تساعدك في مواقف السفر والسياحة بالوحدة الأولى."
+          "explanationAr": "هذه أهم مفردات الفندق والتعارف في الوحدة الأولى."
         },
         {
           "id": "u1_q5",
           "type": "mcq",
-          "category": "syllables",
-          "questionAr": "كم عدد المقاطع الصوتية في كلمة (exhibit) وما هو تقسيمها الصحيح؟",
-          "promptEn": "exhibit",
+          "category": "vocabulary",
+          "questionAr": "ماذا تعني عبارة (On business) عند السفر؟",
+          "promptEn": "Are you here on business or on vacation?",
           "options": [
-            "مقطعان: ex-hibit",
-            "3 مقاطع: ex-hib-it",
-            "4 مقاطع: ex-hi-bi-t",
-            "مقطع واحد: exhibit"
+            "في إجازة",
+            "في رحلة عمل",
+            "في الطابق الأول",
+            "في المهرجان"
           ],
           "correctIndex": 1,
-          "explanationAr": "تتكون كلمة exhibit من 3 مقاطع صوتية: ex-hib-it (حرف h خفيف جداً ويكاد لا يُنطق)."
+          "explanationAr": "عبارة (On business) تعني في رحلة عمل، بينما (On vacation) تعني في إجازة."
         },
         {
           "id": "u1_q6",
           "type": "mcq",
           "category": "grammar",
-          "questionAr": "اختر أداة الاستفهام المناسبة للإجابة التالية:",
-          "promptEn": "______ is the national museum? — It's near the city center.",
+          "questionAr": "اختر أداة الاستفهام المناسبة للسؤال عن البلد أو المكان:",
+          "promptEn": "______ are you from? — I'm from Saudi Arabia.",
           "options": [
             "Who",
             "What",
@@ -382,14 +591,14 @@
             "How"
           ],
           "correctIndex": 2,
-          "explanationAr": "بما أن الإجابة تحدد مكاناً (بالقرب من وسط المدينة)، نستخدم أداة الاستفهام Where (أين)."
+          "explanationAr": "نستخدم أداة الاستفهام (Where) للسؤال عن المكان أو البلد."
         },
         {
           "id": "u1_q7",
           "type": "mcq",
           "category": "grammar",
           "questionAr": "اختر صفة الملكية الصحيحة لإكمال الجملة:",
-          "promptEn": "Omar and Ali are staying here. ______ room is on the second floor.",
+          "promptEn": "Omar and Ali are staying at the hotel. ______ room is on the second floor.",
           "options": [
             "His",
             "Her",
@@ -397,7 +606,7 @@
             "Their"
           ],
           "correctIndex": 3,
-          "explanationAr": "عمر وعلي ضميرهما للجمع الغائب (They)، وصفة الملكية المناسبة لهما هي Their."
+          "explanationAr": "للغائب الجمع (Omar and Ali / They) نستخدم صفة الملكية (Their)."
         }
       ],
       "conversation": {
@@ -1058,267 +1267,278 @@
       "audioTrackUrl": "./assets/audio/u2_listen_discuss.mp3",
       "vocabulary": [
         {
-          "id": "u2_v1",
+          "id": "u2_w1",
           "word": "Actor",
+          "partOfSpeech": "Noun",
           "syllables": "ac-tor",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
           "arabic": "ممثل",
-          "exampleEn": "The lead actor is rehearsing his lines right now.",
-          "exampleAr": "يتدرب الممثل الرئيسي على حواره الآن.",
+          "exampleEn": "The actor is practicing his lines for the scene.",
+          "exampleAr": "الممثل يتدرب على حواره للمشهد.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v2",
-          "word": "Camera",
-          "syllables": "cam-er-a",
-          "stressedIndex": 0,
+          "id": "u2_w2",
+          "word": "Balance",
           "partOfSpeech": "Noun",
-          "arabic": "كاميرا",
-          "exampleEn": "She is holding a professional camera.",
-          "exampleAr": "هي تحمل كاميرا احترافية.",
+          "syllables": "bal-ance",
+          "stressedIndex": 0,
+          "arabic": "توازن",
+          "exampleEn": "The stuntman needs good balance on the ladder.",
+          "exampleAr": "يحتاج ممثل المشاهد الخطرة إلى توازن جيد على السُلّم.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v3",
+          "id": "u2_w3",
           "word": "Cameraman",
+          "partOfSpeech": "Noun",
           "syllables": "cam-er-a-man",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "مصور سينمائي / تلفزيوني",
-          "exampleEn": "The cameraman is filming the outdoor scene.",
-          "exampleAr": "المصور يقوم بتصوير المشهد الخارجي.",
+          "arabic": "المصوّر",
+          "exampleEn": "The cameraman is filming the actors on the street.",
+          "exampleAr": "المصوّر يلتقط مشاهد الممثلين في الشارع.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v4",
-          "word": "Character",
-          "syllables": "char-ac-ter",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "شخصية (في فيلم أو قصة)",
-          "exampleEn": "My favorite character in the film is a brave explorer.",
-          "exampleAr": "شخصيتي المفضلة في الفيلم مستكشف شجاع.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u2_v5",
+          "id": "u2_w4",
           "word": "Crew",
+          "partOfSpeech": "Noun",
           "syllables": "crew",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "طاقم العمل / التصوير",
-          "exampleEn": "The film crew is setting up the lights.",
-          "exampleAr": "يقوم طاقم التصوير بتجهيز الإضاءة.",
+          "arabic": "الطاقم (طاقم التصوير)",
+          "exampleEn": "The film crew is getting ready for the next shot.",
+          "exampleAr": "طاقم التصوير يستعد للقطة التالية.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v6",
+          "id": "u2_w5",
+          "word": "Detective",
+          "partOfSpeech": "Noun",
+          "syllables": "de-tec-tive",
+          "stressedIndex": 1,
+          "arabic": "المحقق",
+          "exampleEn": "He is playing a clever detective in the new TV series.",
+          "exampleAr": "هو يمثل دور محقق ذكي في المسلسل الجديد.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u2_w6",
           "word": "Director",
+          "partOfSpeech": "Noun",
           "syllables": "di-rec-tor",
           "stressedIndex": 1,
-          "partOfSpeech": "Noun",
-          "arabic": "مخرج",
-          "exampleEn": "The director is explaining the next scene to the team.",
-          "exampleAr": "يشرح المخرج المشهد القادم للفريق.",
+          "arabic": "المخرج",
+          "exampleEn": "The director is telling the actors what to do.",
+          "exampleAr": "المخرج يوجّه الممثلين بما يجب فعله.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v7",
+          "id": "u2_w7",
           "word": "Documentary",
+          "partOfSpeech": "Noun",
           "syllables": "doc-u-men-ta-ry",
           "stressedIndex": 2,
-          "partOfSpeech": "Noun",
           "arabic": "فيلم وثائقي",
-          "exampleEn": "They are making a documentary about desert wildlife.",
-          "exampleAr": "إنهم يصنعون فيلماً وثائقياً عن الحياة البرية في الصحراء.",
+          "exampleEn": "They are making a documentary about martial arts.",
+          "exampleAr": "هم يصنعون فيلماً وثائقياً عن الفنون القتالية.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v8",
+          "id": "u2_w8",
           "word": "Episode",
+          "partOfSpeech": "Noun",
           "syllables": "ep-i-sode",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "حلقة (مسلسل أو برنامج)",
-          "exampleEn": "We are watching the final episode of the science show.",
-          "exampleAr": "نحن نشاهد الحلقة الأخيرة من البرنامج العلمي.",
+          "arabic": "حلقة (تلفزيونية)",
+          "exampleEn": "We are watching the first episode of the series.",
+          "exampleAr": "نحن نشاهد الحلقة الأولى من المسلسل.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v9",
-          "word": "Interview",
-          "syllables": "in-ter-view",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "مقابلة",
-          "exampleEn": "The reporter is doing a live interview at the studio.",
-          "exampleAr": "يجري المراسل مقابلة مباشرة في الاستوديو.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u2_v10",
+          "id": "u2_w9",
           "word": "Ladder",
+          "partOfSpeech": "Noun",
           "syllables": "lad-der",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
           "arabic": "سُلّم",
-          "exampleEn": "Be careful! He is climbing a tall ladder.",
-          "exampleAr": "انتبه! إنه يتسلق سلماً طويلاً.",
+          "exampleEn": "Be careful! He is climbing up the tall ladder.",
+          "exampleAr": "انتبه! إنه يتسلق السُلّم الطويل.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v11",
+          "id": "u2_w10",
+          "word": "Location",
+          "partOfSpeech": "Noun",
+          "syllables": "lo-ca-tion",
+          "stressedIndex": 1,
+          "arabic": "موقع (التصوير)",
+          "exampleEn": "They are filming on location in the city center.",
+          "exampleAr": "هم يصوّرون في موقع حقيقي بوسط المدينة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u2_w11",
           "word": "Martial arts",
+          "partOfSpeech": "Noun",
           "syllables": "mar-tial / arts",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
           "arabic": "فنون قتالية",
-          "exampleEn": "They are filming a martial arts training scene.",
-          "exampleAr": "إنهم يصورون مشهد تدريب على الفنون القتالية.",
+          "exampleEn": "The actors are doing a martial arts scene.",
+          "exampleAr": "الممثلون يؤدون مشهد فنون قتالية.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v12",
-          "word": "Reporter",
-          "syllables": "re-port-er",
-          "stressedIndex": 1,
-          "partOfSpeech": "Noun",
-          "arabic": "مراسل صحفي",
-          "exampleEn": "The news reporter is speaking from the city square.",
-          "exampleAr": "يتحدث المراسل الإخباري من ساحة المدينة.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u2_v13",
+          "id": "u2_w12",
           "word": "Scene",
+          "partOfSpeech": "Noun",
           "syllables": "scene",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
           "arabic": "مشهد",
-          "exampleEn": "They are shooting an exciting action scene.",
-          "exampleAr": "إنهم يصورون مشهد حركة مثير.",
+          "exampleEn": "Quiet, please! We are filming an important scene.",
+          "exampleAr": "هدوء من فضلك! نحن نصوّر مشهداً مهماً.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v14",
+          "id": "u2_w13",
           "word": "Script",
+          "partOfSpeech": "Noun",
           "syllables": "script",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
           "arabic": "نص / سيناريو",
-          "exampleEn": "The actors are reading the script together.",
-          "exampleAr": "يقرأ الممثلون السيناريو معاً.",
+          "exampleEn": "The writer is changing a line in the script.",
+          "exampleAr": "الكاتب يعدّل سطراً في السيناريو.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v15",
+          "id": "u2_w14",
           "word": "Studio",
+          "partOfSpeech": "Noun",
           "syllables": "stu-di-o",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "استوديو تصوير",
-          "exampleEn": "A new educational show is filming inside the studio.",
-          "exampleAr": "يتم تصوير برنامج تعليمي جديد داخل الاستوديو.",
+          "arabic": "استوديو للتصوير",
+          "exampleEn": "The crew is working inside the TV studio today.",
+          "exampleAr": "يعمل الطاقم داخل استوديو التلفزيون اليوم.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v16",
+          "id": "u2_w15",
+          "word": "Stunt",
+          "partOfSpeech": "Noun",
+          "syllables": "stunt",
+          "stressedIndex": 0,
+          "arabic": "مشهد خطير / حركة بهلوانية",
+          "exampleEn": "That jump from the wall is a dangerous stunt.",
+          "exampleAr": "تلك القفزة من الجدار حركة خطيرة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u2_w16",
           "word": "Stuntman",
+          "partOfSpeech": "Noun",
           "syllables": "stunt-man",
           "stressedIndex": 0,
+          "arabic": "ممثل الأدوار الخطيرة",
+          "exampleEn": "The stuntman is standing on top of the plane.",
+          "exampleAr": "ممثل الأدوار الخطيرة يقف فوق الطائرة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u2_w17",
+          "word": "TV series",
           "partOfSpeech": "Noun",
-          "arabic": "ممثل مشاهد خطرة",
-          "exampleEn": "A trained stuntman performs the dangerous jumps.",
-          "exampleAr": "يؤدي ممثل المشاهد الخطرة القفزات الصعبة.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u2_v17",
-          "word": "Volcano",
-          "syllables": "vol-ca-no",
+          "syllables": "TV / se-ries",
           "stressedIndex": 1,
-          "partOfSpeech": "Noun",
-          "arabic": "بركان",
-          "exampleEn": "Our class is building a model volcano for the video.",
-          "exampleAr": "يبني صفنا مجسماً لبركان من أجل الفيديو.",
+          "arabic": "مسلسل تلفزيوني",
+          "exampleEn": "They are filming a new detective TV series.",
+          "exampleAr": "هم يصوّرون مسلسلاً تلفزيونياً بوليسياً جديداً.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v18",
-          "word": "Webcam",
-          "syllables": "web-cam",
+          "id": "u2_w18",
+          "word": "Break",
+          "partOfSpeech": "Verb",
+          "syllables": "break",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "كاميرا ويب",
-          "exampleEn": "He is talking to his teacher using a webcam.",
-          "exampleAr": "يتحدث إلى معلمه باستخدام كاميرا الويب.",
+          "arabic": "يكسر",
+          "exampleEn": "Watch out! Don't break the camera lens.",
+          "exampleAr": "انتبه! لا تكسر عدسة الكاميرا.",
           "audioUrl": ""
         },
         {
-          "id": "u2_v19",
-          "word": "Broadcast",
-          "syllables": "broad-cast",
+          "id": "u2_w19",
+          "word": "Come back",
+          "partOfSpeech": "Verb",
+          "syllables": "come / back",
           "stressedIndex": 0,
+          "arabic": "يعود / يرجع",
+          "exampleEn": "Please come back to the studio after lunch.",
+          "exampleAr": "من فضلك عُد إلى الاستوديو بعد الغداء.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u2_w20",
+          "word": "Feed",
           "partOfSpeech": "Verb",
-          "arabic": "يبث (إذاعياً أو تلفزيونياً)",
-          "exampleEn": "The channel is broadcasting the match live.",
-          "exampleAr": "تبث القناة المباراة على الهواء مباشرة.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u2_v20",
-          "word": "Direct",
-          "syllables": "di-rect",
-          "stressedIndex": 1,
-          "partOfSpeech": "Verb",
-          "arabic": "يُخرج (فيلماً)",
-          "exampleEn": "Who is directing this school documentary?",
-          "exampleAr": "من يُخرج هذا الفيلم الوثائقي المدرسي؟",
-          "audioUrl": ""
-        },
-        {
-          "id": "u2_v21",
-          "word": "Record",
-          "syllables": "re-cord",
-          "stressedIndex": 1,
-          "partOfSpeech": "Verb",
-          "arabic": "يسجّل (صوتاً أو فيديو)",
-          "exampleEn": "Please be quiet! We are recording audio now.",
-          "exampleAr": "هدوءاً من فضلك! نحن نسجل الصوت الآن.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u2_v22",
-          "word": "Rehearse",
-          "syllables": "re-hearse",
-          "stressedIndex": 1,
-          "partOfSpeech": "Verb",
-          "arabic": "يتدرب / يجري بروفة",
-          "exampleEn": "The students are rehearsing for the school play.",
-          "exampleAr": "يتدرب الطلاب على المسرحية المدرسية.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u2_v23",
-          "word": "Exciting",
-          "syllables": "ex-cit-ing",
-          "stressedIndex": 1,
-          "partOfSpeech": "Adjective",
-          "arabic": "مثير / مشوق",
-          "exampleEn": "Making a short film is an exciting project.",
-          "exampleAr": "صناعة فيلم قصير مشروع مشوق.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u2_v24",
-          "word": "Popular",
-          "syllables": "pop-u-lar",
+          "syllables": "feed",
           "stressedIndex": 0,
-          "partOfSpeech": "Adjective",
-          "arabic": "شائع / مشهور",
-          "exampleEn": "Nature documentaries are very popular with students.",
-          "exampleAr": "الأفلام الوثائقية عن الطبيعة مشهورة جداً بين الطلاب.",
+          "arabic": "يطعم",
+          "exampleEn": "Don't feed the fish in the pond right now!",
+          "exampleAr": "لا تطعم الأسماك في البركة الآن!",
+          "audioUrl": ""
+        },
+        {
+          "id": "u2_w21",
+          "word": "Film",
+          "partOfSpeech": "Verb",
+          "syllables": "film",
+          "stressedIndex": 0,
+          "arabic": "يصوّر فيلماً",
+          "exampleEn": "They are going to film the chase scene outdoors.",
+          "exampleAr": "سيقومون بتصوير مشهد المطاردة في الخارج.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u2_w22",
+          "word": "Look around",
+          "partOfSpeech": "Verb",
+          "syllables": "look / a-round",
+          "stressedIndex": 0,
+          "arabic": "ينظر حوله / يبحث",
+          "exampleEn": "The detective is looking around for clues.",
+          "exampleAr": "المحقق ينظر حوله بحثاً عن أدلة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u2_w23",
+          "word": "Run away",
+          "partOfSpeech": "Verb",
+          "syllables": "run / a-way",
+          "stressedIndex": 0,
+          "arabic": "يهرب",
+          "exampleEn": "In this scene, the thief tries to run away.",
+          "exampleAr": "في هذا المشهد، يحاول اللص أن يهرب.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u2_w24",
+          "word": "Smell (good)",
+          "partOfSpeech": "Verb",
+          "syllables": "smell / good",
+          "stressedIndex": 0,
+          "arabic": "رائحته شهية / جميلة",
+          "exampleEn": "That pizza smells really good!",
+          "exampleAr": "رائحة تلك البيتزا شهية حقاً!",
+          "audioUrl": ""
+        },
+        {
+          "id": "u2_w25",
+          "word": "Taste (bad)",
+          "partOfSpeech": "Verb",
+          "syllables": "taste / bad",
+          "stressedIndex": 0,
+          "arabic": "طعمه سيئ",
+          "exampleEn": "Oh no, this soup tastes bad!",
+          "exampleAr": "يا إلهي، طعم هذا الحساء سيئ!",
           "audioUrl": ""
         }
       ],
@@ -1469,15 +1689,15 @@
           "type": "mcq",
           "category": "vocabulary",
           "questionAr": "ما معنى كلمة (Documentary) باللغة العربية؟",
-          "promptEn": "They are making a documentary about wildlife.",
+          "promptEn": "They are making a documentary about martial arts.",
           "options": [
             "فيلم وثائقي",
             "سُلّم طويل",
-            "كاميرا ويب",
-            "سيناريو"
+            "موقع تصوير",
+            "مسلسل تلفزيوني"
           ],
           "correctIndex": 0,
-          "explanationAr": "كلمة Documentary تعني فيلماً وثائقياً (doc-u-men-ta-ry — 5 مقاطع صوتية)."
+          "explanationAr": "كلمة (Documentary) تعني فيلم وثائقي يقدم تقريراً واقعياً."
         },
         {
           "id": "u2_q2",
@@ -1492,7 +1712,7 @@
             "مقطع واحد: director"
           ],
           "correctIndex": 1,
-          "explanationAr": "تتكون كلمة Director (مخرج) من 3 مقاطع صوتية: di-rec-tor."
+          "explanationAr": "تنقسم كلمة (Director) إلى 3 مقاطع صوتية: di-rec-tor."
         },
         {
           "id": "u2_q3",
@@ -1507,39 +1727,39 @@
             "are film"
           ],
           "correctIndex": 2,
-          "explanationAr": "وجود كلمة Look! و right now يدل على حدث جارٍ الآن، فنستخدم المضارع المستمر: is filming."
+          "explanationAr": "للدلالة على حدث يقع الآن (right now) نستخدم المضارع المستمر: is + verb-ing."
         },
         {
           "id": "u2_q4",
           "type": "matching",
           "category": "vocabulary",
-          "questionAr": "صِل كل كلمة من مفردات التصوير في الوحدة الثانية بمعناها العربي:",
+          "questionAr": "وصّل كل كلمة من الوحدة الثانية بمعناها العربي الصحيح:",
           "pairs": [
             {
               "en": "Stuntman",
-              "ar": "ممثل مشاهد خطرة"
+              "ar": "ممثل الأدوار الخطيرة"
             },
             {
               "en": "Script",
-              "ar": "سيناريو / نص"
+              "ar": "نص / سيناريو"
             },
             {
-              "en": "Rehearse",
-              "ar": "يتدرب / يجري بروفة"
+              "en": "Ladder",
+              "ar": "سُلّم"
             },
             {
-              "en": "Volcano",
-              "ar": "بركان"
+              "en": "Detective",
+              "ar": "المحقق"
             }
           ],
-          "explanationAr": "أحسنت! هذه من أهم مفردات الوحدة الثانية (What Are They Making?)."
+          "explanationAr": "جميع هذه الكلمات من المفردات الأساسية لصناعة الأفلام في الوحدة الثانية."
         },
         {
           "id": "u2_q5",
           "type": "mcq",
           "category": "grammar",
           "questionAr": "اختر الزمن الصحيح للتمييز بين العادة والحدث الجاري الآن:",
-          "promptEn": "Sami usually works at the office, but today he ______ at the TV studio.",
+          "promptEn": "Sami usually writes scripts, but today he ______ at the studio.",
           "options": [
             "works",
             "is working",
@@ -1547,7 +1767,7 @@
             "worked"
           ],
           "correctIndex": 1,
-          "explanationAr": "الجزء الثاني يصف موقفاً مؤقتاً اليوم (today)، لذلك نستخدم المضارع المستمر: is working."
+          "explanationAr": "كلمة (today) للحدث المؤقت اليوم تتطلب المضارع المستمر (is working)."
         },
         {
           "id": "u2_q6",
@@ -1562,14 +1782,14 @@
             "ep-is-ode"
           ],
           "correctIndex": 0,
-          "explanationAr": "تُقسّم كلمة Episode (حلقة) إلى 3 مقاطع: ep-i-sode."
+          "explanationAr": "تُقطّع كلمة (Episode) إلى 3 مقاطع صوتية: ep-i-sode."
         },
         {
           "id": "u2_q7",
           "type": "mcq",
           "category": "grammar",
-          "questionAr": "أكمل جملة النهي (Imperative) الصحيحة أثناء التسجيل:",
-          "promptEn": "______ talk while the camera is recording!",
+          "questionAr": "أكمل جملة النهي (Negative Imperative) الصحيحة:",
+          "promptEn": "______ feed the fish right now!",
           "options": [
             "Doesn't",
             "Isn't",
@@ -1577,7 +1797,7 @@
             "Don't"
           ],
           "correctIndex": 3,
-          "explanationAr": "للنهي في صيغة الأمر نستخدم Don't متبوعة بالفعل في المصدر: Don't talk!"
+          "explanationAr": "صيغة النهي تبدأ دائماً بـ (Don't) متبوعة بالفعل في المصدر."
         }
       ],
       "conversation": {
@@ -2145,267 +2365,531 @@
       "audioTrackUrl": "./assets/audio/u3_listen_discuss.mp3",
       "vocabulary": [
         {
-          "id": "u3_v1",
-          "word": "Architect",
-          "syllables": "ar-chi-tect",
-          "stressedIndex": 0,
+          "id": "u3_w1",
+          "word": "Advertisement",
           "partOfSpeech": "Noun",
-          "arabic": "مهندس معماري",
-          "exampleEn": "An architect designs modern buildings and bridges.",
-          "exampleAr": "يصمم المهندس المعماري المباني والجسور الحديثة.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v2",
-          "word": "Carpenter",
-          "syllables": "car-pen-ter",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "نجّار",
-          "exampleEn": "The carpenter builds wooden tables and doors.",
-          "exampleAr": "يصنع النجار الطاولات والأبواب الخشبية.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v3",
-          "word": "Chef",
-          "syllables": "chef",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "طاهٍ / شيف",
-          "exampleEn": "A chef prepares delicious meals in a restaurant.",
-          "exampleAr": "يحضر الطاهي وجبات لذيذة في المطعم.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v4",
-          "word": "Dentist",
-          "syllables": "den-tist",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "طبيب أسنان",
-          "exampleEn": "I want to be a dentist to help people care for their teeth.",
-          "exampleAr": "أريد أن أصبح طبيب أسنان لمساعدة الناس في العناية بأسنانهم.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v5",
-          "word": "Designer",
-          "syllables": "de-sign-er",
+          "syllables": "ad-ver-tise-ment",
           "stressedIndex": 1,
-          "partOfSpeech": "Noun",
-          "arabic": "مصمم",
-          "exampleEn": "My sister is a graphic designer at an advertising company.",
-          "exampleAr": "أختي مصممة جرافيك في شركة إعلانات.",
+          "arabic": "إعلان",
+          "exampleEn": "The graphic designer made a creative advertisement.",
+          "exampleAr": "صمم مصمم الجرافيك إعلاناً إبداعياً.",
           "audioUrl": ""
         },
         {
-          "id": "u3_v6",
-          "word": "Doctor",
-          "syllables": "doc-tor",
+          "id": "u3_w2",
+          "word": "Bridge",
+          "partOfSpeech": "Noun",
+          "syllables": "bridge",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "طبيب",
-          "exampleEn": "A doctor examines patients at the hospital.",
-          "exampleAr": "يفحص الطبيب المرضى في المستشفى.",
+          "arabic": "جسر",
+          "exampleEn": "The civil engineer helps build roads and bridges.",
+          "exampleAr": "يساعد المهندس المدني في بناء الطرق والجسور.",
           "audioUrl": ""
         },
         {
-          "id": "u3_v7",
-          "word": "Engineer",
-          "syllables": "en-gi-neer",
+          "id": "u3_w3",
+          "word": "Business management",
+          "partOfSpeech": "Noun",
+          "syllables": "busi-ness / man-age-ment",
+          "stressedIndex": 0,
+          "arabic": "إدارة الأعمال",
+          "exampleEn": "Hussain is studying business management at night.",
+          "exampleAr": "يدرس حسين إدارة الأعمال في الفترة المسائية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w4",
+          "word": "Call center",
+          "partOfSpeech": "Noun",
+          "syllables": "call / cen-ter",
+          "stressedIndex": 0,
+          "arabic": "مركز الاتصال والدعم",
+          "exampleEn": "Rajesh works at a busy call center in India.",
+          "exampleAr": "يعمل راجيش في مركز اتصال مزدحم في الهند.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w5",
+          "word": "Representative",
+          "partOfSpeech": "Noun",
+          "syllables": "rep-re-sen-ta-tive",
           "stressedIndex": 2,
-          "partOfSpeech": "Noun",
-          "arabic": "مهندس",
-          "exampleEn": "My uncle is a civil engineer who builds roads.",
-          "exampleAr": "عمي مهندس مدني يبني الطرق.",
+          "arabic": "وكيل / ممثل / مندوب",
+          "exampleEn": "He is a customer service representative.",
+          "exampleAr": "هو ممثل لخدمة العملاء.",
           "audioUrl": ""
         },
         {
-          "id": "u3_v8",
-          "word": "Firefighter",
-          "syllables": "fire-fight-er",
+          "id": "u3_w6",
+          "word": "College",
+          "partOfSpeech": "Noun",
+          "syllables": "col-lege",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "رجل إطفاء",
-          "exampleEn": "A firefighter puts out fires and rescues people.",
-          "exampleAr": "يطفئ رجل الإطفاء الحرائق وينقذ الناس.",
+          "arabic": "كلية / جامعة",
+          "exampleEn": "She goes to college during the day.",
+          "exampleAr": "هي تذهب إلى الكلية في النهار.",
           "audioUrl": ""
         },
         {
-          "id": "u3_v9",
-          "word": "Journalist",
-          "syllables": "jour-nal-ist",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "صحفي",
-          "exampleEn": "A journalist writes articles and news stories.",
-          "exampleAr": "يكتب الصحفي المقالات والقصص الإخبارية.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v10",
-          "word": "Lawyer",
-          "syllables": "law-yer",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "محامٍ",
-          "exampleEn": "A lawyer gives legal advice to clients.",
-          "exampleAr": "يقدم المحامي الاستشارات القانونية للموكلين.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v11",
-          "word": "Manager",
-          "syllables": "man-ag-er",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "مدير",
-          "exampleEn": "The marketing manager leads a team of ten people.",
-          "exampleAr": "يقود مدير التسويق فريقاً من عشرة أشخاص.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v12",
-          "word": "Mechanic",
-          "syllables": "me-chan-ic",
-          "stressedIndex": 1,
-          "partOfSpeech": "Noun",
-          "arabic": "ميكانيكي",
-          "exampleEn": "A mechanic repairs cars and engines.",
-          "exampleAr": "يصلح الميكانيكي السيارات والمحركات.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v13",
-          "word": "Nurse",
-          "syllables": "nurse",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "ممرض / ممرضة",
-          "exampleEn": "The nurse takes care of patients every day.",
-          "exampleAr": "تعتني الممرضة بالمرضى كل يوم.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v14",
-          "word": "Photographer",
-          "syllables": "pho-tog-ra-pher",
-          "stressedIndex": 1,
-          "partOfSpeech": "Noun",
-          "arabic": "مصور فوتوغرافي",
-          "exampleEn": "The photographer takes amazing pictures of nature.",
-          "exampleAr": "يلتقط المصور الفوتوغرافي صوراً مذهلة للطبيعة.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v15",
-          "word": "Pilot",
-          "syllables": "pi-lot",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "طيار",
-          "exampleEn": "A pilot flies airplanes to different countries.",
-          "exampleAr": "يقود الطيار الطائرات إلى دول مختلفة.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v16",
-          "word": "Salesperson",
-          "syllables": "sales-per-son",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "بائع",
-          "exampleEn": "A salesperson helps customers in a store.",
-          "exampleAr": "يساعد البائع الزبائن في المتجر.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v17",
-          "word": "Teacher",
-          "syllables": "teach-er",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "معلم",
-          "exampleEn": "A good teacher explains lessons clearly.",
-          "exampleAr": "يشرح المعلم الجيد الدروس بوضوح.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v18",
-          "word": "Waiter",
-          "syllables": "wait-er",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "نادل (في مطعم)",
-          "exampleEn": "The waiter serves food and drinks to guests.",
-          "exampleAr": "يقدم النادل الطعام والمشروبات للضيوف.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u3_v19",
+          "id": "u3_w7",
           "word": "Company",
+          "partOfSpeech": "Noun",
           "syllables": "com-pa-ny",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
           "arabic": "شركة",
-          "exampleEn": "He works for a large technology company.",
-          "exampleAr": "يعمل في شركة تقنية كبيرة.",
+          "exampleEn": "My uncle works for an international company.",
+          "exampleAr": "يعمل عمي في شركة دولية.",
           "audioUrl": ""
         },
         {
-          "id": "u3_v20",
-          "word": "Hospital",
-          "syllables": "hos-pi-tal",
-          "stressedIndex": 0,
+          "id": "u3_w8",
+          "word": "Computer programmer",
           "partOfSpeech": "Noun",
-          "arabic": "مستشفى",
-          "exampleEn": "Doctors and nurses work at the city hospital.",
-          "exampleAr": "يعمل الأطباء والممرضون في مستشفى المدينة.",
+          "syllables": "com-pu-ter / pro-gram-mer",
+          "stressedIndex": 1,
+          "arabic": "مبرمج حاسوب",
+          "exampleEn": "He wants to be a computer programmer.",
+          "exampleAr": "يريد أن يصبح مبرمج حاسوب.",
           "audioUrl": ""
         },
         {
-          "id": "u3_v21",
-          "word": "Office",
-          "syllables": "of-fice",
-          "stressedIndex": 0,
+          "id": "u3_w9",
+          "word": "Computer science",
           "partOfSpeech": "Noun",
-          "arabic": "مكتب",
-          "exampleEn": "Her office is on the fifth floor.",
-          "exampleAr": "مكتبها في الطابق الخامس.",
+          "syllables": "com-pu-ter / sci-ence",
+          "stressedIndex": 1,
+          "arabic": "علم الحاسوب",
+          "exampleEn": "My cousin is studying computer science at college.",
+          "exampleAr": "يدرس ابن عمي علم الحاسوب في الكلية.",
           "audioUrl": ""
         },
         {
-          "id": "u3_v22",
+          "id": "u3_w10",
+          "word": "Customer service",
+          "partOfSpeech": "Noun",
+          "syllables": "cus-tom-er / ser-vice",
+          "stressedIndex": 0,
+          "arabic": "خدمة العملاء",
+          "exampleEn": "Good customer service makes buyers happy.",
+          "exampleAr": "خدمة العملاء الجيدة تسعد المشترين.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w11",
+          "word": "Deadline",
+          "partOfSpeech": "Noun",
+          "syllables": "dead-line",
+          "stressedIndex": 0,
+          "arabic": "الموعد النهائي",
+          "exampleEn": "Designers often work under tight deadlines.",
+          "exampleAr": "يعمل المصممون غالباً تحت مواعيد نهائية ضيقة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w12",
           "word": "Design",
+          "partOfSpeech": "Noun",
           "syllables": "de-sign",
           "stressedIndex": 1,
-          "partOfSpeech": "Verb",
-          "arabic": "يصمّم",
-          "exampleEn": "Engineers design safe bridges and buildings.",
-          "exampleAr": "يصمم المهندسون جسوراً ومباني آمنة.",
+          "arabic": "تصميم (اسم)",
+          "exampleEn": "Her website design won first prize.",
+          "exampleAr": "فاز تصميم موقعها بالمركز الأول.",
           "audioUrl": ""
         },
         {
-          "id": "u3_v23",
-          "word": "Repair",
-          "syllables": "re-pair",
+          "id": "u3_w13",
+          "word": "Engineer",
+          "partOfSpeech": "Noun",
+          "syllables": "en-gi-neer",
+          "stressedIndex": 2,
+          "arabic": "مهندس",
+          "exampleEn": "Yousef is a civil engineer in Riyadh.",
+          "exampleAr": "يوسف مهندس مدني في الرياض.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w14",
+          "word": "Executive",
+          "partOfSpeech": "Noun",
+          "syllables": "ex-ec-u-tive",
           "stressedIndex": 1,
-          "partOfSpeech": "Verb",
-          "arabic": "يُصلح",
-          "exampleEn": "Can the mechanic repair our car today?",
-          "exampleAr": "هل يستطيع الميكانيكي إصلاح سيارتنا اليوم؟",
+          "arabic": "مدير تنفيذي",
+          "exampleEn": "The company executive leads the big meetings.",
+          "exampleAr": "يقود المدير التنفيذي للشركة الاجتماعات الكبرى.",
           "audioUrl": ""
         },
         {
-          "id": "u3_v24",
-          "word": "Serve",
-          "syllables": "serve",
+          "id": "u3_w15",
+          "word": "Free time",
+          "partOfSpeech": "Noun",
+          "syllables": "free / time",
           "stressedIndex": 0,
+          "arabic": "وقت الفراغ",
+          "exampleEn": "I like to read books in my free time.",
+          "exampleAr": "أحب قراءة الكتب في وقت فراغي.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w16",
+          "word": "Graphic designer",
+          "partOfSpeech": "Noun",
+          "syllables": "graph-ic / de-sign-er",
+          "stressedIndex": 0,
+          "arabic": "مصمم جرافيكي",
+          "exampleEn": "Lee works as a graphic designer in Korea.",
+          "exampleAr": "يعمل لي مصمم جرافيك في كوريا.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w17",
+          "word": "Marketing manager",
+          "partOfSpeech": "Noun",
+          "syllables": "mar-ket-ing / man-ag-er",
+          "stressedIndex": 0,
+          "arabic": "مدير تسويق",
+          "exampleEn": "Hussain wants to become a marketing manager.",
+          "exampleAr": "يريد حسين أن يصبح مدير تسويق.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w18",
+          "word": "Nurse",
+          "partOfSpeech": "Noun",
+          "syllables": "nurse",
+          "stressedIndex": 0,
+          "arabic": "ممرضة / ممرض",
+          "exampleEn": "Judy is a nurse who takes care of sick people.",
+          "exampleAr": "جودي ممرضة تعتني بالمرضى.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w19",
+          "word": "Pilot",
+          "partOfSpeech": "Noun",
+          "syllables": "pi-lot",
+          "stressedIndex": 0,
+          "arabic": "طيار",
+          "exampleEn": "A pilot is a person who flies airplanes.",
+          "exampleAr": "الطيار هو الشخص الذي يقود الطائرات.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w20",
+          "word": "President",
+          "partOfSpeech": "Noun",
+          "syllables": "pres-i-dent",
+          "stressedIndex": 0,
+          "arabic": "رئيس",
+          "exampleEn": "The president of the company thanked the team.",
+          "exampleAr": "شكر رئيس الشركة فريق العمل.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w21",
+          "word": "Psychologist",
+          "partOfSpeech": "Noun",
+          "syllables": "psy-chol-o-gist",
+          "stressedIndex": 1,
+          "arabic": "طبيب نفسي / أخصائي نفسي",
+          "exampleEn": "A psychologist helps people solve personal problems.",
+          "exampleAr": "يساعد الأخصائي النفسي الناس في حل مشكلاتهم.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w22",
+          "word": "Salary",
+          "partOfSpeech": "Noun",
+          "syllables": "sal-a-ry",
+          "stressedIndex": 0,
+          "arabic": "راتب",
+          "exampleEn": "Would you like a job that has a large salary?",
+          "exampleAr": "هل تود وظيفة ذات راتب كبير؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w23",
+          "word": "Salesperson",
+          "partOfSpeech": "Noun",
+          "syllables": "sales-per-son",
+          "stressedIndex": 0,
+          "arabic": "بائع / مندوب مبيعات",
+          "exampleEn": "The salesperson in the furniture store was friendly.",
+          "exampleAr": "كان البائع في متجر الأثاث ودوداً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w24",
+          "word": "Sales representative",
+          "partOfSpeech": "Noun",
+          "syllables": "sales / rep-re-sen-ta-tive",
+          "stressedIndex": 0,
+          "arabic": "مسؤول / ممثل المبيعات",
+          "exampleEn": "A sales representative sells products to companies.",
+          "exampleAr": "يبيع ممثل المبيعات المنتجات للشركات.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w25",
+          "word": "Tour",
+          "partOfSpeech": "Noun",
+          "syllables": "tour",
+          "stressedIndex": 0,
+          "arabic": "رحلة / جولة سياحية",
+          "exampleEn": "Oscar organizes fun tours around Europe.",
+          "exampleAr": "ينظم أوسكار جولات ممتعة في أنحاء أوروبا.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w26",
+          "word": "Travel agent",
+          "partOfSpeech": "Noun",
+          "syllables": "trav-el / a-gent",
+          "stressedIndex": 0,
+          "arabic": "وكيل سفر",
+          "exampleEn": "A travel agent arranges trips and flights.",
+          "exampleAr": "يرتب وكيل السفر الرحلات والطيران.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w27",
+          "word": "Waiter",
+          "partOfSpeech": "Noun",
+          "syllables": "wait-er",
+          "stressedIndex": 0,
+          "arabic": "نادل",
+          "exampleEn": "Fahad works part-time as a waiter in a restaurant.",
+          "exampleAr": "يعمل فهد بدوام جزئي نادلاً في مطعم.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w28",
+          "word": "Advertising firm",
+          "partOfSpeech": "Workplace",
+          "syllables": "ad-ver-tis-ing / firm",
+          "stressedIndex": 0,
+          "arabic": "شركة إعلانات",
+          "exampleEn": "Lee works at a famous advertising firm.",
+          "exampleAr": "يعمل لي في شركة إعلانات مشهورة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w29",
+          "word": "Computer software company",
+          "partOfSpeech": "Workplace",
+          "syllables": "com-pu-ter / soft-ware / com-pa-ny",
+          "stressedIndex": 1,
+          "arabic": "شركة برمجيات حاسوب",
+          "exampleEn": "He hopes to join a computer software company.",
+          "exampleAr": "يأمل أن ينضم إلى شركة برمجيات حاسوب.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w30",
+          "word": "Construction company",
+          "partOfSpeech": "Workplace",
+          "syllables": "con-struc-tion / com-pa-ny",
+          "stressedIndex": 1,
+          "arabic": "شركة بناء / مقاولات",
+          "exampleEn": "Yousef works for a large construction company.",
+          "exampleAr": "يعمل يوسف في شركة مقاولات كبيرة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w31",
+          "word": "Furniture store",
+          "partOfSpeech": "Workplace",
+          "syllables": "fur-ni-ture / store",
+          "stressedIndex": 0,
+          "arabic": "متجر للأثاث",
+          "exampleEn": "Hussain sells sofas at a furniture store in Jeddah.",
+          "exampleAr": "يبيع حسين الأرائك في متجر أثاث بجدة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w32",
+          "word": "Hospital",
+          "partOfSpeech": "Workplace",
+          "syllables": "hos-pi-tal",
+          "stressedIndex": 0,
+          "arabic": "مستشفى",
+          "exampleEn": "The nurse works at a modern hospital in Sydney.",
+          "exampleAr": "تعمل الممرضة في مستشفى حديث في سيدني.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w33",
+          "word": "Travel agency",
+          "partOfSpeech": "Workplace",
+          "syllables": "trav-el / a-gen-cy",
+          "stressedIndex": 0,
+          "arabic": "وكالة سفر وسياحة",
+          "exampleEn": "My brother works at a travel agency in Madrid.",
+          "exampleAr": "يعمل أخي في وكالة سفر في مدريد.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w34",
+          "word": "Design (verb)",
           "partOfSpeech": "Verb",
-          "arabic": "يُقدّم / يخدم",
-          "exampleEn": "Waiters serve customers with a smile.",
-          "exampleAr": "يخدم النادلون الزبائن بابتسامة.",
+          "syllables": "de-sign",
+          "stressedIndex": 1,
+          "arabic": "يصمم (فعل)",
+          "exampleEn": "Graphic designers design logos and websites.",
+          "exampleAr": "يصمم مصممو الجرافيك الشعارات والمواقع.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w35",
+          "word": "Organize",
+          "partOfSpeech": "Verb",
+          "syllables": "or-ga-nize",
+          "stressedIndex": 0,
+          "arabic": "ينظم",
+          "exampleEn": "Travel agents organize holiday trips for families.",
+          "exampleAr": "ينظم وكلاء السفر رحلات الإجازة للعائلات.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w36",
+          "word": "Produce",
+          "partOfSpeech": "Verb",
+          "syllables": "pro-duce",
+          "stressedIndex": 1,
+          "arabic": "ينتج",
+          "exampleEn": "This company produces smart educational apps.",
+          "exampleAr": "تنتج هذه الشركة تطبيقات تعليمية ذكية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w37",
+          "word": "Boring",
+          "partOfSpeech": "Adjective",
+          "syllables": "bor-ing",
+          "stressedIndex": 0,
+          "arabic": "ممل",
+          "exampleEn": "I don't want a boring job at a desk all day.",
+          "exampleAr": "لا أريد وظيفة مملة على المكتب طوال اليوم.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w38",
+          "word": "Difficult",
+          "partOfSpeech": "Adjective",
+          "syllables": "dif-fi-cult",
+          "stressedIndex": 0,
+          "arabic": "صعب",
+          "exampleEn": "Learning a new skill can be difficult at first.",
+          "exampleAr": "قد يكون تعلم مهارة جديدة صعباً في البداية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w39",
+          "word": "Crazy",
+          "partOfSpeech": "Adjective",
+          "syllables": "cra-zy",
+          "stressedIndex": 0,
+          "arabic": "جنوني / مدهش",
+          "exampleEn": "The call center gets crazy during holiday sales!",
+          "exampleAr": "يصبح مركز الاتصال مزدحماً بجنون وقت التخفيضات!",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w40",
+          "word": "Easy",
+          "partOfSpeech": "Adjective",
+          "syllables": "ea-sy",
+          "stressedIndex": 0,
+          "arabic": "سهل",
+          "exampleEn": "Is English a language that is easy to learn?",
+          "exampleAr": "هل الإنجليزية لغة سهلة التعلم؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w41",
+          "word": "Exciting",
+          "partOfSpeech": "Adjective",
+          "syllables": "ex-cit-ing",
+          "stressedIndex": 1,
+          "arabic": "مثير / مشوّق",
+          "exampleEn": "Being a pilot is an exciting career.",
+          "exampleAr": "العمل كطيار مهنة مثيرة ومشوقة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w42",
+          "word": "Exotic",
+          "partOfSpeech": "Adjective",
+          "syllables": "ex-ot-ic",
+          "stressedIndex": 1,
+          "arabic": "غريب / فريد",
+          "exampleEn": "He loves organizing tours to exotic places.",
+          "exampleAr": "يحب تنظيم رحلات إلى أماكن فريدة وغريبة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w43",
+          "word": "Frustrating",
+          "partOfSpeech": "Adjective",
+          "syllables": "frus-trat-ing",
+          "stressedIndex": 0,
+          "arabic": "مُحبط",
+          "exampleEn": "Dealing with angry callers can be frustrating.",
+          "exampleAr": "قد يكون التعامل مع المتصلين الغاضبين محبطاً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w44",
+          "word": "Fun",
+          "partOfSpeech": "Adjective",
+          "syllables": "fun",
+          "stressedIndex": 0,
+          "arabic": "ممتع",
+          "exampleEn": "Working with a creative team is really fun.",
+          "exampleAr": "العمل مع فريق مبدع ممتع حقاً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w45",
+          "word": "Interesting",
+          "partOfSpeech": "Adjective",
+          "syllables": "in-ter-est-ing",
+          "stressedIndex": 0,
+          "arabic": "مثير للاهتمام / شيّق",
+          "exampleEn": "Psychology is a very interesting subject.",
+          "exampleAr": "علم النفس موضوع شيّق ومثير للاهتمام.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w46",
+          "word": "Part-time",
+          "partOfSpeech": "Adjective",
+          "syllables": "part / time",
+          "stressedIndex": 0,
+          "arabic": "دوام جزئي / وقت إضافي",
+          "exampleEn": "He works part-time while studying at college.",
+          "exampleAr": "يعمل بدوام جزئي أثناء دراسته في الكلية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w47",
+          "word": "Satisfying",
+          "partOfSpeech": "Adjective",
+          "syllables": "sat-is-fy-ing",
+          "stressedIndex": 0,
+          "arabic": "مُرضٍ / باعث على الرضا",
+          "exampleEn": "Helping sick people is a very satisfying job.",
+          "exampleAr": "مساعدة المرضى عمل مُرضٍ للغاية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u3_w48",
+          "word": "Stressful",
+          "partOfSpeech": "Adjective",
+          "syllables": "stress-ful",
+          "stressedIndex": 0,
+          "arabic": "مُجهد / مُرهق",
+          "exampleEn": "Meeting tight deadlines can be stressful.",
+          "exampleAr": "الالتزام بمواعيد نهائية ضيقة قد يكون مجهداً.",
           "audioUrl": ""
         }
       ],
@@ -2556,38 +3040,38 @@
           "id": "u3_q1",
           "type": "mcq",
           "category": "vocabulary",
-          "questionAr": "من هو الشخص الذي يصمم المباني والجسور (Architect)؟",
-          "promptEn": "An architect ______ modern buildings.",
+          "questionAr": "من هو الشخص الذي يرتب الرحلات السياحية (Arranges trips)؟",
+          "promptEn": "A ______ organizes tours and arranges trips.",
           "options": [
-            "repairs",
-            "designs",
-            "cooks",
-            "flies"
+            "Travel agent",
+            "Nurse",
+            "Waiter",
+            "Pilot"
           ],
-          "correctIndex": 1,
-          "explanationAr": "المهندس المعماري (Architect) يصمم المباني (designs)."
+          "correctIndex": 0,
+          "explanationAr": "وكيل السفر (Travel agent) هو المسؤول عن ترتيب الرحلات وتنظيم الجولات."
         },
         {
           "id": "u3_q2",
           "type": "mcq",
           "category": "syllables",
-          "questionAr": "اختر التقطيع الصوتي الصحيح لكلمة (Photographer):",
-          "promptEn": "Photographer (4 syllables)",
+          "questionAr": "اختر التقطيع الصوتي الصحيح لكلمة (Advertisement):",
+          "promptEn": "Advertisement (4 syllables)",
           "options": [
-            "pho-to-graph-er",
-            "pho-tog-ra-pher",
-            "phot-og-ra-pher",
-            "pho-tog-rapher"
+            "ad-ver-tise-ment",
+            "ad-vert-isement",
+            "advert-ise-ment",
+            "a-dver-tise-ment"
           ],
-          "correctIndex": 1,
-          "explanationAr": "كلمة Photographer (مصور) تتكون من 4 مقاطع صوتية مع التشديد على الثاني: pho-tog-ra-pher."
+          "correctIndex": 0,
+          "explanationAr": "تنقسم كلمة (Advertisement) إلى 4 مقاطع صوتية: ad-ver-tise-ment."
         },
         {
           "id": "u3_q3",
           "type": "mcq",
           "category": "grammar",
           "questionAr": "اختر ضمير الوصل الصحيح لوصف الشخص العاقل:",
-          "promptEn": "A firefighter is a brave person ______ puts out fires.",
+          "promptEn": "The salesperson ______ helped me at the furniture store was friendly.",
           "options": [
             "which",
             "who",
@@ -2595,39 +3079,39 @@
             "where"
           ],
           "correctIndex": 1,
-          "explanationAr": "للعاقل (a person) نستخدم ضمير الوصل who."
+          "explanationAr": "نستخدم ضمير الوصل (who) للإشارة إلى الأشخاص العاقلين."
         },
         {
           "id": "u3_q4",
           "type": "matching",
           "category": "vocabulary",
-          "questionAr": "صِل كل وظيفة من الوحدة الثالثة بمعناها العربي الصحيح:",
+          "questionAr": "وصّل كل مهنة أو كلمة من الوحدة الثالثة بمعناها العربي الصحيح:",
           "pairs": [
             {
-              "en": "Mechanic",
-              "ar": "ميكانيكي"
+              "en": "Graphic designer",
+              "ar": "مصمم جرافيكي"
             },
             {
-              "en": "Carpenter",
-              "ar": "نجّار"
+              "en": "Salary",
+              "ar": "راتب"
             },
             {
-              "en": "Journalist",
-              "ar": "صحفي"
+              "en": "Deadline",
+              "ar": "الموعد النهائي"
             },
             {
-              "en": "Lawyer",
-              "ar": "محامٍ"
+              "en": "Stressful",
+              "ar": "مُجهد / مُرهق"
             }
           ],
-          "explanationAr": "ممتاز! إتقان أسماء الوظائف أساسي في الوحدة الثالثة (Who's Who)."
+          "explanationAr": "مراجعة سريعة لأهم مفردات المهن وبيئة العمل في الوحدة الثالثة."
         },
         {
           "id": "u3_q5",
           "type": "mcq",
           "category": "grammar",
           "questionAr": "أكمل السؤال عن الوظيفة بالأداة الصحيحة:",
-          "promptEn": "What ______ your uncle do? — He is a dentist.",
+          "promptEn": "What ______ Yousef do? — He is an engineer.",
           "options": [
             "do",
             "is",
@@ -2635,14 +3119,14 @@
             "are"
           ],
           "correctIndex": 2,
-          "explanationAr": "الفاعل (your uncle) مفرد غائب، لذلك نستخدم does في السؤال عن الوظيفة."
+          "explanationAr": "مع الفاعل المفرد الغائب (Yousef / he) نستخدم الفعل المساعد (does)."
         },
         {
           "id": "u3_q6",
           "type": "mcq",
           "category": "grammar",
-          "questionAr": "اختر الصيغة الصحيحة بعد (want):",
-          "promptEn": "I want ______ a pilot when I grow up.",
+          "questionAr": "اختر الصيغة الصحيحة بعد الفعل (want):",
+          "promptEn": "He wants ______ a computer programmer.",
           "options": [
             "be",
             "being",
@@ -2650,7 +3134,7 @@
             "am"
           ],
           "correctIndex": 2,
-          "explanationAr": "الفعل want يأتي بعده (to + المصدر): want to be."
+          "explanationAr": "بعد الفعل (want / wants) نستخدم (to + المصدر): wants to be."
         },
         {
           "id": "u3_q7",
@@ -2665,7 +3149,7 @@
             "مقطع واحد: engineer"
           ],
           "correctIndex": 1,
-          "explanationAr": "كلمة Engineer (مهندس) تتكون من 3 مقاطع: en-gi-neer."
+          "explanationAr": "تنقسم كلمة (Engineer) إلى 3 مقاطع صوتية: en-gi-neer."
         }
       ],
       "conversation": {
@@ -3202,267 +3686,410 @@
       "audioTrackUrl": "./assets/audio/u4_listen_discuss.mp3",
       "vocabulary": [
         {
-          "id": "u4_v1",
-          "word": "Archery",
-          "syllables": "ar-cher-y",
-          "stressedIndex": 0,
+          "id": "u4_w1",
+          "word": "Board game",
           "partOfSpeech": "Noun",
-          "arabic": "الرماية بالقوس",
-          "exampleEn": "Archery requires focus and a steady hand.",
-          "exampleAr": "تتطلب الرماية بالقوس تركيزاً ويداً ثابتة.",
+          "syllables": "board / game",
+          "stressedIndex": 0,
+          "arabic": "لعبة لوحية",
+          "exampleEn": "My family loves playing board games on weekends.",
+          "exampleAr": "تحب عائلتي لعب الألعاب اللوحية في عطلة نهاية الأسبوع.",
           "audioUrl": ""
         },
         {
-          "id": "u4_v2",
-          "word": "Badminton",
-          "syllables": "bad-min-ton",
-          "stressedIndex": 0,
+          "id": "u4_w2",
+          "word": "Current events",
           "partOfSpeech": "Noun",
-          "arabic": "تنس الريشة",
-          "exampleEn": "We often play badminton in the school gym.",
-          "exampleAr": "نلعب تنس الريشة غالباً في صالة المدرسة.",
+          "syllables": "cur-rent / e-vents",
+          "stressedIndex": 0,
+          "arabic": "الأحداث الجارية / الحالية",
+          "exampleEn": "He reads online news to follow current events.",
+          "exampleAr": "يقرأ الأخبار عبر الإنترنت لمتابعة الأحداث الجارية.",
           "audioUrl": ""
         },
         {
-          "id": "u4_v3",
-          "word": "Bowling",
-          "syllables": "bowl-ing",
-          "stressedIndex": 0,
+          "id": "u4_w3",
+          "word": "Dieting",
           "partOfSpeech": "Noun",
-          "arabic": "البولينج",
-          "exampleEn": "My cousins usually go bowling on Thursday night.",
-          "exampleAr": "يذهب أبناء عمي عادةً للعب البولينج ليلة الخميس.",
+          "syllables": "di-et-ing",
+          "stressedIndex": 0,
+          "arabic": "رجيم / نظام غذائي",
+          "exampleEn": "Healthy eating is better than strict dieting.",
+          "exampleAr": "الأكل الصحي أفضل من الحمية القاسية.",
           "audioUrl": ""
         },
         {
-          "id": "u4_v4",
-          "word": "Camping",
-          "syllables": "camp-ing",
-          "stressedIndex": 0,
+          "id": "u4_w4",
+          "word": "Food court",
           "partOfSpeech": "Noun",
-          "arabic": "التخييم",
-          "exampleEn": "Our family goes desert camping every winter.",
-          "exampleAr": "تذهب عائلتنا للتخييم في الصحراء كل شتاء.",
+          "syllables": "food / court",
+          "stressedIndex": 0,
+          "arabic": "صالة الطعام (في المجمع)",
+          "exampleEn": "We often eat at the food court in the mall.",
+          "exampleAr": "غالباً ما نأكل في صالة الطعام بالمجمع.",
           "audioUrl": ""
         },
         {
-          "id": "u4_v5",
-          "word": "Chess",
-          "syllables": "chess",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "الشطرنج",
-          "exampleEn": "Do you know how to play chess?",
-          "exampleAr": "هل تعرف كيف تلعب الشطرنج؟",
-          "audioUrl": ""
-        },
-        {
-          "id": "u4_v6",
-          "word": "Cycling",
-          "syllables": "cy-cling",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "ركوب الدراجات",
-          "exampleEn": "Cycling in the park is a healthy pastime.",
-          "exampleAr": "ركوب الدراجات في الحديقة هواية صحية.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u4_v7",
-          "word": "Drawing",
-          "syllables": "draw-ing",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "الرسم",
-          "exampleEn": "She loves drawing landscapes in her free time.",
-          "exampleAr": "تحب رسم المناظر الطبيعية في وقت فراغها.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u4_v8",
-          "word": "Fishing",
-          "syllables": "fish-ing",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "صيد السمك",
-          "exampleEn": "My father sometimes goes fishing by the sea.",
-          "exampleAr": "يذهب والدي أحياناً لصيد السمك عند البحر.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u4_v9",
-          "word": "Gardening",
-          "syllables": "gar-den-ing",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "البستنة / زراعة الحدائق",
-          "exampleEn": "My grandmother enjoys gardening every morning.",
-          "exampleAr": "تستمتع جدتي بالعناية بالحديقة كل صباح.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u4_v10",
-          "word": "Hiking",
-          "syllables": "hik-ing",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "المشي الجبلي / التنزه",
-          "exampleEn": "They went hiking in the mountains of Abha.",
-          "exampleAr": "ذهبوا للمشي الجبلي في جبال أبها.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u4_v11",
+          "id": "u4_w5",
           "word": "Hobby",
+          "partOfSpeech": "Noun",
           "syllables": "hob-by",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
           "arabic": "هواية",
-          "exampleEn": "Reading history books is my favorite hobby.",
-          "exampleAr": "قراءة كتب التاريخ هي هوايتي المفضلة.",
+          "exampleEn": "What is your favorite hobby?",
+          "exampleAr": "ما هي هوايتك المفضلة؟",
           "audioUrl": ""
         },
         {
-          "id": "u4_v12",
-          "word": "Jogging",
-          "syllables": "jog-ging",
-          "stressedIndex": 0,
+          "id": "u4_w6",
+          "word": "Indoor climbing",
           "partOfSpeech": "Noun",
-          "arabic": "الركض الخفيف (الهرولة)",
-          "exampleEn": "He goes jogging three times a week.",
-          "exampleAr": "يمارس الركض الخفيف ثلاث مرات في الأسبوع.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u4_v13",
-          "word": "Painting",
-          "syllables": "paint-ing",
+          "syllables": "in-door / climb-ing",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "التلوين / الرسم بالألوان",
-          "exampleEn": "Painting helps me relax after exams.",
-          "exampleAr": "يساعدني التلوين على الاسترخاء بعد الاختبارات.",
+          "arabic": "تسلق المرتفعات داخل الصالات",
+          "exampleEn": "Indoor climbing is a safe and fun pastime.",
+          "exampleAr": "تسلق الصالات هواية آمنة وممتعة.",
           "audioUrl": ""
         },
         {
-          "id": "u4_v14",
+          "id": "u4_w7",
+          "word": "Leisure",
+          "partOfSpeech": "Noun",
+          "syllables": "lei-sure",
+          "stressedIndex": 0,
+          "arabic": "وقت الفراغ / راحة",
+          "exampleEn": "How do you spend your leisure time?",
+          "exampleAr": "كيف تقضي وقت فراغك؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w8",
           "word": "Pastime",
+          "partOfSpeech": "Noun",
           "syllables": "pas-time",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
           "arabic": "هواية / نشاط لوقت الفراغ",
-          "exampleEn": "Playing football is a very popular pastime.",
-          "exampleAr": "لعب كرة القدم نشاط شائع جداً في وقت الفراغ.",
+          "exampleEn": "Painting is my favorite pastime.",
+          "exampleAr": "الرسم بالألوان هو نشاطي المفضل لوقت الفراغ.",
           "audioUrl": ""
         },
         {
-          "id": "u4_v15",
-          "word": "Photography",
-          "syllables": "pho-tog-ra-phy",
+          "id": "u4_w9",
+          "word": "Physical fitness",
+          "partOfSpeech": "Noun",
+          "syllables": "phys-i-cal / fit-ness",
+          "stressedIndex": 0,
+          "arabic": "لياقة بدنية",
+          "exampleEn": "Regular exercise improves your physical fitness.",
+          "exampleAr": "التمرين المنتظم يحسّن لياقتك البدنية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w10",
+          "word": "Preference",
+          "partOfSpeech": "Noun",
+          "syllables": "pref-er-ence",
+          "stressedIndex": 0,
+          "arabic": "تفضيل / اختيار مفضل",
+          "exampleEn": "Everyone has a different preference in sports.",
+          "exampleAr": "لكل شخص تفضيل مختلف في الرياضة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w11",
+          "word": "Text message",
+          "partOfSpeech": "Noun",
+          "syllables": "text / mes-sage",
+          "stressedIndex": 0,
+          "arabic": "رسالة نصية",
+          "exampleEn": "I always send a text message to my parents.",
+          "exampleAr": "أرسل دائماً رسالة نصية لوالديّ.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w12",
+          "word": "Video game",
+          "partOfSpeech": "Noun",
+          "syllables": "vid-e-o / game",
+          "stressedIndex": 0,
+          "arabic": "لعبة فيديو",
+          "exampleEn": "Ali sometimes plays video games after homework.",
+          "exampleAr": "يلعب علي ألعاب الفيديو أحياناً بعد الواجبات.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w13",
+          "word": "Climb",
+          "partOfSpeech": "Verb",
+          "syllables": "climb",
+          "stressedIndex": 0,
+          "arabic": "يتسلق",
+          "exampleEn": "They like to climb the indoor wall at the gym.",
+          "exampleAr": "يحبون تسلق الجدار الداخلي في النادي.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w14",
+          "word": "Cook",
+          "partOfSpeech": "Verb",
+          "syllables": "cook",
+          "stressedIndex": 0,
+          "arabic": "يطبخ",
+          "exampleEn": "She usually cooks dinner for her family.",
+          "exampleAr": "هي تطبخ العشاء لعائلتها عادةً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w15",
+          "word": "Draw",
+          "partOfSpeech": "Verb",
+          "syllables": "draw",
+          "stressedIndex": 0,
+          "arabic": "يرسم (بالقلم)",
+          "exampleEn": "My brother knows how to draw cartoons well.",
+          "exampleAr": "يعرف أخي كيف يرسم الرسوم الكرتونية جيداً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w16",
+          "word": "Exercise",
+          "partOfSpeech": "Verb",
+          "syllables": "ex-er-cise",
+          "stressedIndex": 0,
+          "arabic": "يتمرن",
+          "exampleEn": "I exercise three times a week to stay fit.",
+          "exampleAr": "أتمرن ثلاث مرات أسبوعياً لأحافظ على لياقتي.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w17",
+          "word": "Go online",
+          "partOfSpeech": "Verb",
+          "syllables": "go / on-line",
           "stressedIndex": 1,
-          "partOfSpeech": "Noun",
-          "arabic": "التصوير الفوتوغرافي",
-          "exampleEn": "Omar practices photography during family trips.",
-          "exampleAr": "يمارس عمر التصوير الفوتوغرافي خلال رحلات العائلة.",
+          "arabic": "يتصل بالإنترنت",
+          "exampleEn": "I go online to study and read articles.",
+          "exampleAr": "أتصل بالإنترنت للدراسة وقراءة المقالات.",
           "audioUrl": ""
         },
         {
-          "id": "u4_v16",
-          "word": "Reading",
-          "syllables": "read-ing",
+          "id": "u4_w18",
+          "word": "Hang out",
+          "partOfSpeech": "Verb",
+          "syllables": "hang / out",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "القراءة",
-          "exampleEn": "I always spend thirty minutes reading before sleep.",
-          "exampleAr": "أقضي دائماً ثلاثين دقيقة في القراءة قبل النوم.",
+          "arabic": "يقضي الوقت مع الأصدقاء",
+          "exampleEn": "We hang out at the mall on Friday evenings.",
+          "exampleAr": "نقضي الوقت معاً في المجمع مساء الجمعة.",
           "audioUrl": ""
         },
         {
-          "id": "u4_v17",
-          "word": "Swimming",
-          "syllables": "swim-ming",
+          "id": "u4_w19",
+          "word": "Know how to",
+          "partOfSpeech": "Verb",
+          "syllables": "know / how / to",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "السباحة",
-          "exampleEn": "We go swimming twice a week at the sports club.",
-          "exampleAr": "نذهب للسباحة مرتين في الأسبوع في النادي الرياضي.",
+          "arabic": "يعرف كيف",
+          "exampleEn": "Do you know how to fly a model airplane?",
+          "exampleAr": "هل تعرف كيف تُطيّر نموذج طائرة؟",
           "audioUrl": ""
         },
         {
-          "id": "u4_v18",
-          "word": "Workout",
-          "syllables": "work-out",
+          "id": "u4_w20",
+          "word": "Meet",
+          "partOfSpeech": "Verb",
+          "syllables": "meet",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "تمرين رياضي",
-          "exampleEn": "A daily workout keeps your body strong.",
-          "exampleAr": "التمرين الرياضي اليومي يحافظ على قوة جسمك.",
+          "arabic": "يقابل / يلتقي",
+          "exampleEn": "Let's meet at the sports club at five.",
+          "exampleAr": "لنلتقِ في النادي الرياضي الساعة الخامسة.",
           "audioUrl": ""
         },
         {
-          "id": "u4_v19",
+          "id": "u4_w21",
+          "word": "Paint",
+          "partOfSpeech": "Verb",
+          "syllables": "paint",
+          "stressedIndex": 0,
+          "arabic": "يرسم لوحة فنية / يلوّن",
+          "exampleEn": "She likes to paint nature scenes on weekends.",
+          "exampleAr": "تحب رسم المناظر الطبيعية في عطلة نهاية الأسبوع.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w22",
+          "word": "Play (a sport)",
+          "partOfSpeech": "Verb",
+          "syllables": "play / a / sport",
+          "stressedIndex": 0,
+          "arabic": "يلعب رياضة",
+          "exampleEn": "How often do you play a sport?",
+          "exampleAr": "كم مرة تمارس رياضة؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w23",
+          "word": "Practice",
+          "partOfSpeech": "Verb",
+          "syllables": "prac-tice",
+          "stressedIndex": 0,
+          "arabic": "يتدرب / يمارس",
+          "exampleEn": "He practices football every afternoon.",
+          "exampleAr": "يتدرب على كرة القدم كل عصر.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w24",
+          "word": "Receive",
+          "partOfSpeech": "Verb",
+          "syllables": "re-ceive",
+          "stressedIndex": 1,
+          "arabic": "يستلم / يتلقى",
+          "exampleEn": "I receive many text messages from my classmates.",
+          "exampleAr": "أتلقى الكثير من الرسائل النصية من زملائي.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w25",
+          "word": "Send",
+          "partOfSpeech": "Verb",
+          "syllables": "send",
+          "stressedIndex": 0,
+          "arabic": "يرسل",
+          "exampleEn": "Did you send the email to your teacher?",
+          "exampleAr": "هل أرسلت البريد الإلكتروني لمعلمك؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w26",
+          "word": "Work out",
+          "partOfSpeech": "Verb",
+          "syllables": "work / out",
+          "stressedIndex": 0,
+          "arabic": "يتمرن (في النادي)",
+          "exampleEn": "My dad works out at the gym twice a week.",
+          "exampleAr": "يتمرن والدي في النادي مرتين أسبوعياً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w27",
+          "word": "Dangerous",
+          "partOfSpeech": "Adjective",
+          "syllables": "dan-ger-ous",
+          "stressedIndex": 0,
+          "arabic": "خطير",
+          "exampleEn": "Mountain climbing without gear is dangerous.",
+          "exampleAr": "تسلق الجبال بدون معدات أمر خطير.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w28",
+          "word": "Popular",
+          "partOfSpeech": "Adjective",
+          "syllables": "pop-u-lar",
+          "stressedIndex": 0,
+          "arabic": "مشهور / شائع",
+          "exampleEn": "Football is the most popular sport in Saudi Arabia.",
+          "exampleAr": "كرة القدم هي الرياضة الأكثر شعبية في السعودية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w29",
+          "word": "Relaxing",
+          "partOfSpeech": "Adjective",
+          "syllables": "re-lax-ing",
+          "stressedIndex": 1,
+          "arabic": "مريح / باعث على الاسترخاء",
+          "exampleEn": "Reading a good book is very relaxing.",
+          "exampleAr": "قراءة كتاب جيد أمر مريح للغاية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w30",
+          "word": "Safe",
+          "partOfSpeech": "Adjective",
+          "syllables": "safe",
+          "stressedIndex": 0,
+          "arabic": "آمن",
+          "exampleEn": "Indoor climbing is safe when you wear a harness.",
+          "exampleAr": "تسلق الصالات آمن عندما ترتدي حزام الأمان.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w31",
+          "word": "Unusual",
+          "partOfSpeech": "Adjective",
+          "syllables": "un-u-su-al",
+          "stressedIndex": 1,
+          "arabic": "غير عادي / غير مألوف",
+          "exampleEn": "Collecting vintage coins is an unusual hobby.",
+          "exampleAr": "جمع العملات القديمة هواية غير مألوفة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w32",
           "word": "Always",
+          "partOfSpeech": "Adverb",
           "syllables": "al-ways",
           "stressedIndex": 0,
-          "partOfSpeech": "Adverb",
           "arabic": "دائماً (100%)",
-          "exampleEn": "I always finish my homework before playing games.",
-          "exampleAr": "أنهي واجبي دائماً قبل اللعب.",
+          "exampleEn": "I always pray five times a day.",
+          "exampleAr": "أصلي دائماً خمس مرات في اليوم.",
           "audioUrl": ""
         },
         {
-          "id": "u4_v20",
-          "word": "Usually",
-          "syllables": "u-su-al-ly",
-          "stressedIndex": 0,
-          "partOfSpeech": "Adverb",
-          "arabic": "عادةً (80%)",
-          "exampleEn": "We usually visit our grandparents on Friday.",
-          "exampleAr": "عادةً نزور أجدادنا يوم الجمعة.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u4_v21",
-          "word": "Often",
-          "syllables": "of-ten",
-          "stressedIndex": 0,
-          "partOfSpeech": "Adverb",
-          "arabic": "غالباً (60%)",
-          "exampleEn": "She often cooks dinner with her mother.",
-          "exampleAr": "هي غالباً تطبخ العشاء مع والدتها.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u4_v22",
-          "word": "Sometimes",
-          "syllables": "some-times",
-          "stressedIndex": 0,
-          "partOfSpeech": "Adverb",
-          "arabic": "أحياناً (40%)",
-          "exampleEn": "I sometimes play video games on the weekend.",
-          "exampleAr": "ألعب ألعاب الفيديو أحياناً في عطلة نهاية الأسبوع.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u4_v23",
-          "word": "Seldom",
-          "syllables": "sel-dom",
-          "stressedIndex": 0,
-          "partOfSpeech": "Adverb",
-          "arabic": "نادراً (15%)",
-          "exampleEn": "He seldom watches TV on school nights.",
-          "exampleAr": "نادراً ما يشاهد التلفاز في ليالي الدراسة.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u4_v24",
+          "id": "u4_w33",
           "word": "Never",
+          "partOfSpeech": "Adverb",
           "syllables": "nev-er",
           "stressedIndex": 0,
-          "partOfSpeech": "Adverb",
           "arabic": "أبداً (0%)",
-          "exampleEn": "They never miss football practice.",
-          "exampleAr": "إنهم لا يفوّتون تدريب كرة القدم أبداً.",
+          "exampleEn": "He never forgets his homework.",
+          "exampleAr": "هو لا ينسى واجبه المنزلي أبداً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w34",
+          "word": "Often",
+          "partOfSpeech": "Adverb",
+          "syllables": "of-ten",
+          "stressedIndex": 0,
+          "arabic": "غالباً / كثيراً",
+          "exampleEn": "We often eat at the food court.",
+          "exampleAr": "غالباً ما نأكل في صالة الطعام.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w35",
+          "word": "Seldom",
+          "partOfSpeech": "Adverb",
+          "syllables": "sel-dom",
+          "stressedIndex": 0,
+          "arabic": "نادراً",
+          "exampleEn": "I seldom stay up late on school nights.",
+          "exampleAr": "نادراً ما أسهر لوقت متأخر في ليالي الدراسة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w36",
+          "word": "Sometimes",
+          "partOfSpeech": "Adverb",
+          "syllables": "some-times",
+          "stressedIndex": 0,
+          "arabic": "أحياناً / بعض الأحيان",
+          "exampleEn": "They sometimes go swimming on Saturday.",
+          "exampleAr": "يذهبون للسباحة أحياناً يوم السبت.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u4_w37",
+          "word": "Usually",
+          "partOfSpeech": "Adverb",
+          "syllables": "u-su-al-ly",
+          "stressedIndex": 0,
+          "arabic": "عادةً",
+          "exampleEn": "I usually study English after school.",
+          "exampleAr": "أدرس اللغة الإنجليزية عادةً بعد المدرسة.",
           "audioUrl": ""
         }
       ],
@@ -3615,15 +4242,15 @@
           "type": "mcq",
           "category": "vocabulary",
           "questionAr": "ما معنى كلمة (Pastime) باللغة العربية؟",
-          "promptEn": "Cycling is a healthy pastime.",
+          "promptEn": "Indoor climbing is an exciting pastime.",
           "options": [
             "هواية / نشاط لوقت الفراغ",
-            "مكتب عمل",
-            "وجبة غداء",
-            "تذكرة سفر"
+            "صالة الطعام",
+            "رسالة نصية",
+            "نظام غذائي"
           ],
           "correctIndex": 0,
-          "explanationAr": "كلمة Pastime تعني هواية أو نشاطاً ممتعاً لوقت الفراغ (pas-time)."
+          "explanationAr": "كلمة (Pastime) تعني نشاط أو هواية تُمارس في وقت الفراغ."
         },
         {
           "id": "u4_q2",
@@ -3638,7 +4265,7 @@
             "مقطع واحد: usually"
           ],
           "correctIndex": 2,
-          "explanationAr": "تتكون كلمة Usually (عادةً) من 4 مقاطع صوتية: u-su-al-ly."
+          "explanationAr": "تُقطّع كلمة (Usually) إلى 4 مقاطع صوتية: u-su-al-ly."
         },
         {
           "id": "u4_q3",
@@ -3647,45 +4274,45 @@
           "questionAr": "اختر الترتيب الصحيح لظرف التكرار مع الفعل الأساسي:",
           "promptEn": "Which sentence has the correct word order?",
           "options": [
-            "I play always chess.",
-            "I always play chess.",
-            "Always I chess play.",
-            "I play chess always."
+            "We eat often at the food court.",
+            "We often eat at the food court.",
+            "Often we food court eat.",
+            "We eat at the often food court."
           ],
           "correctIndex": 1,
-          "explanationAr": "يأتي ظرف التكرار (always) قبل الفعل الأساسي (play): I always play chess."
+          "explanationAr": "يأتي ظرف التكرار (often) قبل الفعل الأساسي (eat)."
         },
         {
           "id": "u4_q4",
           "type": "matching",
           "category": "vocabulary",
-          "questionAr": "صِل كل هواية أو ظرف تكرار في الوحدة الرابعة بمعناه العربي:",
+          "questionAr": "وصّل كل كلمة من الوحدة الرابعة بمعناها العربي الصحيح:",
           "pairs": [
             {
-              "en": "Archery",
-              "ar": "الرماية بالقوس"
+              "en": "Board game",
+              "ar": "لعبة لوحية"
             },
             {
-              "en": "Hiking",
-              "ar": "المشي الجبلي"
+              "en": "Hang out",
+              "ar": "يقضي الوقت مع الأصدقاء"
             },
             {
               "en": "Seldom",
               "ar": "نادراً"
             },
             {
-              "en": "Gardening",
-              "ar": "البستنة / الزراعة"
+              "en": "Relaxing",
+              "ar": "مريح / باعث على الاسترخاء"
             }
           ],
-          "explanationAr": "أحسنت! هذه من أبرز مفردات الوحدة الرابعة (Favorite Pastimes)."
+          "explanationAr": "أهم مفردات الهوايات وأحوال التكرار من قاموس الوحدة الرابعة."
         },
         {
           "id": "u4_q5",
           "type": "mcq",
           "category": "grammar",
           "questionAr": "اختر أداة السؤال المناسبة للإجابة (Twice a week):",
-          "promptEn": "______ do you go swimming? — Twice a week.",
+          "promptEn": "______ do you work out at the gym? — Twice a week.",
           "options": [
             "How many",
             "How much",
@@ -3693,14 +4320,14 @@
             "How old"
           ],
           "correctIndex": 2,
-          "explanationAr": "للسؤال عن عدد مرات تكرار النشاط نستخدم How often."
+          "explanationAr": "نستخدم (How often) للسؤال عن عدد مرات تكرار النشاط."
         },
         {
           "id": "u4_q6",
           "type": "mcq",
           "category": "grammar",
-          "questionAr": "أكمل الجملة بالتركيب الصحيح للمهارة:",
-          "promptEn": "My sister knows ______ paint landscapes.",
+          "questionAr": "أكمل الجملة بالتركيب الصحيح للقدرة والمهارة:",
+          "promptEn": "My sister knows ______ paint nature scenes.",
           "options": [
             "how to",
             "what to",
@@ -3708,14 +4335,14 @@
             "why to"
           ],
           "correctIndex": 0,
-          "explanationAr": "للتعبير عن إتقان مهارة نستخدم know how to متبوعة بالمصدر: knows how to paint."
+          "explanationAr": "للتعبير عن المهارة نستخدم التركيب (know how to + الفعل في المصدر)."
         },
         {
           "id": "u4_q7",
           "type": "mcq",
           "category": "grammar",
-          "questionAr": "أين يوضع ظرف التكرار مع فعل الكينونة (is)?",
-          "promptEn": "Khalid ______ on time for football practice.",
+          "questionAr": "أين يوضع ظرف التكرار مع فعل الكينونة (is)؟",
+          "promptEn": "Jamal ______ late for school.",
           "options": [
             "always is",
             "is always",
@@ -3723,7 +4350,7 @@
             "always be"
           ],
           "correctIndex": 1,
-          "explanationAr": "مع فعل الكينونة (am / is / are) يأتي ظرف التكرار بعده: Khalid is always on time."
+          "explanationAr": "مع فعل الكينونة (am / is / are) يأتي ظرف التكرار بعده مباشرة: is always."
         }
       ],
       "conversation": {
@@ -4285,289 +4912,586 @@
       "audioTrackUrl": "./assets/audio/u5_listen_discuss.mp3",
       "vocabulary": [
         {
-          "id": "u5_v1",
+          "id": "u5_w1",
           "word": "Appetizer",
+          "partOfSpeech": "Noun",
           "syllables": "ap-pe-tiz-er",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
           "arabic": "مقبلات",
-          "exampleEn": "Let's order soup and salad as an appetizer.",
-          "exampleAr": "لنطلب شوربة وسلطة كمقبلات.",
+          "exampleEn": "I'd like to start with an appetizer, please.",
+          "exampleAr": "أود أن أبدأ بالمقبلات من فضلك.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v2",
-          "word": "Avocado",
-          "syllables": "av-o-ca-do",
-          "stressedIndex": 2,
+          "id": "u5_w2",
+          "word": "Apple pie",
           "partOfSpeech": "Noun",
-          "arabic": "أفوكادو",
-          "exampleEn": "Fresh avocado is very healthy in salads.",
-          "exampleAr": "الأفوكادو الطازج صحي جداً في السلطات.",
+          "syllables": "ap-ple / pie",
+          "stressedIndex": 0,
+          "arabic": "فطيرة تفاح",
+          "exampleEn": "Would you like some warm apple pie for dessert?",
+          "exampleAr": "هل تريد قطعة من فطيرة التفاح الدافئة للحلوى؟",
           "audioUrl": ""
         },
         {
-          "id": "u5_v3",
+          "id": "u5_w3",
+          "word": "Bean",
+          "partOfSpeech": "Noun",
+          "syllables": "bean",
+          "stressedIndex": 0,
+          "arabic": "فاصولياء / حبوب",
+          "exampleEn": "This healthy salad has green beans and tomatoes.",
+          "exampleAr": "تحتوي هذه السلطة الصحية على فاصولياء خضراء وطماطم.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w4",
           "word": "Beverage",
+          "partOfSpeech": "Noun",
           "syllables": "bev-er-age",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
           "arabic": "مشروب",
           "exampleEn": "What beverage would you like with your meal?",
-          "exampleAr": "ما المشروب الذي ترغب به مع وجبتك؟",
+          "exampleAr": "ما المشروب الذي تريده مع وجبتك؟",
           "audioUrl": ""
         },
         {
-          "id": "u5_v4",
-          "word": "Broccoli",
-          "syllables": "broc-co-li",
-          "stressedIndex": 0,
+          "id": "u5_w5",
+          "word": "Carrot",
           "partOfSpeech": "Noun",
-          "arabic": "بروكلي",
-          "exampleEn": "Do we have any broccoli in the fridge?",
-          "exampleAr": "هل لدينا أي بروكلي في الثلاجة؟",
-          "audioUrl": ""
-        },
-        {
-          "id": "u5_v5",
-          "word": "Butter",
-          "syllables": "but-ter",
+          "syllables": "car-rot",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "زبدة",
-          "exampleEn": "She put a little butter on the warm bread.",
-          "exampleAr": "وضعت قليلاً من الزبدة على الخبز الدافئ.",
+          "arabic": "جزر",
+          "exampleEn": "Carrots are fresh and good for your eyes.",
+          "exampleAr": "الجزر طازج ومفيد للعيون.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v6",
-          "word": "Cereal",
-          "syllables": "ce-re-al",
+          "id": "u5_w6",
+          "word": "Cheesecake",
+          "partOfSpeech": "Noun",
+          "syllables": "cheese-cake",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "حبوب الإفطار",
-          "exampleEn": "I usually eat cereal with milk for breakfast.",
-          "exampleAr": "عادةً أتناول حبوب الإفطار مع الحليب للفطور.",
+          "arabic": "كيكة الجبن (تشيز كيك)",
+          "exampleEn": "Sarah's menu has delicious strawberry cheesecake.",
+          "exampleAr": "تضم قائمة سارة كيكة جبن لذيذة.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v7",
-          "word": "Cheese",
-          "syllables": "cheese",
-          "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "جبن",
-          "exampleEn": "There is some cheese for the sandwiches.",
-          "exampleAr": "يوجد بعض الجبن للشطائر.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u5_v8",
+          "id": "u5_w7",
           "word": "Chicken",
+          "partOfSpeech": "Noun",
           "syllables": "chick-en",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
           "arabic": "دجاج",
-          "exampleEn": "Grilled chicken with rice is my favorite dish.",
-          "exampleAr": "الدجاج المشوي مع الأرز هو طبقي المفضل.",
+          "exampleEn": "I'll have the grilled chicken with rice.",
+          "exampleAr": "سأطلب الدجاج المشوي مع الأرز.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v9",
+          "id": "u5_w8",
+          "word": "Chocolate",
+          "partOfSpeech": "Noun",
+          "syllables": "choc-o-late",
+          "stressedIndex": 0,
+          "arabic": "شوكولاتة",
+          "exampleEn": "Is there any chocolate ice cream left?",
+          "exampleAr": "هل تبقى أي آيس كريم بالشوكولاتة؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w9",
+          "word": "Coffee",
+          "partOfSpeech": "Noun",
+          "syllables": "cof-fee",
+          "stressedIndex": 0,
+          "arabic": "قهوة",
+          "exampleEn": "My father drinks a cup of Arabic coffee.",
+          "exampleAr": "يشرب والدي فنجاناً من القهوة العربية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w10",
           "word": "Cookie",
+          "partOfSpeech": "Noun",
           "syllables": "cook-ie",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
           "arabic": "بسكويت / كوكيز",
-          "exampleEn": "Would you like a chocolate chip cookie?",
-          "exampleAr": "هل ترغب في قطعة كوكيز برقائق الشوكولاتة؟",
+          "exampleEn": "Don't eat too many cookies before dinner!",
+          "exampleAr": "لا تأكل الكثير من البسكويت قبل العشاء!",
           "audioUrl": ""
         },
         {
-          "id": "u5_v10",
+          "id": "u5_w11",
+          "word": "Cucumber",
+          "partOfSpeech": "Noun",
+          "syllables": "cu-cum-ber",
+          "stressedIndex": 0,
+          "arabic": "خيار",
+          "exampleEn": "Please add fresh cucumber to the green salad.",
+          "exampleAr": "من فضلك أضف خياراً طازجاً إلى السلطة الخضراء.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w12",
           "word": "Dessert",
+          "partOfSpeech": "Noun",
           "syllables": "des-sert",
           "stressedIndex": 1,
+          "arabic": "حلى / حلوى",
+          "exampleEn": "There are too many desserts to choose from!",
+          "exampleAr": "هناك الكثير من الحلويات للاختيار بينها!",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w13",
+          "word": "Entrée",
           "partOfSpeech": "Noun",
-          "arabic": "حلوى (بعد الطعام)",
+          "syllables": "en-trée",
+          "stressedIndex": 0,
+          "arabic": "الطبق الرئيسي",
+          "exampleEn": "What would you like for your main entrée?",
+          "exampleAr": "ماذا تود أن تطلب كطبق رئيسي؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w14",
+          "word": "Fish",
+          "partOfSpeech": "Noun",
+          "syllables": "fish",
+          "stressedIndex": 0,
+          "arabic": "سمك",
+          "exampleEn": "Grilled fish is my favorite seafood dish.",
+          "exampleAr": "السمك المشوي هو طبقي البحري المفضل.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w15",
+          "word": "Fruit",
+          "partOfSpeech": "Noun",
+          "syllables": "fruit",
+          "stressedIndex": 0,
+          "arabic": "فاكهة",
+          "exampleEn": "We eat fresh fruit every morning.",
+          "exampleAr": "نأكل فاكهة طازجة كل صباح.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w16",
+          "word": "Ice cream",
+          "partOfSpeech": "Noun",
+          "syllables": "ice / cream",
+          "stressedIndex": 0,
+          "arabic": "آيس كريم / بوظة",
           "exampleEn": "Is there any ice cream for dessert?",
           "exampleAr": "هل يوجد أي آيس كريم للتحلية؟",
           "audioUrl": ""
         },
         {
-          "id": "u5_v11",
-          "word": "Flour",
-          "syllables": "flour",
+          "id": "u5_w17",
+          "word": "Juice",
+          "partOfSpeech": "Noun",
+          "syllables": "juice",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "دقيق / طحين",
-          "exampleEn": "We need two cups of flour to bake the cake.",
-          "exampleAr": "نحتاج كوبين من الدقيق لخبز الكعكة.",
+          "arabic": "عصير",
+          "exampleEn": "There isn't any orange juice in the fridge.",
+          "exampleAr": "لا يوجد أي عصير برتقال في الثلاجة.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v12",
-          "word": "Garlic",
-          "syllables": "gar-lic",
+          "id": "u5_w18",
+          "word": "Lettuce",
+          "partOfSpeech": "Noun",
+          "syllables": "let-tuce",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "ثوم",
-          "exampleEn": "Add a little garlic and olive oil to the sauce.",
-          "exampleAr": "أضف قليلاً من الثوم وزيت الزيتون إلى الصلصة.",
+          "arabic": "خس",
+          "exampleEn": "Green salad is made with lettuce and cucumbers.",
+          "exampleAr": "تُحضّر السلطة الخضراء بالخس والخيار.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v13",
-          "word": "Honey",
-          "syllables": "hon-ey",
+          "id": "u5_w19",
+          "word": "Meat",
+          "partOfSpeech": "Noun",
+          "syllables": "meat",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "عسل",
-          "exampleEn": "Natural honey tastes great with tea or yogurt.",
-          "exampleAr": "العسل الطبيعي طعمه رائع مع الشاي أو الزبادي.",
+          "arabic": "لحم",
+          "exampleEn": "The roasted meat smells delicious.",
+          "exampleAr": "رائحة اللحم المشوي شهية جداً.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v14",
-          "word": "Ice cream",
-          "syllables": "ice / cream",
+          "id": "u5_w20",
+          "word": "Menu",
+          "partOfSpeech": "Noun",
+          "syllables": "men-u",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "آيس كريم",
-          "exampleEn": "There isn't any ice cream left in the freezer.",
-          "exampleAr": "لم يتبقَّ أي آيس كريم في المجمد.",
+          "arabic": "قائمة الطعام",
+          "exampleEn": "May I see the restaurant menu, please?",
+          "exampleAr": "هل يمكنني رؤية قائمة الطعام من فضلك؟",
           "audioUrl": ""
         },
         {
-          "id": "u5_v15",
-          "word": "Ingredient",
-          "syllables": "in-gre-di-ent",
-          "stressedIndex": 1,
+          "id": "u5_w21",
+          "word": "Milk",
           "partOfSpeech": "Noun",
-          "arabic": "مكوّن غذائي",
-          "exampleEn": "Fresh tomatoes are the main ingredient in this soup.",
-          "exampleAr": "الطماطم الطازجة هي المكوّن الأساسي في هذه الشوربة.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u5_v16",
-          "word": "Mayonnaise",
-          "syllables": "may-on-naise",
-          "stressedIndex": 2,
-          "partOfSpeech": "Noun",
-          "arabic": "مايونيز",
-          "exampleEn": "Please don't put too much mayonnaise on my sandwich.",
-          "exampleAr": "من فضلك لا تضع الكثير من المايونيز في شطيرتي.",
-          "audioUrl": ""
-        },
-        {
-          "id": "u5_v17",
-          "word": "Mushroom",
-          "syllables": "mush-room",
+          "syllables": "milk",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "فطر / مشروم",
-          "exampleEn": "He likes mushroom pizza with extra cheese.",
-          "exampleAr": "يحب بيتزا الفطر مع جبن إضافي.",
+          "arabic": "حليب",
+          "exampleEn": "I drink a glass of cold milk at breakfast.",
+          "exampleAr": "أشرب كوباً من الحليب البارد عند الإفطار.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v18",
-          "word": "Olive oil",
-          "syllables": "ol-ive / oil",
+          "id": "u5_w22",
+          "word": "Onion",
+          "partOfSpeech": "Noun",
+          "syllables": "on-ion",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "زيت زيتون",
-          "exampleEn": "Olive oil is used in many Mediterranean dishes.",
-          "exampleAr": "يُستخدم زيت الزيتون في كثير من الأطباق المتوسطية.",
+          "arabic": "بصل",
+          "exampleEn": "The chef cooked onion soup as an appetizer.",
+          "exampleAr": "طبخ الطاهي حساء البصل كمقبلات.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v19",
+          "id": "u5_w23",
+          "word": "Order",
+          "partOfSpeech": "Noun",
+          "syllables": "or-der",
+          "stressedIndex": 0,
+          "arabic": "طلب (اسم)",
+          "exampleEn": "May I take your order, sir?",
+          "exampleAr": "هل يمكنني أخذ طلبك يا سيدي؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w24",
           "word": "Pasta",
+          "partOfSpeech": "Noun",
           "syllables": "pas-ta",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "معكرونة",
-          "exampleEn": "We are cooking tomato pasta for dinner tonight.",
-          "exampleAr": "نحن نطبخ معكرونة بالطماطم للعشاء الليلة.",
+          "arabic": "باستا / مكرونة",
+          "exampleEn": "There is too much pasta on my plate.",
+          "exampleAr": "هناك الكثير جداً من الباستا في طبقي.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v20",
-          "word": "Recipe",
-          "syllables": "rec-i-pe",
+          "id": "u5_w25",
+          "word": "Potato",
+          "partOfSpeech": "Noun",
+          "syllables": "po-ta-to",
+          "stressedIndex": 1,
+          "arabic": "بطاطس / بطاطا",
+          "exampleEn": "The steak comes with a baked potato or salad.",
+          "exampleAr": "تأتي شريحة اللحم مع بطاطس مخبوزة أو سلطة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w26",
+          "word": "Rice",
+          "partOfSpeech": "Noun",
+          "syllables": "rice",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "وصفة طبخ",
-          "exampleEn": "My mother has a wonderful recipe for lentil soup.",
-          "exampleAr": "لدى والدتي وصفة رائعة لشوربة العدس.",
+          "arabic": "أرز / رز",
+          "exampleEn": "No more, thank you. That's enough rice for me.",
+          "exampleAr": "يكفي، شكراً لك. هذا الأرز كافٍ بالنسبة لي.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v21",
+          "id": "u5_w27",
           "word": "Salad",
+          "partOfSpeech": "Noun",
           "syllables": "sal-ad",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
           "arabic": "سلطة",
-          "exampleEn": "I'd like a fresh green salad, please.",
-          "exampleAr": "أود سلطة خضراء طازجة من فضلك.",
+          "exampleEn": "I'll have the mixed salad, please.",
+          "exampleAr": "سأطلب السلطة المشكلة من فضلك.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v22",
+          "id": "u5_w28",
           "word": "Sandwich",
+          "partOfSpeech": "Noun",
           "syllables": "sand-wich",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "شطيرة / ساندويتش",
-          "exampleEn": "He packed a cheese sandwich for school lunch.",
-          "exampleAr": "جهّز شطيرة جبن لغداء المدرسة.",
+          "arabic": "ساندويتش",
+          "exampleEn": "I'd like a roast turkey sandwich to go.",
+          "exampleAr": "أريد ساندويتش ديك رومي مشوي سفري.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v23",
+          "id": "u5_w29",
+          "word": "Sauce",
+          "partOfSpeech": "Noun",
+          "syllables": "sauce",
+          "stressedIndex": 0,
+          "arabic": "صلصة / صوص",
+          "exampleEn": "Would you like tomato sauce on your pasta?",
+          "exampleAr": "هل تريد صلصة الطماطم على الباستا؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w30",
           "word": "Seafood",
+          "partOfSpeech": "Noun",
           "syllables": "sea-food",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "مأكولات بحرية",
-          "exampleEn": "This restaurant serves delicious fresh seafood.",
-          "exampleAr": "يقدم هذا المطعم مأكولات بحرية طازجة ولذيذة.",
+          "arabic": "طعام بحري / مأكولات بحرية",
+          "exampleEn": "This restaurant serves fresh seafood every day.",
+          "exampleAr": "يقدم هذا المطعم مأكولات بحرية طازجة يومياً.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v24",
+          "id": "u5_w31",
           "word": "Shrimp",
+          "partOfSpeech": "Noun",
           "syllables": "shrimp",
           "stressedIndex": 0,
-          "partOfSpeech": "Noun",
-          "arabic": "روبيان / جمبري",
-          "exampleEn": "Grilled shrimp is very popular in coastal cities.",
-          "exampleAr": "الروبيان المشوي مشهور جداً في المدن الساحلية.",
+          "arabic": "جمبري / روبيان",
+          "exampleEn": "We have some great giant grilled shrimp.",
+          "exampleAr": "لدينا جمبري مشوي ضخم ورائع.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v25",
-          "word": "Strawberry",
-          "syllables": "straw-ber-ry",
-          "stressedIndex": 0,
+          "id": "u5_w32",
+          "word": "Soft drink",
           "partOfSpeech": "Noun",
-          "arabic": "فراولة",
-          "exampleEn": "She made a cold strawberry juice for us.",
-          "exampleAr": "أعدّت لنا عصير فراولة بارداً.",
+          "syllables": "soft / drink",
+          "stressedIndex": 0,
+          "arabic": "مشروب غازي",
+          "exampleEn": "I prefer fresh juice over a soft drink.",
+          "exampleAr": "أفضل العصير الطازج على المشروب الغازي.",
           "audioUrl": ""
         },
         {
-          "id": "u5_v26",
-          "word": "Yogurt",
-          "syllables": "yo-gurt",
-          "stressedIndex": 0,
+          "id": "u5_w33",
+          "word": "Soup",
           "partOfSpeech": "Noun",
-          "arabic": "زبادي / لبن رائب",
-          "exampleEn": "Yogurt with honey and fruit is a healthy snack.",
-          "exampleAr": "الزبادي مع العسل والفواكه وجبة خفيفة صحية.",
+          "syllables": "soup",
+          "stressedIndex": 0,
+          "arabic": "حساء / شوربة",
+          "exampleEn": "There is too much salt in this soup.",
+          "exampleAr": "يوجد الكثير جداً من الملح في هذا الحساء.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w34",
+          "word": "Steak",
+          "partOfSpeech": "Noun",
+          "syllables": "steak",
+          "stressedIndex": 0,
+          "arabic": "شريحة لحم (ستيك)",
+          "exampleEn": "How would you like your steak cooked?",
+          "exampleAr": "كيف تفضل طهي شريحة اللحم؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w35",
+          "word": "Take-out food",
+          "partOfSpeech": "Noun",
+          "syllables": "take-out / food",
+          "stressedIndex": 0,
+          "arabic": "طعام سفري",
+          "exampleEn": "Let's order take-out food for dinner tonight.",
+          "exampleAr": "لنطلب طعاماً سفرياً للعشاء الليلة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w36",
+          "word": "Tea",
+          "partOfSpeech": "Noun",
+          "syllables": "tea",
+          "stressedIndex": 0,
+          "arabic": "شاي",
+          "exampleEn": "I'd like a cup of hot tea, please.",
+          "exampleAr": "أريد كوباً من الشاي الساخن من فضلك.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w37",
+          "word": "Tomato",
+          "partOfSpeech": "Noun",
+          "syllables": "to-ma-to",
+          "stressedIndex": 1,
+          "arabic": "طماطم",
+          "exampleEn": "Add fresh tomatoes to the sandwich.",
+          "exampleAr": "أضف طماطم طازجة إلى الساندويتش.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w38",
+          "word": "Turkey",
+          "partOfSpeech": "Noun",
+          "syllables": "tur-key",
+          "stressedIndex": 0,
+          "arabic": "ديك رومي",
+          "exampleEn": "He ordered a roasted turkey sandwich.",
+          "exampleAr": "طلب ساندويتش ديك رومي مشوي.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w39",
+          "word": "Vegetable",
+          "partOfSpeech": "Noun",
+          "syllables": "veg-e-ta-ble",
+          "stressedIndex": 0,
+          "arabic": "خضار / خضروات",
+          "exampleEn": "Steamed vegetables are very healthy.",
+          "exampleAr": "الخضروات المطبوخة على البخار صحية جداً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w40",
+          "word": "Water",
+          "partOfSpeech": "Noun",
+          "syllables": "wa-ter",
+          "stressedIndex": 0,
+          "arabic": "ماء",
+          "exampleEn": "Some water with no ice, please.",
+          "exampleAr": "بعض الماء بدون ثلج من فضلك.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w41",
+          "word": "a bottle of",
+          "partOfSpeech": "Container",
+          "syllables": "a / bot-tle / of",
+          "stressedIndex": 1,
+          "arabic": "علبة / قارورة من",
+          "exampleEn": "I'd like a bottle of cold water.",
+          "exampleAr": "أريد قارورة من الماء البارد.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w42",
+          "word": "a cup of",
+          "partOfSpeech": "Container",
+          "syllables": "a / cup / of",
+          "stressedIndex": 1,
+          "arabic": "كوب / فنجان من",
+          "exampleEn": "Would you like a cup of tea or coffee?",
+          "exampleAr": "هل تريد كوباً من الشاي أو القهوة؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w43",
+          "word": "a glass of",
+          "partOfSpeech": "Container",
+          "syllables": "a / glass / of",
+          "stressedIndex": 1,
+          "arabic": "كأس / كوب زجاجي من",
+          "exampleEn": "She ordered a glass of fresh orange juice.",
+          "exampleAr": "طلبت كوباً زجاجياً من عصير البرتقال الطازج.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w44",
+          "word": "a piece of",
+          "partOfSpeech": "Container",
+          "syllables": "a / piece / of",
+          "stressedIndex": 1,
+          "arabic": "قطعة من",
+          "exampleEn": "Can I have a piece of cheesecake, please?",
+          "exampleAr": "هل يمكنني الحصول على قطعة من كيكة الجبن؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w45",
+          "word": "Baked",
+          "partOfSpeech": "Adjective",
+          "syllables": "baked",
+          "stressedIndex": 0,
+          "arabic": "مخبوز (في الفرن)",
+          "exampleEn": "It comes with a hot baked potato.",
+          "exampleAr": "يأتي الطبق مع بطاطس مخبوزة ساخنة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w46",
+          "word": "Fresh",
+          "partOfSpeech": "Adjective",
+          "syllables": "fresh",
+          "stressedIndex": 0,
+          "arabic": "طازج",
+          "exampleEn": "We only use fresh vegetables in our salad.",
+          "exampleAr": "نستخدم فقط الخضروات الطازجة في سلطتنا.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w47",
+          "word": "Fried",
+          "partOfSpeech": "Adjective",
+          "syllables": "fried",
+          "stressedIndex": 0,
+          "arabic": "مقلي",
+          "exampleEn": "Too much fried food is not healthy.",
+          "exampleAr": "الكثير من الطعام المقلي ليس صحياً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w48",
+          "word": "Giant",
+          "partOfSpeech": "Adjective",
+          "syllables": "gi-ant",
+          "stressedIndex": 0,
+          "arabic": "ضخم / عملاق",
+          "exampleEn": "The grilled shrimp are giant, sir!",
+          "exampleAr": "الجمبري المشوي ضخم جداً يا سيدي!",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w49",
+          "word": "Grilled",
+          "partOfSpeech": "Adjective",
+          "syllables": "grilled",
+          "stressedIndex": 0,
+          "arabic": "مشوي (على الشواية)",
+          "exampleEn": "Grilled chicken is delicious and light.",
+          "exampleAr": "الدجاج المشوي لذيذ وخفيف.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w50",
+          "word": "Roasted",
+          "partOfSpeech": "Adjective",
+          "syllables": "roast-ed",
+          "stressedIndex": 0,
+          "arabic": "محمّر / مشوي",
+          "exampleEn": "The roasted turkey sandwich is very popular.",
+          "exampleAr": "ساندويتش الديك الرومي المشوي مشهور جداً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w51",
+          "word": "Steamed",
+          "partOfSpeech": "Adjective",
+          "syllables": "steamed",
+          "stressedIndex": 0,
+          "arabic": "مطبوخ على البخار",
+          "exampleEn": "I'll have steamed rice with my fish.",
+          "exampleAr": "سأطلب أرزاً مطبوخاً على البخار مع السمك.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w52",
+          "word": "Drink",
+          "partOfSpeech": "Verb",
+          "syllables": "drink",
+          "stressedIndex": 0,
+          "arabic": "يشرب",
+          "exampleEn": "Anything to drink with your meal?",
+          "exampleAr": "هل تريد أي شيء للشرب مع وجبتك؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u5_w53",
+          "word": "Order (verb)",
+          "partOfSpeech": "Verb",
+          "syllables": "or-der",
+          "stressedIndex": 0,
+          "arabic": "يطلب (فعل)",
+          "exampleEn": "Are you ready to order now?",
+          "exampleAr": "هل أنت جاهز للطلب الآن؟",
           "audioUrl": ""
         }
       ],
@@ -4723,30 +5647,30 @@
           "type": "mcq",
           "category": "vocabulary",
           "questionAr": "ما معنى كلمة (Beverage) باللغة العربية؟",
-          "promptEn": "What beverage would you like with lunch?",
+          "promptEn": "What beverage would you like with your meal?",
           "options": [
             "مشروب",
             "حلوى",
             "مقبلات",
-            "وصفة طبخ"
+            "طبق رئيسي"
           ],
           "correctIndex": 0,
-          "explanationAr": "كلمة Beverage تعني مشروباً (bev-er-age — 3 مقاطع صوتية)."
+          "explanationAr": "كلمة (Beverage) تعني مشروب (مثل العصير أو الشاي أو المشروب الغازي)."
         },
         {
           "id": "u5_q2",
           "type": "mcq",
           "category": "syllables",
-          "questionAr": "اختر التقطيع الصوتي الصحيح لكلمة (Ingredient):",
-          "promptEn": "Ingredient (4 syllables)",
+          "questionAr": "اختر التقطيع الصوتي الصحيح لكلمة (Appetizer):",
+          "promptEn": "Appetizer (4 syllables)",
           "options": [
-            "in-gred-ient",
-            "in-gre-di-ent",
-            "ing-re-di-ent",
-            "in-gre-dient"
+            "ap-pe-tiz-er",
+            "app-et-izer",
+            "a-ppe-ti-zer",
+            "ap-pet-izer"
           ],
-          "correctIndex": 1,
-          "explanationAr": "تتكون كلمة Ingredient (مكوّن غذائي) من 4 مقاطع صوتية: in-gre-di-ent."
+          "correctIndex": 0,
+          "explanationAr": "تُقطّع كلمة (Appetizer) إلى 4 مقاطع صوتية: ap-pe-tiz-er."
         },
         {
           "id": "u5_q3",
@@ -4761,13 +5685,13 @@
             "many"
           ],
           "correctIndex": 1,
-          "explanationAr": "في الأسئلة العادية عن وجود شيء نستخدم any: Is there any ice cream?"
+          "explanationAr": "نستخدم (any) في الأسئلة العادية والجمل المنفية."
         },
         {
           "id": "u5_q4",
           "type": "matching",
           "category": "vocabulary",
-          "questionAr": "صِل كل كلمة غذائية من الوحدة الخامسة بمعناها العربي:",
+          "questionAr": "وصّل كل كلمة من الوحدة الخامسة بمعناها العربي الصحيح:",
           "pairs": [
             {
               "en": "Appetizer",
@@ -4775,18 +5699,18 @@
             },
             {
               "en": "Dessert",
-              "ar": "حلوى"
+              "ar": "حلى / حلوى"
             },
             {
-              "en": "Recipe",
-              "ar": "وصفة طبخ"
+              "en": "Steamed",
+              "ar": "مطبوخ على البخار"
             },
             {
               "en": "Shrimp",
-              "ar": "روبيان / جمبري"
+              "ar": "جمبري / روبيان"
             }
           ],
-          "explanationAr": "ممتاز! هذه من أهم مفردات الطعام والمطاعم في الوحدة الخامسة."
+          "explanationAr": "مراجعة سريعة لأهم مفردات قائمة الطعام وطرق الطهي في الوحدة الخامسة."
         },
         {
           "id": "u5_q5",
@@ -4797,18 +5721,18 @@
           "options": [
             "cookie",
             "sandwich",
-            "honey",
-            "mushroom"
+            "rice",
+            "carrot"
           ],
           "correctIndex": 2,
-          "explanationAr": "كلمة honey (عسل) اسم غير معدود لا يُجمع بـ (s) ويعامل معاملة المفرد."
+          "explanationAr": "كلمة (rice / أرز) اسم غير معدود (Noncount) يُعامل معاملة المفرد دائماً."
         },
         {
           "id": "u5_q6",
           "type": "mcq",
           "category": "grammar",
-          "questionAr": "اختر التعبير الصحيح للكمية مع الاسم غير المعدود (salt):",
-          "promptEn": "We didn't like the soup because there was ______ salt in it.",
+          "questionAr": "اختر التعبير الصحيح للكمية مع الاسم غير المعدود (pasta):",
+          "promptEn": "I can't eat all this. There's ______ pasta on my plate.",
           "options": [
             "too many",
             "too much",
@@ -4816,14 +5740,14 @@
             "any"
           ],
           "correctIndex": 1,
-          "explanationAr": "كلمة salt (ملح) غير معدودة، لذلك نستخدم معها too much."
+          "explanationAr": "نستخدم (too much) مع الأسماء غير المعدودة مثل (pasta / soup / rice)."
         },
         {
           "id": "u5_q7",
           "type": "mcq",
           "category": "grammar",
-          "questionAr": "أكمل الجملة بكلمة (enough) في الموقع الصحيح:",
-          "promptEn": "We don't have ______ time to cook dinner.",
+          "questionAr": "أكمل الجملة بكلمة (enough) أو (too) بشكل صحيح:",
+          "promptEn": "I don't have ______ time to cook dinner.",
           "options": [
             "too",
             "many",
@@ -4831,7 +5755,7 @@
             "much"
           ],
           "correctIndex": 2,
-          "explanationAr": "تأتي enough قبل الاسم (enough time) بمعنى وقت كافٍ."
+          "explanationAr": "تأتي كلمة (enough) قبل الاسم لتعني وقت كافٍ: enough time."
         }
       ],
       "conversation": {

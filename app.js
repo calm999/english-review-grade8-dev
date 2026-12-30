@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=25-dev';
+const DATA_URL = './units_data.json?v=26-dev';
 
 /* مجموعة أيقونات SVG أحادية اللون موحّدة (بديل نظيف للرموز التعبيرية المتباينة) */
 function uiIcon(name, cls = 'ui-ico ui-ico-sm') {
@@ -1217,6 +1217,8 @@ function getCurrentUnit() {
 function getPosLabelAr(pos) {
   const map = {
     Noun: 'الأسماء',
+    Workplace: 'أماكن العمل',
+    Container: 'العبوات والكميات',
     Technology: 'التكنولوجيا',
     Verb: 'الأفعال',
     Adjective: 'الصفات',
