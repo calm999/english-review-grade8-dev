@@ -4,7 +4,18 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=26-dev';
+const DATA_URL = './units_data.json?v=27-dev';
+const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v27';
+const OFFLINE_MEDIA_CACHE = 'en-review-g8-dev-media-v1';
+const OFFLINE_CORE_ASSETS = [
+  './',
+  './index.html',
+  './styles.css?v=27-dev',
+  './app.js?v=27-dev',
+  './units_data.json?v=27-dev',
+  './manifest.json',
+  './icon.svg'
+];
 
 /* مجموعة أيقونات SVG أحادية اللون موحّدة (بديل نظيف للرموز التعبيرية المتباينة) */
 function uiIcon(name, cls = 'ui-ico ui-ico-sm') {
@@ -147,7 +158,15 @@ const state = {
   selectedRole: 'طالب',
   ownerBadgeTaps: 0,
   ownerBadgeTapTimer: null,
-  renderedVocabAudioUnitId: null
+  renderedVocabAudioUnitId: null,
+  offline: {
+    supported: typeof window !== 'undefined' && 'caches' in window && /^https?:$/i.test(window.location.protocol),
+    urls: [],
+    total: 0,
+    cached: 0,
+    downloading: false,
+    abortController: null
+  }
 };
 
 // عناصر DOM الرئيسية
@@ -4286,6 +4305,7 @@ async function openResourcesModal(focusUnitId = null) {
   if (!state.data) return;
   const targetUnitId = typeof focusUnitId === 'number' ? focusUnitId : null;
   el.modalBookTitle.textContent = state.data.bookTitle || 'كتاب اللغة الإنجليزية - الصف الثاني المتوسط';
+  refreshOfflineCacheStatus();
 
   const localRecord = await loadLocalBookPdf();
   state.localBookMeta = localRecord ? { name: localRecord.name, size: localRecord.size } : null;
@@ -5361,6 +5381,7 @@ async function loadAppData() {
     updateFooterRatingBadge();
     updateRegisterButtonLabels();
     trackVisitOncePerSession();
+    initOfflineMediaSupport();
 
     el.loadingState.classList.add('hidden');
     showHome();
@@ -5371,8 +5392,9 @@ async function loadAppData() {
   } catch (err) {
     el.loadingState.classList.add('hidden');
     el.errorState.classList.remove('hidden');
-    el.errorMessage.innerHTML =
-      'تعذر تحميل ملف <code>units_data.json</code>. يرجى فتح التطبيق عبر خادم محلي (مثل <code>python3 -m http.server</code> أو Live Server) وتحديث الصفحة.';
+    el.errorMessage.innerHTML = !navigator.onLine
+      ? 'لا يوجد اتصال بالإنترنت حالياً ولم يتم حفظ بيانات المنهج على هذا الجهاز بعد. يرجى فتح التطبيق مرة واحدة أثناء الاتصال بالإنترنت.'
+      : 'تعذر تحميل بيانات المنهج. تأكد من اتصالك بالإنترنت ثم اضغط على «إعادة المحاولة».';
     console.error('Failed to load units_data.json:', err);
   }
 }
@@ -5639,11 +5661,362 @@ function bindGlobalEvents() {
   }
 }
 
+/* ==========================================================================
+   إدارة العمل بدون اتصال (تحميل صور الكتاب والصوتيات الأصلية في Cache Storage)
+   ========================================================================== */
+
+function collectOfflineMediaUrls(data) {
+  if (!data) return [];
+  const rawJson = JSON.stringify(data);
+  const matches = rawJson.match(/(?:\.\/)?assets\/[^"'\s\\]+/g) || [];
+  const urlSet = new Set();
+  for (const m of matches) {
+    const normalized = m.startsWith('./') ? m : `./${m}`;
+    try {
+      const resolved = new URL(normalized, window.location.href);
+      urlSet.add(`${resolved.origin}${resolved.pathname}`);
+    } catch {
+      // ignore invalid path
+    }
+  }
+  return Array.from(urlSet).sort();
+}
+
+function updateOnlineStatusBanner() {
+  const banner = document.getElementById('offlineStatusBanner');
+  const textEl = document.getElementById('offlineStatusText');
+  const pillEl = document.getElementById('offlineStatusPill');
+  if (!banner || !textEl || !pillEl) return;
+
+  const isOffline = !navigator.onLine;
+  banner.classList.toggle('hidden', !isOffline);
+  if (!isOffline) return;
+
+  const { total, cached } = state.offline;
+  const allReady = total > 0 && cached >= total;
+  banner.classList.toggle('is-ready', allReady);
+
+  if (allReady) {
+    textEl.textContent = 'أنت تعمل الآن بدون اتصال — جميع الصور والصوتيات الأصلية والمفردات والقواعد جاهزة ✓';
+    pillEl.textContent = `جاهز بالكامل (${cached}/${total})`;
+  } else if (cached > 0) {
+    textEl.textContent = `أنت تعمل بدون اتصال — النصوص والاختبارات متاحة مع ${cached} ملفاً صوتياً وصوراً محفوظة.`;
+    pillEl.textContent = `محفوظ جزئياً (${cached}/${total})`;
+  } else {
+    textEl.textContent = 'أنت تعمل الآن بدون اتصال — النصوص والمفردات والقواعد والاختبارات متاحة بالكامل.';
+    pillEl.textContent = 'وضع عدم الاتصال';
+  }
+}
+
+function renderOfflineUi() {
+  const off = state.offline;
+  const pct = off.total > 0 ? Math.min(100, Math.round((off.cached / off.total) * 100)) : 0;
+  const isComplete = off.total > 0 && off.cached >= off.total;
+  const isPartial = off.cached > 0 && !isComplete;
+
+  // 1) شريط الصفحة الرئيسية
+  const heroBar = document.getElementById('heroOfflineBar');
+  const heroText = document.getElementById('heroOfflineText');
+  const heroBtn = document.getElementById('heroOfflineBtn');
+  const heroCancelBtn = document.getElementById('heroOfflineCancelBtn');
+  const heroProgWrap = document.getElementById('heroOfflineProgressWrap');
+  const heroProgFill = document.getElementById('heroOfflineProgressFill');
+  const heroProgText = document.getElementById('heroOfflineProgressText');
+  const heroProgPct = document.getElementById('heroOfflineProgressPct');
+
+  if (heroBar) {
+    heroBar.classList.toggle('hidden', !off.supported);
+    heroBar.classList.toggle('is-ready', isComplete && !off.downloading);
+  }
+  if (heroText) {
+    if (off.downloading) {
+      heroText.textContent = 'جاري حفظ صور الكتاب والصوتيات للاستخدام بدون اتصال...';
+    } else if (isComplete) {
+      heroText.textContent = `جاهز للعمل بدون اتصال ✓ (${off.cached}/${off.total} ملف)`;
+    } else if (isPartial) {
+      heroText.textContent = `العمل بدون اتصال: محفوظ ${off.cached} من ${off.total} ملفاً`;
+    } else {
+      heroText.textContent = 'العمل بدون اتصال: احفظ الصور والصوتيات (~19 MB)';
+    }
+  }
+  if (heroBtn) {
+    heroBtn.disabled = off.downloading;
+    heroBtn.classList.toggle('hidden', off.downloading);
+    if (isComplete) {
+      heroBtn.textContent = 'إدارة الملفات';
+      heroBtn.className = 'btn btn-outline btn-sm';
+    } else if (isPartial) {
+      heroBtn.textContent = 'استكمال التحميل';
+      heroBtn.className = 'btn btn-primary btn-sm';
+    } else {
+      heroBtn.textContent = 'تحميل بدون اتصال';
+      heroBtn.className = 'btn btn-outline btn-sm';
+    }
+  }
+  if (heroCancelBtn) {
+    heroCancelBtn.classList.toggle('hidden', !off.downloading);
+  }
+  if (heroProgWrap) {
+    heroProgWrap.classList.toggle('hidden', !off.downloading && !isPartial);
+  }
+  if (heroProgFill) heroProgFill.style.width = `${pct}%`;
+  if (heroProgText) heroProgText.textContent = `${off.cached} / ${off.total} ملف`;
+  if (heroProgPct) heroProgPct.textContent = `${pct}%`;
+
+  // 2) قسم نافذة الكتاب والصوتيات
+  const modalBlock = document.getElementById('offlineResourceBlock');
+  const modalBadge = document.getElementById('offlineModalBadge');
+  const totalCountEl = document.getElementById('offlineTotalCountText');
+  const modalProgWrap = document.getElementById('offlineModalProgressWrap');
+  const modalProgFill = document.getElementById('offlineModalProgressFill');
+  const modalProgText = document.getElementById('offlineModalProgressText');
+  const modalProgPct = document.getElementById('offlineModalProgressPct');
+  const downloadBtn = document.getElementById('offlineDownloadBtn');
+  const cancelBtn = document.getElementById('offlineCancelBtn');
+  const clearBtn = document.getElementById('offlineClearBtn');
+
+  if (modalBlock) modalBlock.classList.toggle('hidden', !off.supported);
+  if (totalCountEl && off.total > 0) totalCountEl.textContent = String(off.total);
+
+  if (modalBadge) {
+    modalBadge.classList.toggle('ready', isComplete && !off.downloading);
+    if (off.downloading) {
+      modalBadge.textContent = `جاري التحميل (${pct}%)`;
+    } else if (isComplete) {
+      modalBadge.textContent = 'جاهز بدون اتصال ✓';
+    } else if (isPartial) {
+      modalBadge.textContent = `محفوظ جزئياً (${off.cached}/${off.total})`;
+    } else {
+      modalBadge.textContent = 'غير محمّل بعد';
+    }
+  }
+  if (modalProgWrap) {
+    modalProgWrap.classList.toggle('hidden', !off.downloading && !isPartial && !isComplete);
+  }
+  if (modalProgFill) modalProgFill.style.width = `${pct}%`;
+  if (modalProgText) modalProgText.textContent = `${off.cached} / ${off.total} ملف`;
+  if (modalProgPct) modalProgPct.textContent = `${pct}%`;
+
+  if (downloadBtn) {
+    downloadBtn.disabled = off.downloading;
+    downloadBtn.classList.toggle('hidden', off.downloading);
+    if (isComplete) {
+      downloadBtn.textContent = 'التحقق من الملفات المحفوظة';
+      downloadBtn.className = 'btn btn-secondary btn-sm';
+    } else if (isPartial) {
+      downloadBtn.textContent = `استكمال التحميل (${off.total - off.cached} متبقي)`;
+      downloadBtn.className = 'btn btn-primary btn-sm';
+    } else {
+      downloadBtn.textContent = 'تحميل الكل للاستخدام بدون اتصال (~19 MB)';
+      downloadBtn.className = 'btn btn-primary btn-sm';
+    }
+  }
+  if (cancelBtn) cancelBtn.classList.toggle('hidden', !off.downloading);
+  if (clearBtn) clearBtn.classList.toggle('hidden', off.downloading || off.cached === 0);
+
+  updateOnlineStatusBanner();
+}
+
+async function refreshOfflineCacheStatus() {
+  if (!state.offline.supported || !state.data) {
+    renderOfflineUi();
+    return;
+  }
+  const urls = collectOfflineMediaUrls(state.data);
+  state.offline.urls = urls;
+  state.offline.total = urls.length;
+
+  try {
+    const cache = await caches.open(OFFLINE_MEDIA_CACHE);
+    const keys = await cache.keys();
+    const cachedSet = new Set(
+      keys.map((req) => {
+        try {
+          const u = new URL(req.url);
+          return `${u.origin}${u.pathname}`;
+        } catch {
+          return req.url;
+        }
+      })
+    );
+    let count = 0;
+    for (const u of urls) {
+      if (cachedSet.has(u)) count += 1;
+    }
+    state.offline.cached = count;
+  } catch {
+    state.offline.cached = 0;
+  }
+
+  renderOfflineUi();
+}
+
+async function startOfflineMediaDownload() {
+  if (!state.offline.supported) {
+    showToast('متصفحك الحالي لا يدعم الحفظ للعمل بدون اتصال.');
+    return;
+  }
+  if (state.offline.downloading) return;
+  if (!navigator.onLine) {
+    showToast('أنت غير متصل بالإنترنت حالياً. يرجى الاتصال أولاً لتحميل الملفات.');
+    return;
+  }
+
+  await refreshOfflineCacheStatus();
+  const urls = state.offline.urls;
+  if (!urls.length) return;
+
+  const abortController = new AbortController();
+  state.offline.downloading = true;
+  state.offline.abortController = abortController;
+  renderOfflineUi();
+
+  let failedCount = 0;
+  let wasAborted = false;
+
+  try {
+    // 1) التأكد من حفظ ملفات التطبيق الأساسية أولاً
+    const coreCache = await caches.open(OFFLINE_CORE_CACHE);
+    await Promise.all(
+      OFFLINE_CORE_ASSETS.map(async (assetPath) => {
+        try {
+          const existing = await coreCache.match(assetPath);
+          if (!existing) {
+            const resp = await fetch(assetPath, { signal: abortController.signal, cache: 'no-cache' });
+            if (resp && resp.status === 200) {
+              await coreCache.put(assetPath, resp);
+            }
+          }
+        } catch {
+          // تجاهل أي ملف أساسي تعذر حفظه مؤقتاً
+        }
+      })
+    );
+
+    // 2) تحديد الملفات غير المحفوظة بعد في مخزن الميديا
+    const mediaCache = await caches.open(OFFLINE_MEDIA_CACHE);
+    const existingKeys = await mediaCache.keys();
+    const cachedSet = new Set(
+      existingKeys.map((req) => {
+        try {
+          const u = new URL(req.url);
+          return `${u.origin}${u.pathname}`;
+        } catch {
+          return req.url;
+        }
+      })
+    );
+
+    const missing = urls.filter((u) => !cachedSet.has(u));
+    state.offline.cached = urls.length - missing.length;
+    renderOfflineUi();
+
+    // 3) تحميل الملفات المتبقية على دفعات متوازية (4 ملفات في وقت واحد)
+    let cursor = 0;
+    const workerCount = Math.min(4, Math.max(1, missing.length));
+
+    async function worker() {
+      while (cursor < missing.length) {
+        if (abortController.signal.aborted) {
+          wasAborted = true;
+          return;
+        }
+        const url = missing[cursor];
+        cursor += 1;
+        try {
+          const resp = await fetch(url, { signal: abortController.signal, cache: 'default' });
+          if (resp && resp.status === 200) {
+            await mediaCache.put(url, resp);
+            state.offline.cached += 1;
+          } else {
+            failedCount += 1;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            wasAborted = true;
+            return;
+          }
+          failedCount += 1;
+        }
+        renderOfflineUi();
+      }
+    }
+
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  } finally {
+    state.offline.downloading = false;
+    state.offline.abortController = null;
+    await refreshOfflineCacheStatus();
+  }
+
+  if (wasAborted) {
+    showToast('تم إيقاف التحميل — يمكنك استكماله لاحقاً من نفس النقطة.');
+  } else if (failedCount === 0 && state.offline.cached >= state.offline.total) {
+    showToast(`تم حفظ جميع الصور والصوتيات (${state.offline.cached}/${state.offline.total}) — التطبيق جاهز بدون اتصال ✓`);
+  } else {
+    showToast(`تم حفظ ${state.offline.cached} من ${state.offline.total} ملفاً. يمكنك الضغط على «استكمال التحميل» لاحقاً.`);
+  }
+}
+
+function cancelOfflineMediaDownload() {
+  if (state.offline.abortController) {
+    state.offline.abortController.abort();
+  }
+}
+
+async function clearOfflineMediaCache() {
+  if (!state.offline.supported || state.offline.downloading) return;
+  const ok = window.confirm('هل تريد حذف صور الكتاب والملفات الصوتية المحفوظة على جهازك لتوفير المساحة؟ (يمكنك إعادة تحميلها في أي وقت)');
+  if (!ok) return;
+  try {
+    await caches.delete(OFFLINE_MEDIA_CACHE);
+    await refreshOfflineCacheStatus();
+    showToast('تم حذف الملفات الصوتية والصور المحفوظة بنجاح.');
+  } catch {
+    showToast('تعذر حذف الملفات المحفوظة حالياً.');
+  }
+}
+
+function initOfflineMediaSupport() {
+  refreshOfflineCacheStatus();
+  updateOnlineStatusBanner();
+}
+
+function bindOfflineEvents() {
+  document.getElementById('heroOfflineBtn')?.addEventListener('click', () => {
+    const off = state.offline;
+    if (off.total > 0 && off.cached >= off.total) {
+      openResourcesModal();
+      setTimeout(() => {
+        document.getElementById('offlineResourceBlock')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    } else {
+      startOfflineMediaDownload();
+    }
+  });
+
+  document.getElementById('heroOfflineCancelBtn')?.addEventListener('click', cancelOfflineMediaDownload);
+  document.getElementById('offlineDownloadBtn')?.addEventListener('click', startOfflineMediaDownload);
+  document.getElementById('offlineCancelBtn')?.addEventListener('click', cancelOfflineMediaDownload);
+  document.getElementById('offlineClearBtn')?.addEventListener('click', clearOfflineMediaCache);
+
+  window.addEventListener('online', () => {
+    updateOnlineStatusBanner();
+    showToast('تمت استعادة الاتصال بالإنترنت ✓');
+  });
+
+  window.addEventListener('offline', () => {
+    if (state.offline.downloading) cancelOfflineMediaDownload();
+    refreshOfflineCacheStatus();
+  });
+}
+
 function registerServiceWorker() {
   if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
+      if (!hadController || refreshing) return;
       refreshing = true;
       window.location.reload();
     });
@@ -5660,6 +6033,7 @@ function registerServiceWorker() {
 
 document.addEventListener('DOMContentLoaded', () => {
   bindGlobalEvents();
+  bindOfflineEvents();
   registerServiceWorker();
   loadAppData();
 });

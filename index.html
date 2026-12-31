@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=26-dev" />
+  <link rel="stylesheet" href="./styles.css?v=27-dev" />
 </head>
 <body>
   <div class="dev-env-ribbon" role="status">
@@ -54,6 +54,15 @@
 
   <!-- المحتوى الرئيسي -->
   <main class="app-main container" id="appMain">
+    <!-- شريط حالة عدم الاتصال (يظهر تلقائياً عند انقطاع الإنترنت) -->
+    <div class="offline-status-banner hidden" id="offlineStatusBanner" role="status" aria-live="polite">
+      <div class="offline-status-main">
+        <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" x2="22" y1="2" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
+        <span id="offlineStatusText">أنت تعمل الآن بدون اتصال بالإنترنت — النصوص والمفردات والقواعد والاختبارات متاحة.</span>
+      </div>
+      <span class="offline-status-pill" id="offlineStatusPill">وضع عدم الاتصال</span>
+    </div>
+
     <!-- حالة التحميل -->
     <section class="state-box" id="loadingState" aria-live="polite">
       <div class="spinner" aria-hidden="true"></div>
@@ -107,6 +116,29 @@
             <span>تسجيل اختياري (طالب / معلم)</span>
           </button>
           <button type="button" class="btn btn-ghost btn-sm" id="resetProgressBtn">إعادة تعيين التقدم</button>
+        </div>
+
+        <!-- شريط تجهيز التطبيق للعمل بدون اتصال -->
+        <div class="offline-pack-bar" id="heroOfflineBar">
+          <div class="offline-pack-row">
+            <div class="offline-pack-info" id="heroOfflineInfo">
+              <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              <span id="heroOfflineText">العمل بدون اتصال: احفظ الصور والصوتيات (~19 MB)</span>
+            </div>
+            <div class="offline-pack-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="heroOfflineBtn">تحميل بدون اتصال</button>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="heroOfflineCancelBtn">إلغاء</button>
+            </div>
+          </div>
+          <div class="offline-progress-wrap hidden" id="heroOfflineProgressWrap">
+            <div class="offline-progress-track">
+              <div class="offline-progress-fill" id="heroOfflineProgressFill"></div>
+            </div>
+            <div class="offline-progress-meta">
+              <span id="heroOfflineProgressText">0 / 114 ملف</span>
+              <span class="ltr" dir="ltr" id="heroOfflineProgressPct">0%</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -271,6 +303,28 @@
       </div>
 
       <div class="modal-body">
+        <div class="resource-block" id="offlineResourceBlock">
+          <div class="resource-block-head">
+            <h3>العمل بدون اتصال بالإنترنت</h3>
+            <span class="status-pill" id="offlineModalBadge">جاري الفحص...</span>
+          </div>
+          <p class="resource-desc">احفظ جميع <strong>صور الكتاب والملفات الصوتية الأصلية</strong> للوحدات 1–6 (<span id="offlineTotalCountText">114</span> ملفاً • ~19 ميجابايت) على جهازك لتعمل بالكامل بدون إنترنت، مع دعم التقديم والقفز الصوتي. كما تُحفظ أي صورة أو مقطع صوتي تفتحه تلقائياً.</p>
+          <div class="offline-progress-wrap hidden" id="offlineModalProgressWrap">
+            <div class="offline-progress-track">
+              <div class="offline-progress-fill" id="offlineModalProgressFill"></div>
+            </div>
+            <div class="offline-progress-meta">
+              <span id="offlineModalProgressText">0 / 114 ملف</span>
+              <span class="ltr" dir="ltr" id="offlineModalProgressPct">0%</span>
+            </div>
+          </div>
+          <div class="offline-modal-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="offlineDownloadBtn">تحميل الكل للاستخدام بدون اتصال (~19 MB)</button>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="offlineCancelBtn">إلغاء التحميل</button>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="offlineClearBtn">حذف الملفات المحفوظة</button>
+          </div>
+        </div>
+
         <div class="resource-block">
           <div class="resource-block-head">
             <h3>ملف الكتاب المدرسي (PDF)</h3>
@@ -675,6 +729,6 @@
     <p class="lightbox-caption" id="lightboxCaption"></p>
   </div>
 
-  <script src="./app.js?v=26-dev" defer></script>
+  <script src="./app.js?v=27-dev" defer></script>
 </body>
 </html>

@@ -1,25 +1,174 @@
-const CACHE_NAME = 'en-review-g8-dev-v26';
+const CORE_CACHE = 'en-review-g8-dev-v27';
+const MEDIA_CACHE = 'en-review-g8-dev-media-v1';
+
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=26-dev',
-  './app.js?v=26-dev',
-  './units_data.json?v=26-dev',
+  './styles.css?v=27-dev',
+  './app.js?v=27-dev',
+  './units_data.json?v=27-dev',
   './manifest.json',
   './icon.svg'
 ];
 
+const inFlightMedia = new Set();
+
+function guessContentType(pathname) {
+  const lower = pathname.toLowerCase();
+  if (lower.endsWith('.mp3')) return 'audio/mpeg';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  if (lower.endsWith('.pdf')) return 'application/pdf';
+  if (lower.endsWith('.svg')) return 'image/svg+xml';
+  return 'application/octet-stream';
+}
+
+async function buildRangeResponse(cachedResponse, rangeHeader, pathname) {
+  const buffer = await cachedResponse.arrayBuffer();
+  const total = buffer.byteLength;
+  const match = /^bytes=(\d*)-(\d*)$/i.exec((rangeHeader || '').trim());
+
+  if (!match) {
+    return new Response(buffer, {
+      status: 200,
+      statusText: 'OK',
+      headers: {
+        'Content-Type': cachedResponse.headers.get('content-type') || guessContentType(pathname),
+        'Content-Length': String(total),
+        'Accept-Ranges': 'bytes'
+      }
+    });
+  }
+
+  const startStr = match[1];
+  const endStr = match[2];
+  let start = 0;
+  let end = total - 1;
+
+  if (startStr === '' && endStr !== '') {
+    const suffix = Number(endStr);
+    start = Math.max(0, total - suffix);
+    end = total - 1;
+  } else {
+    start = startStr === '' ? 0 : Number(startStr);
+    end = endStr === '' ? total - 1 : Number(endStr);
+  }
+
+  end = Math.min(end, total - 1);
+
+  if (Number.isNaN(start) || Number.isNaN(end) || start < 0 || start >= total || start > end) {
+    return new Response(null, {
+      status: 416,
+      statusText: 'Range Not Satisfiable',
+      headers: {
+        'Content-Range': `bytes */${total}`
+      }
+    });
+  }
+
+  const slice = buffer.slice(start, end + 1);
+  return new Response(slice, {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': cachedResponse.headers.get('content-type') || guessContentType(pathname),
+      'Content-Range': `bytes ${start}-${end}/${total}`,
+      'Content-Length': String(slice.byteLength),
+      'Accept-Ranges': 'bytes'
+    }
+  });
+}
+
+async function cacheFullMediaInBackground(cleanUrl) {
+  if (inFlightMedia.has(cleanUrl)) return;
+  inFlightMedia.add(cleanUrl);
+  try {
+    const cache = await caches.open(MEDIA_CACHE);
+    const existing = await cache.match(cleanUrl);
+    if (existing) return;
+    const fullResp = await fetch(cleanUrl, { cache: 'default' });
+    if (fullResp && fullResp.status === 200) {
+      await cache.put(cleanUrl, fullResp);
+    }
+  } catch {
+    // تجاهل أخطاء التخزين التلقائي في الخلفية
+  } finally {
+    inFlightMedia.delete(cleanUrl);
+  }
+}
+
+async function handleMediaRequest(event, url) {
+  const cleanUrl = `${url.origin}${url.pathname}`;
+  const rangeHeader = event.request.headers.get('range');
+  const cache = await caches.open(MEDIA_CACHE);
+  const cached = await cache.match(cleanUrl);
+
+  if (cached) {
+    if (rangeHeader) {
+      return buildRangeResponse(cached, rangeHeader, url.pathname);
+    }
+    return cached;
+  }
+
+  try {
+    const netResp = await fetch(event.request);
+    if (netResp && netResp.status === 200 && !rangeHeader) {
+      const clone = netResp.clone();
+      event.waitUntil(cache.put(cleanUrl, clone).catch(() => {}));
+    } else if (netResp && (netResp.status === 200 || netResp.status === 206) && rangeHeader) {
+      event.waitUntil(cacheFullMediaInBackground(cleanUrl));
+    }
+    return netResp;
+  } catch {
+    return new Response('', {
+      status: 503,
+      statusText: 'Offline - Media Not Cached'
+    });
+  }
+}
+
+async function handleCoreRequest(event) {
+  try {
+    const netResp = await fetch(event.request, { cache: 'no-cache' });
+    if (netResp && netResp.status === 200 && netResp.type === 'basic') {
+      const clone = netResp.clone();
+      event.waitUntil(
+        caches.open(CORE_CACHE).then((cache) => cache.put(event.request, clone)).catch(() => {})
+      );
+    }
+    return netResp;
+  } catch {
+    const exact = await caches.match(event.request);
+    if (exact) return exact;
+
+    if (event.request.mode === 'navigate') {
+      const htmlFallback = (await caches.match('./index.html')) || (await caches.match('./'));
+      if (htmlFallback) return htmlFallback;
+    }
+
+    const loose = await caches.match(event.request, { ignoreSearch: true });
+    if (loose) return loose;
+
+    return new Response('', {
+      status: 503,
+      statusText: 'Offline'
+    });
+  }
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CORE_CACHE).then((cache) => cache.addAll(CORE_ASSETS))
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
+  const keep = new Set([CORE_CACHE, MEDIA_CACHE]);
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -28,19 +177,12 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  // لا تعترض طلبات النطاق (Range) أو ملفات الصوت والصور حتى يعمل التقديم والقفز بسلاسة
-  if (event.request.headers.has('range') || url.pathname.includes('/assets/')) {
+  if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.includes('/assets/')) {
+    event.respondWith(handleMediaRequest(event, url));
     return;
   }
-  event.respondWith(
-    fetch(event.request, { cache: 'no-cache' })
-      .then((response) => {
-        if (response && response.status === 200 && response.type === 'basic') {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        }
-        return response;
-      })
-      .catch(() => caches.match(event.request))
-  );
+
+  event.respondWith(handleCoreRequest(event));
 });
