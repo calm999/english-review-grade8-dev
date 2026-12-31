@@ -607,6 +607,66 @@
           ],
           "correctIndex": 3,
           "explanationAr": "للغائب الجمع (Omar and Ali / They) نستخدم صفة الملكية (Their)."
+        },
+        {
+          "id": "u1-g4",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر الفعل الصحيح لإكمال الجملة التالية:",
+          "promptEn": "She ______ a tourist from France.",
+          "options": [
+            "is",
+            "are",
+            "am",
+            "be"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "مع الضمير المفرد She نستخدم is في المضارع البسيط لفعل Be."
+        },
+        {
+          "id": "u1-g5",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر أداة الاستفهام المناسبة للسؤال عن الشخص:",
+          "promptEn": "______ is that man at the front desk? — He's the hotel manager.",
+          "options": [
+            "Who",
+            "Where",
+            "What",
+            "How"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "نستخدم Who للسؤال عن الأشخاص."
+        },
+        {
+          "id": "u1-g6",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر صفة الملكية الصحيحة لإكمال الجملة:",
+          "promptEn": "Hello! ______ name is Ibrahim.",
+          "options": [
+            "My",
+            "I",
+            "Me",
+            "Mine"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "نستخدم صفة الملكية My قبل الاسم name للتعبير عن الملكية للمتكلم."
+        },
+        {
+          "id": "u1-g7",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر صيغة النفي الصحيحة لفعل Be:",
+          "promptEn": "We ______ on vacation; we are here on business.",
+          "options": [
+            "aren't",
+            "isn't",
+            "am not",
+            "doesn't"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "مع ضمير الجمع We نستخدم aren't للنفي في المضارع البسيط."
         }
       ],
       "conversation": {
@@ -1798,6 +1858,66 @@
           ],
           "correctIndex": 3,
           "explanationAr": "صيغة النهي تبدأ دائماً بـ (Don't) متبوعة بالفعل في المصدر."
+        },
+        {
+          "id": "u2-g4",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر الإجابة الصحيحة لزمن المضارع المستمر:",
+          "promptEn": "The actors ______ their lines for the scene right now.",
+          "options": [
+            "are rehearsing",
+            "rehearse",
+            "is rehearsing",
+            "rehearses"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "مع الفاعل الجمع The actors ووجود right now نستخدم are + verb-ing."
+        },
+        {
+          "id": "u2-g5",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر صيغة السؤال الصحيحة في المضارع المستمر:",
+          "promptEn": "What ______ the cameraman filming today?",
+          "options": [
+            "is",
+            "are",
+            "do",
+            "does"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "الفاعل the cameraman مفرد، لذا نستخدم is لتكوين السؤال في المضارع المستمر."
+        },
+        {
+          "id": "u2-g6",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر الفعل الصحيح للتمييز بين العادة والحدث الجاري الآن:",
+          "promptEn": "He ______ documentaries every year.",
+          "options": [
+            "directs",
+            "is directing",
+            "are directing",
+            "directing"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "عبارة every year تدل على عادة متكررة فنستخدم المضارع البسيط directs مع الفاعل المفرد He."
+        },
+        {
+          "id": "u2-g7",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر صيغة الأمر الصحيحة:",
+          "promptEn": "______ at the camera and smile, please!",
+          "options": [
+            "Look",
+            "Looking",
+            "Looks",
+            "To look"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "جملة الأمر في الإنجليزية تبدأ دائماً بالفعل في المصدر (Base Verb) مثل Look."
         }
       ],
       "conversation": {
@@ -3150,6 +3270,66 @@
           ],
           "correctIndex": 1,
           "explanationAr": "تنقسم كلمة (Engineer) إلى 3 مقاطع صوتية: en-gi-neer."
+        },
+        {
+          "id": "u3-g4",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر الفعل الصحيح في زمن المضارع البسيط:",
+          "promptEn": "A mechanic ______ cars in a garage.",
+          "options": [
+            "repairs",
+            "repair",
+            "repairing",
+            "are repair"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "مع الفاعل المفرد A mechanic نضيف s للفعل في المضارع البسيط ليصبح repairs."
+        },
+        {
+          "id": "u3-g5",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر ضمير الوصل المناسب للأشياء:",
+          "promptEn": "I need a computer ______ works very fast.",
+          "options": [
+            "which",
+            "who",
+            "where",
+            "whose"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "نستخدم which (أو that) للإشارة إلى الأشياء مثل a computer."
+        },
+        {
+          "id": "u3-g6",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر الفعل المساعد الصحيح في السؤال:",
+          "promptEn": "Where ______ your parents work?",
+          "options": [
+            "do",
+            "does",
+            "is",
+            "are"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "الفاعل your parents جمع، لذا نستخدم do في سؤال المضارع البسيط."
+        },
+        {
+          "id": "u3-g7",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر التركيب الصحيح للتعبير عن مهنة المستقبل:",
+          "promptEn": "Sara ______ a fashion designer when she grows up.",
+          "options": [
+            "wants to be",
+            "want to be",
+            "wants being",
+            "want be"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "مع الفاعل المفرد Sara نستخدم wants to + الفعل في المصدر (be)."
         }
       ],
       "conversation": {
@@ -4351,6 +4531,66 @@
           ],
           "correctIndex": 1,
           "explanationAr": "مع فعل الكينونة (am / is / are) يأتي ظرف التكرار بعده مباشرة: is always."
+        },
+        {
+          "id": "u4-g4",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر الترتيب الصحيح لظرف التكرار مع الفعل الرئيسي:",
+          "promptEn": "My brother ______ video games after homework.",
+          "options": [
+            "usually plays",
+            "plays usually",
+            "is usually play",
+            "usually is play"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "يأتي ظرف التكرار (usually) قبل الفعل الرئيسي (plays) في الجملة."
+        },
+        {
+          "id": "u4-g5",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر العبارة المناسبة للإجابة على سؤال How often:",
+          "promptEn": "How often do you visit your grandparents? — ______.",
+          "options": [
+            "Once a week",
+            "In the mall",
+            "Yes, I do",
+            "With my dad"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "سؤال How often يسأل عن عدد مرات التكرار، والإجابة الصحيحة هي Once a week."
+        },
+        {
+          "id": "u4-g6",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر التركيب الصحيح بعد الفعل prefer:",
+          "promptEn": "I prefer ______ books in my free time.",
+          "options": [
+            "to read",
+            "read",
+            "reads",
+            "to reading"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "الأفعال like / love / prefer يتبعها to + المصدر مثل to read."
+        },
+        {
+          "id": "u4-g7",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر الكلمة الصحيحة للتعبير عن المهارة:",
+          "promptEn": "Do you ______ how to build model airplanes?",
+          "options": [
+            "know",
+            "knows",
+            "knowing",
+            "knew"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "بعد الفعل المساعد Do يأتي الفعل دائماً في المصدر بدون إضافات (know)."
         }
       ],
       "conversation": {
@@ -5756,6 +5996,66 @@
           ],
           "correctIndex": 2,
           "explanationAr": "تأتي كلمة (enough) قبل الاسم لتعني وقت كافٍ: enough time."
+        },
+        {
+          "id": "u5-g5",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر الكلمة الصحيحة للجملة المثبتة:",
+          "promptEn": "There is ______ fresh juice in the fridge.",
+          "options": [
+            "some",
+            "any",
+            "many",
+            "a"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "في الجمل المثبتة مع الأسماء غير المعدودة (juice) نستخدم some."
+        },
+        {
+          "id": "u5-g6",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر التعبير المناسب مع الاسم المعدود الجمع:",
+          "promptEn": "Don't eat ______ cookies before dinner!",
+          "options": [
+            "too many",
+            "too much",
+            "a little",
+            "an"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "كلمة cookies اسم معدود جمع، لذا نستخدم معها too many وليس too much."
+        },
+        {
+          "id": "u5-g7",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر أداة السؤال الصحيحة عن الكمية غير المعدودة:",
+          "promptEn": "______ sugar do you want in your tea?",
+          "options": [
+            "How much",
+            "How many",
+            "How often",
+            "How long"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "السكر (sugar) اسم غير معدود، لذا نسأل عنه باستخدام How much."
+        },
+        {
+          "id": "u5-g8",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر الصيغة المهذبة للطلب في المطعم:",
+          "promptEn": "I ______ a grilled cheese sandwich, please.",
+          "options": [
+            "would like",
+            "would liking",
+            "likes",
+            "am like"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "للطلب بأدب في المطاعم نستخدم would like متبوعة بالاسم أو to + الفعل."
         }
       ],
       "conversation": {
@@ -7244,6 +7544,66 @@
           ],
           "correctIndex": 2,
           "explanationAr": "نستخدم كلمات التوكيد (very / really / quite) قبل الصفة لتقوية المعنى: really delicious."
+        },
+        {
+          "id": "u6-g4",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر الفعل الصحيح في زمن الماضي البسيط مع الفاعل الجمع:",
+          "promptEn": "The museum exhibits ______ very interesting yesterday.",
+          "options": [
+            "were",
+            "was",
+            "are",
+            "is"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "مع الفاعل الجمع exhibits ووجود yesterday نستخدم were في الماضي البسيط."
+        },
+        {
+          "id": "u6-g5",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر صيغة الماضي الصحيحة للفعل غير المنتظم:",
+          "promptEn": "Our school team ______ the robotics tournament last week.",
+          "options": [
+            "won",
+            "win",
+            "winned",
+            "wins"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "الفعل win فعل شاذ (غير منتظم) وماضيه البسيط هو won."
+        },
+        {
+          "id": "u6-g6",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر صيغة النفي الصحيحة في الماضي البسيط:",
+          "promptEn": "We ______ go to the stadium because it rained.",
+          "options": [
+            "didn't",
+            "weren't",
+            "don't",
+            "wasn't"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "لنفي الفعل الرئيسي (go) في الماضي البسيط نستخدم didn't متبوعة بالمصدر."
+        },
+        {
+          "id": "u6-g7",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر التعبير المناسب للرد على خبر محزن:",
+          "promptEn": "A: I missed the final match yesterday. — B: ______",
+          "options": [
+            "That's too bad.",
+            "Out of this world!",
+            "Here you are.",
+            "You're welcome."
+          ],
+          "correctIndex": 0,
+          "explanationAr": "نستخدم That's too bad للتعبير عن الأسف والتعاطف عند سماع خبر غير سار."
         }
       ],
       "guidePdfUrl": "./assets/unit6_syllables_vocabulary.pdf",

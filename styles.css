@@ -6166,5 +6166,49 @@ body.modal-open {
   }
 }
 
+/* ==========================================================================
+   الاختبار المتجدد (شارة النموذج، زر تبديل الأسئلة، وتلميح السياق)
+   ========================================================================== */
+.quiz-top-bar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quiz-top-meta,
+.quiz-top-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quiz-variant-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-teal-soft);
+  color: var(--brand);
+  border: 1px solid rgba(15, 110, 110, 0.2);
+}
+
+.quiz-reshuffle-btn {
+  min-height: 30px;
+  padding: 3px 9px;
+  font-size: 0.74rem;
+  gap: 4px;
+}
+
+.quiz-context-hint {
+  margin: -4px 0 12px;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+  background: var(--bg-subtle);
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  border-right: 3px solid var(--brand);
+}
+
+
 
 
