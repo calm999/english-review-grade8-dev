@@ -4,17 +4,17 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=36-dev';
-const TTS_MANIFEST_URL = './assets/tts/tts_manifest.json?v=36-dev';
-const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v36';
+const DATA_URL = './units_data.json?v=37-dev';
+const TTS_MANIFEST_URL = './assets/tts/tts_manifest.json?v=37-dev';
+const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v37';
 const OFFLINE_MEDIA_CACHE = 'en-review-g8-dev-media-v1';
 const OFFLINE_CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=36-dev',
-  './app.js?v=36-dev',
-  './units_data.json?v=36-dev',
-  './assets/tts/tts_manifest.json?v=36-dev',
+  './styles.css?v=37-dev',
+  './app.js?v=37-dev',
+  './units_data.json?v=37-dev',
+  './assets/tts/tts_manifest.json?v=37-dev',
   './vendor/pdf.min.js',
   './vendor/pdf.worker.min.js',
   './manifest.json',
@@ -152,6 +152,7 @@ const state = {
   vocabFilter: 'all',
   vocabPosFilter: 'all',
   vocabSearch: '',
+  hideVocabArabic: false,
   accent: loadSavedAccent(),
   dialogueRate: loadSavedDialogueRate(),
   arabicVoiceURI: loadSavedArabicVoiceURI(),
@@ -160,6 +161,7 @@ const state = {
   localBookMeta: null, // { name, size }
   localBookBlobUrl: null,
   activeAudio: null,
+  activeAudioAbort: null,
   activeRecognition: null,
   listeningWordId: null,
   pronunciationFeedback: {}, // { [wordId]: { status, heard, message } }
@@ -216,7 +218,6 @@ const el = {
   statSavedWords: document.getElementById('statSavedWords'),
   statPronouncedWords: document.getElementById('statPronouncedWords'),
   statQuizAverage: document.getElementById('statQuizAverage'),
-  heroResourcesBtn: document.getElementById('heroResourcesBtn'),
   heroRegisterBtn: document.getElementById('heroRegisterBtn'),
   resetProgressBtn: document.getElementById('resetProgressBtn'),
   unitsGrid: document.getElementById('unitsGrid'),
@@ -1007,9 +1008,22 @@ function pauseAllBookAudio(exceptAudio = null) {
 
 function stopAllPlayback(exceptBookAudio = null) {
   state.playbackToken += 1;
+  if (typeof state.activeAudioAbort === 'function') {
+    const abortFn = state.activeAudioAbort;
+    state.activeAudioAbort = null;
+    try {
+      abortFn();
+    } catch {
+      // ignore
+    }
+  }
   if (state.activeAudio) {
-    state.activeAudio.pause();
-    state.activeAudio.currentTime = 0;
+    try {
+      state.activeAudio.pause();
+      state.activeAudio.currentTime = 0;
+    } catch {
+      // ignore
+    }
     state.activeAudio = null;
   }
   pauseAllBookAudio(exceptBookAudio);
@@ -1090,6 +1104,14 @@ function bindBookAudioPlayers(container) {
       stopAllPlayback(audioEl);
     });
 
+    audioEl.addEventListener('error', () => {
+      showToast(
+        !navigator.onLine
+          ? 'هذا الملف الصوتي غير محفوظ بعد بدون اتصال. افتح «أدوات وإعدادات» ← «تحميل بدون اتصال».'
+          : 'تعذر تحميل هذا الملف الصوتي مؤقتاً، أعد المحاولة.'
+      );
+    });
+
     wrap.querySelectorAll('[data-audio-rate]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const rate = Number(btn.dataset.audioRate) || 1;
@@ -1147,6 +1169,42 @@ function pickEnglishVoice(accent = state.accent) {
 }
 
 let ttsManifestPromise = null;
+let sharedTtsAudio = null;
+let sharedTtsAudioUnlocked = false;
+const SILENT_WAV_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+function getSharedTtsAudio() {
+  if (!sharedTtsAudio && typeof Audio !== 'undefined') {
+    sharedTtsAudio = new Audio();
+    sharedTtsAudio.preload = 'auto';
+  }
+  return sharedTtsAudio;
+}
+
+function unlockSharedTtsAudio() {
+  if (sharedTtsAudioUnlocked) return;
+  const audio = getSharedTtsAudio();
+  if (!audio) return;
+  try {
+    audio.muted = true;
+    audio.src = SILENT_WAV_DATA_URI;
+    const p = audio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        audio.pause();
+        audio.muted = false;
+        sharedTtsAudioUnlocked = true;
+      }).catch(() => {
+        audio.muted = false;
+      });
+    } else {
+      audio.muted = false;
+      sharedTtsAudioUnlocked = true;
+    }
+  } catch {
+    audio.muted = false;
+  }
+}
 
 function normalizeTtsLookupKey(text) {
   return String(text || '')
@@ -1166,11 +1224,12 @@ async function ensureTtsManifest() {
       })
       .catch(() => null);
   }
-  return ttsManifestPromise;
+  const result = await ttsManifestPromise;
+  if (!result) ttsManifestPromise = null;
+  return result;
 }
 
-async function getNeuralTtsAudioUrl(text, lang = 'en', voiceOverride = '') {
-  const manifest = await ensureTtsManifest();
+function resolveNeuralTtsUrlFromManifest(manifest, text, lang = 'en', voiceOverride = '') {
   if (!manifest || !text) return '';
   if (lang === 'ar') {
     const pref = voiceOverride || state.arabicVoiceURI || 'ai:ar_m';
@@ -1190,14 +1249,63 @@ async function getNeuralTtsAudioUrl(text, lang = 'en', voiceOverride = '') {
   return `./assets/tts/${dir}/${sid}.mp3`;
 }
 
+function getNeuralTtsAudioUrlSync(text, lang = 'en', voiceOverride = '') {
+  return resolveNeuralTtsUrlFromManifest(state.ttsManifest, text, lang, voiceOverride);
+}
+
+async function getNeuralTtsAudioUrl(text, lang = 'en', voiceOverride = '') {
+  const syncUrl = getNeuralTtsAudioUrlSync(text, lang, voiceOverride);
+  if (syncUrl || state.ttsManifest) return syncUrl;
+  const manifest = await ensureTtsManifest();
+  return resolveNeuralTtsUrlFromManifest(manifest, text, lang, voiceOverride);
+}
+
+function speakWithBrowserTTS(text, rate = 1.0, triggerBtn = null, token = state.playbackToken) {
+  if (token !== state.playbackToken) {
+    if (triggerBtn) triggerBtn.classList.remove('is-playing');
+    return;
+  }
+  if (!('speechSynthesis' in window)) {
+    if (triggerBtn) triggerBtn.classList.remove('is-playing');
+    showToast('تعذر تشغيل الصوت حالياً.');
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+  } catch {
+    // ignore
+  }
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = state.accent === 'uk' ? 'en-GB' : 'en-US';
+  utterance.rate = rate < 1 ? 0.72 : 0.94;
+  utterance.pitch = 1.0;
+
+  const voice = pickEnglishVoice(state.accent);
+  if (voice) utterance.voice = voice;
+
+  if (triggerBtn) triggerBtn.classList.add('is-playing');
+  utterance.onend = () => {
+    if (triggerBtn) triggerBtn.classList.remove('is-playing');
+  };
+  utterance.onerror = () => {
+    if (triggerBtn) triggerBtn.classList.remove('is-playing');
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
 async function speakWithTTS(text, rate = 1.0, triggerBtn = null) {
   trackStudyEvent('audioPlays');
   const token = state.playbackToken;
   if (triggerBtn) triggerBtn.classList.add('is-playing');
 
-  // 1) صوت ذكاء اصطناعي بشري طبيعي مدمج (Ava US / Sonia UK) بدون أي صوت آلي
+  // 1) تشغيل فوري متزامن مع نقرة المستخدم إذا كان الفهرس محمّلاً مسبقاً (لمنع حظر المتصفح على الجوال)
   try {
-    const aiUrl = await getNeuralTtsAudioUrl(text, 'en');
+    let aiUrl = getNeuralTtsAudioUrlSync(text, 'en');
+    if (!aiUrl && !state.ttsManifest) {
+      unlockSharedTtsAudio();
+      aiUrl = await getNeuralTtsAudioUrl(text, 'en');
+    }
     if (token !== state.playbackToken) {
       if (triggerBtn) triggerBtn.classList.remove('is-playing');
       return;
@@ -1212,32 +1320,7 @@ async function speakWithTTS(text, rate = 1.0, triggerBtn = null) {
     // fallback إلى نطق المتصفح في حال تعذر تحميل الملف
   }
 
-  if (token !== state.playbackToken) {
-    if (triggerBtn) triggerBtn.classList.remove('is-playing');
-    return;
-  }
-
-  if (!('speechSynthesis' in window)) {
-    if (triggerBtn) triggerBtn.classList.remove('is-playing');
-    showToast('متصفحك لا يدعم النطق الصوتي التلقائي.');
-    return;
-  }
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = state.accent === 'uk' ? 'en-GB' : 'en-US';
-  utterance.rate = rate < 1 ? 0.72 : 0.94;
-  utterance.pitch = 1.0;
-
-  const voice = pickEnglishVoice(state.accent);
-  if (voice) utterance.voice = voice;
-
-  utterance.onend = () => {
-    if (triggerBtn) triggerBtn.classList.remove('is-playing');
-  };
-  utterance.onerror = () => {
-    if (triggerBtn) triggerBtn.classList.remove('is-playing');
-  };
-
-  window.speechSynthesis.speak(utterance);
+  speakWithBrowserTTS(text, rate, triggerBtn, token);
 }
 
 async function fetchHumanAudioEntry(rawWord) {
@@ -1303,30 +1386,128 @@ function playSingleAudioUrl(url, rate, token) {
       resolve(false);
       return;
     }
-    const audio = new Audio(url);
+    const audio = getSharedTtsAudio();
+    if (!audio) {
+      reject(new Error('Audio API unavailable'));
+      return;
+    }
+
+    if (typeof state.activeAudioAbort === 'function') {
+      const prevAbort = state.activeAudioAbort;
+      state.activeAudioAbort = null;
+      try {
+        prevAbort();
+      } catch {
+        // ignore
+      }
+    }
+
+    let settled = false;
+    let loadTimer = null;
+
+    const cleanup = () => {
+      if (loadTimer) {
+        clearTimeout(loadTimer);
+        loadTimer = null;
+      }
+      audio.removeEventListener('ended', onEnded);
+      audio.removeEventListener('error', onError);
+      audio.removeEventListener('playing', onPlaying);
+      if (state.activeAudio === audio) state.activeAudio = null;
+      if (state.activeAudioAbort === onAbort) state.activeAudioAbort = null;
+    };
+
+    const onEnded = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(true);
+    };
+
+    const onError = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('Audio failed to load'));
+    };
+
+    const onPlaying = () => {
+      sharedTtsAudioUnlocked = true;
+      if (loadTimer) {
+        clearTimeout(loadTimer);
+        loadTimer = null;
+      }
+    };
+
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      try {
+        audio.pause();
+      } catch {
+        // ignore
+      }
+      resolve(false);
+    };
+
+    audio.muted = false;
+    try {
+      audio.pause();
+    } catch {
+      // ignore
+    }
     if (/^https?:\/\//i.test(url) && !url.startsWith(window.location.origin)) {
       audio.crossOrigin = 'anonymous';
+    } else {
+      audio.removeAttribute('crossorigin');
     }
+
+    audio.addEventListener('ended', onEnded);
+    audio.addEventListener('error', onError);
+    audio.addEventListener('playing', onPlaying);
+
+    state.activeAudio = audio;
+    state.activeAudioAbort = onAbort;
+
+    // مهلة أمان 10 ثوانٍ لمنع تعليق الزر إذا تعثر الاتصال
+    loadTimer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      try {
+        audio.pause();
+      } catch {
+        // ignore
+      }
+      reject(new Error('Audio load timeout'));
+    }, 10000);
+
+    audio.src = url;
     audio.playbackRate = rate;
     if ('preservesPitch' in audio) audio.preservesPitch = true;
     if ('mozPreservesPitch' in audio) audio.mozPreservesPitch = true;
     if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
 
-    state.activeAudio = audio;
-
-    audio.addEventListener('ended', () => {
-      if (state.activeAudio === audio) state.activeAudio = null;
-      resolve(true);
-    });
-    audio.addEventListener('error', () => {
-      if (state.activeAudio === audio) state.activeAudio = null;
-      reject(new Error('Audio failed to load'));
-    });
-
-    audio.play().catch((err) => {
-      if (state.activeAudio === audio) state.activeAudio = null;
-      reject(err);
-    });
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          sharedTtsAudioUnlocked = true;
+          // بعض متصفحات الجوال تعيد ضبط playbackRate عند بدء التشغيل
+          try {
+            audio.playbackRate = rate;
+          } catch {
+            // ignore
+          }
+        })
+        .catch((err) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(err);
+        });
+    }
   });
 }
 
@@ -1386,9 +1567,13 @@ async function playWordAudio(vocabItem, rate = 1.0, triggerBtn = null) {
     }
   }
 
-  // 2) صوت ذكاء اصطناعي بشري طبيعي مدمج (Ava US / Sonia UK) لجميع المفردات والعبارات المركبة
+  // 2) صوت ذكاء اصطناعي بشري طبيعي مدمج (Ava / Christopher / Sonia) بتشغيل مباشر متزامن مع اللمسة
   try {
-    const aiUrl = await getNeuralTtsAudioUrl(vocabItem.word, 'en');
+    let aiUrl = getNeuralTtsAudioUrlSync(vocabItem.word, 'en');
+    if (!aiUrl && !state.ttsManifest) {
+      unlockSharedTtsAudio();
+      aiUrl = await getNeuralTtsAudioUrl(vocabItem.word, 'en');
+    }
     if (token !== state.playbackToken) {
       if (triggerBtn) triggerBtn.classList.remove('is-playing');
       return;
@@ -1399,26 +1584,28 @@ async function playWordAudio(vocabItem, rate = 1.0, triggerBtn = null) {
       return;
     }
   } catch {
-    // استكمال إلى القاموس البشري في حال عدم توفر الملف
+    // استكمال إلى القاموس البشري أو نطق المتصفح في حال عدم توفر الاتصال
   }
 
-  // 3) تسجيل استوديو بشري احتياطي عبر Free Dictionary API للكلمات الإضافية الجديدة
-  try {
-    const urls = await resolveHumanAudioSequence(vocabItem.word);
-    if (token !== state.playbackToken) {
-      if (triggerBtn) triggerBtn.classList.remove('is-playing');
-      return;
-    }
-    if (urls.length) {
-      for (const u of urls) {
-        await playSingleAudioUrl(u, rate, token);
-        if (token !== state.playbackToken) break;
+  // 3) تسجيل استوديو بشري احتياطي عبر Free Dictionary API عند الاتصال بالإنترنت فقط
+  if (navigator.onLine) {
+    try {
+      const urls = await resolveHumanAudioSequence(vocabItem.word);
+      if (token !== state.playbackToken) {
+        if (triggerBtn) triggerBtn.classList.remove('is-playing');
+        return;
       }
-      if (triggerBtn) triggerBtn.classList.remove('is-playing');
-      return;
+      if (urls.length) {
+        for (const u of urls) {
+          await playSingleAudioUrl(u, rate, token);
+          if (token !== state.playbackToken) break;
+        }
+        if (triggerBtn) triggerBtn.classList.remove('is-playing');
+        return;
+      }
+    } catch {
+      // fallback إلى نطق المتصفح
     }
-  } catch {
-    // fallback إلى الصوت الطبيعي للمتصفح
   }
 
   if (token !== state.playbackToken) {
@@ -1426,8 +1613,8 @@ async function playWordAudio(vocabItem, rate = 1.0, triggerBtn = null) {
     return;
   }
 
-  // 4) خيار احتياطي أخير: نطق المتصفح
-  speakWithTTS(vocabItem.word, rate, triggerBtn);
+  // 4) خيار احتياطي أخير: نطق المتصفح مباشرة دون إعادة محاولة الملف الفاشل
+  speakWithBrowserTTS(vocabItem.word, rate, triggerBtn, token);
 }
 
 /* ==========================================================================
@@ -2213,6 +2400,7 @@ function renderVocabList() {
   }
 
   el.vocabToolbar.classList.remove('hidden');
+  el.vocabList.classList.toggle('hide-ar', Boolean(state.hideVocabArabic));
   renderPosFilters(vocab);
 
   const savedCount = vocab.filter((v) => state.progress.savedWords[v.id]).length;
@@ -2301,6 +2489,9 @@ function renderVocabList() {
           feedbackHtml = `
             <div class="pronunciation-feedback info" role="status">
               <div>${escapeHtml(fb.message)}</div>
+              <div class="feedback-actions">
+                <button type="button" class="btn btn-primary btn-sm" data-action="mic" data-word-id="${item.id}">حاول النطق مجدداً</button>
+              </div>
             </div>
           `;
         }
@@ -2620,6 +2811,7 @@ function populateArabicVoiceSelect() {
 function testSelectedArabicVoice() {
   stopListening();
   stopAllPlayback();
+  unlockSharedTtsAudio();
   const token = state.playbackToken;
   const arVoice = pickArabicVoice();
   if (el.testArabicVoiceBtn) el.testArabicVoiceBtn.classList.add('is-playing');
@@ -2641,7 +2833,10 @@ async function speakUtterancePromise(text, lang, rate, voice, token) {
   const voiceUri = voice?.voiceURI || (isAr ? state.arabicVoiceURI || 'ai:ar_m' : '');
 
   try {
-    const aiUrl = await getNeuralTtsAudioUrl(text, isAr ? 'ar' : 'en', voiceUri);
+    let aiUrl = getNeuralTtsAudioUrlSync(text, isAr ? 'ar' : 'en', voiceUri);
+    if (!aiUrl && !state.ttsManifest) {
+      aiUrl = await getNeuralTtsAudioUrl(text, isAr ? 'ar' : 'en', voiceUri);
+    }
     if (token !== state.playbackToken) return;
     if (aiUrl) {
       const effectiveRate = rate <= 0.8 ? rate : 1.0;
@@ -2670,6 +2865,7 @@ async function playGrammarLesson(grammarItem, triggerBtn = null) {
   trackStudyEvent('audioPlays');
   stopListening();
   stopAllPlayback();
+  unlockSharedTtsAudio();
 
   const token = state.playbackToken;
   if (triggerBtn) triggerBtn.classList.add('is-playing');
@@ -3266,7 +3462,7 @@ function renderSyncAudioBarHtml({ titleAr, titleEn, bookPage, audioUrl, audioCdC
         </div>
 
         <div class="sync-study-toggles">
-          <button type="button" class="sync-toggle-pill${state.showArabicInSync ? ' active' : ''}" id="toggleArabicSyncBtn">
+          <button type="button" class="sync-toggle-pill${!state.showArabicInSync ? ' active' : ''}" id="toggleArabicSyncBtn" aria-pressed="${!state.showArabicInSync}">
             ${uiIcon(state.showArabicInSync ? 'eyeOff' : 'eye')}
             <span>${state.showArabicInSync ? 'إخفاء الترجمة' : 'إظهار الترجمة'}</span>
           </button>
@@ -3321,7 +3517,7 @@ function renderSyncAudioBarHtml({ titleAr, titleEn, bookPage, audioUrl, audioCdC
       </div>
 
       <div class="sync-study-toggles">
-        <button type="button" class="sync-toggle-pill${state.showArabicInSync ? ' active' : ''}" id="toggleArabicSyncBtn">
+        <button type="button" class="sync-toggle-pill${!state.showArabicInSync ? ' active' : ''}" id="toggleArabicSyncBtn" aria-pressed="${!state.showArabicInSync}">
           ${uiIcon(state.showArabicInSync ? 'eyeOff' : 'eye')}
           <span>${state.showArabicInSync ? 'إخفاء الترجمة' : 'إظهار الترجمة'}</span>
         </button>
@@ -3362,7 +3558,7 @@ function renderQaRevealCardHtml(titleAr, titleEn, iconName, items) {
                 </button>
                 <div class="qa-answer-box hidden" id="qaAnswer_${idx}">
                   <div class="ltr" dir="ltr">${escapeHtml(item.answerEn)}</div>
-                  <div>${escapeHtml(item.answerAr)}</div>
+                  <div class="qa-answer-ar">${escapeHtml(item.answerAr)}</div>
                 </div>
               </div>
             `
@@ -3490,7 +3686,7 @@ function renderListenDiscussViewHtml(ld) {
                 <div class="sync-line-speaker-wrap">
                   <span class="sync-speaker-tag">
                     <span class="ltr" dir="ltr">${escapeHtml(ln.speaker)}</span>
-                    ${ln.speakerAr ? `<span>• ${escapeHtml(ln.speakerAr)}</span>` : ''}
+                    ${ln.speakerAr ? `<span class="sync-speaker-ar">• ${escapeHtml(ln.speakerAr)}</span>` : ''}
                   </span>
                 </div>
                 <div class="sync-line-right-meta">
@@ -3557,7 +3753,7 @@ function renderListenDiscussViewHtml(ld) {
       hasSections: scenes.length > 1
     })}
     ${renderScenePickerHtml(scenes, 'titleAr', 'اختر الفقرة أو المحادثة لتعمل بصوتها المستقل:')}
-    ${ld.introAr ? `<p class="grammar-explanation" style="margin:0;">${escapeBiDiHtml(ld.introAr)}</p>` : ''}
+    ${ld.introAr ? `<p class="grammar-explanation sync-intro-ar" style="margin:0;">${escapeBiDiHtml(ld.introAr)}</p>` : ''}
     ${spreadsHtml}
     <div class="sync-scenes-list">${scenesHtml}</div>
     ${renderQaRevealCardHtml('تحقق سريع من الفهم — اضغط لإظهار الإجابة', 'Quick Check', 'check', ld.quickCheck)}
@@ -3634,7 +3830,7 @@ function renderConversationViewHtml(unit, conv) {
               ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(ln.speaker)}" class="sync-line-avatar" loading="lazy" />` : ''}
               <span class="sync-speaker-tag">
                 <span class="ltr" dir="ltr">${escapeHtml(ln.speaker)}</span>
-                ${ln.speakerAr ? `<span>• ${escapeHtml(ln.speakerAr)}</span>` : ''}
+                ${ln.speakerAr ? `<span class="sync-speaker-ar">• ${escapeHtml(ln.speakerAr)}</span>` : ''}
               </span>
             </div>
             <div class="sync-line-right-meta">
@@ -3668,7 +3864,7 @@ function renderConversationViewHtml(unit, conv) {
         </h4>
         <p class="grammar-explanation" style="margin:0;">
           <strong class="ltr" dir="ltr" style="display:block;color:var(--ink-primary);text-align:left;">${escapeHtml(conv.yourEnding.promptEn)}</strong>
-          ${escapeHtml(conv.yourEnding.promptAr)}
+          <span class="sync-ending-prompt-ar">${escapeHtml(conv.yourEnding.promptAr)}</span>
         </p>
         <div class="ending-options-list">
           ${conv.yourEnding.options
@@ -3863,7 +4059,7 @@ function renderReadingViewHtml(reading) {
           <div class="before-reading-box">
             <strong>${uiIcon('bulb')}<span>قبل القراءة</span> <span class="ltr" dir="ltr" style="font-size:0.8rem;color:var(--ink-muted);">(Before Reading)</span></strong>
             <div class="ltr" dir="ltr" style="text-align:left;">${escapeHtml(reading.beforeReadingEn)}</div>
-            <p>${escapeHtml(reading.beforeReadingAr || '')}</p>
+            <p class="sync-intro-ar">${escapeHtml(reading.beforeReadingAr || '')}</p>
           </div>
         `
         : ''
@@ -4126,6 +4322,33 @@ function bindInteractiveSyncReader(container, unit) {
   if (audioEl) {
     applyRate(state.dialogueRate);
 
+    let pendingSeekTarget = null;
+    let pendingSeekCleanup = null;
+
+    const clearPendingSeek = () => {
+      if (pendingSeekCleanup) {
+        try {
+          pendingSeekCleanup();
+        } catch {
+          // ignore
+        }
+        pendingSeekCleanup = null;
+      }
+      pendingSeekTarget = null;
+    };
+
+    const showAudioLoadError = () => {
+      clearPendingSeek();
+      state.syncSliceStopAt = null;
+      syncPlayButtonsUI(false, false);
+      if (nowText) nowText.textContent = 'تعذر تحميل الصوت';
+      showToast(
+        !navigator.onLine
+          ? 'هذا الملف الصوتي غير محفوظ بعد بدون اتصال. افتح «أدوات وإعدادات» ← «تحميل بدون اتصال».'
+          : 'تعذر تشغيل الملف الصوتي حالياً، أعد المحاولة.'
+      );
+    };
+
     const highlightByTime = (t) => {
       let activeItem = null;
       for (const item of syncItems) {
@@ -4165,10 +4388,18 @@ function bindInteractiveSyncReader(container, unit) {
 
     const updateHighlight = () => {
       const t = audioEl.currentTime || 0;
+      if (pendingSeekTarget !== null && !audioEl.seeking && Math.abs(t - pendingSeekTarget) < 1.5) {
+        pendingSeekTarget = null;
+      }
       updateFloatTimeDisplay();
 
-      // إيقاف تلقائي عند انتهاء الفقرة المستقلة أو تكرار جملة واحدة
-      if (state.syncSliceStopAt !== null && t >= state.syncSliceStopAt) {
+      // إيقاف تلقائي عند انتهاء الفقرة المستقلة أو تكرار جملة واحدة (مع حماية من الإيقاف المبكر أثناء القفز للخلف)
+      if (
+        state.syncSliceStopAt !== null &&
+        !audioEl.seeking &&
+        pendingSeekTarget === null &&
+        t >= state.syncSliceStopAt
+      ) {
         const wasSceneScoped = state.activeSceneScope !== null;
         audioEl.pause();
         state.syncSliceStopAt = null;
@@ -4202,10 +4433,14 @@ function bindInteractiveSyncReader(container, unit) {
     const jumpAndPlay = (startSec, stopAtSec = null, sceneScopeIdx = null) => {
       stopListening();
       stopAllPlayback(audioEl);
+      clearPendingSeek();
+
+      const targetSec = Math.max(0, Number(startSec) || 0);
+      pendingSeekTarget = targetSec;
       state.syncSliceStopAt = stopAtSec;
       state.activeSceneScope = sceneScopeIdx;
       audioEl.playbackRate = state.dialogueRate;
-      const targetSec = Math.max(0, Number(startSec) || 0);
+
       // تفعيل التحديد فوراً لحظة الضغط حتى قبل اكتمال تحميل الصوت
       highlightByTime(targetSec + 0.05);
       const scopeCard = sceneScopeIdx !== null ? getSceneCardByIdx(sceneScopeIdx) : null;
@@ -4213,22 +4448,58 @@ function bindInteractiveSyncReader(container, unit) {
       if (nowText) nowText.textContent = `جاري التشغيل • ${formatClockSec(displaySec)}`;
       updateFloatTimeDisplay();
       updateScenePlayersUI();
-      const doSeekAndPlay = () => {
+
+      const applySeek = () => {
         try {
-          audioEl.currentTime = targetSec;
+          if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+            audioEl.currentTime = Math.min(targetSec, Math.max(0, audioEl.duration - 0.1));
+          } else {
+            audioEl.currentTime = targetSec;
+          }
         } catch {
           // ignore
         }
-        audioEl.play().catch(() => {});
+        try {
+          audioEl.playbackRate = state.dialogueRate;
+        } catch {
+          // ignore
+        }
         highlightByTime(targetSec + 0.05);
         updateFloatTimeDisplay();
         updateScenePlayersUI();
       };
+
+      const startPlay = () => {
+        const p = audioEl.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch((err) => {
+            if (err && err.name === 'AbortError') return;
+            showAudioLoadError();
+          });
+        }
+      };
+
       if (audioEl.readyState >= 1) {
-        doSeekAndPlay();
+        applySeek();
+        startPlay();
       } else {
-        audioEl.addEventListener('loadedmetadata', doSeekAndPlay, { once: true });
-        audioEl.load();
+        // استدعاء play() مباشرة داخل نقرة المستخدم لحفظ إذن التشغيل على الجوال ثم القفز للثانية المطلوبة فور جهوزية البيانات
+        const onReady = () => {
+          if (pendingSeekCleanup) {
+            const c = pendingSeekCleanup;
+            pendingSeekCleanup = null;
+            c();
+          }
+          applySeek();
+          if (audioEl.paused) startPlay();
+        };
+        audioEl.addEventListener('loadedmetadata', onReady);
+        audioEl.addEventListener('canplay', onReady);
+        pendingSeekCleanup = () => {
+          audioEl.removeEventListener('loadedmetadata', onReady);
+          audioEl.removeEventListener('canplay', onReady);
+        };
+        startPlay();
       }
     };
 
@@ -4245,20 +4516,28 @@ function bindInteractiveSyncReader(container, unit) {
         if (state.activeSceneScope === idx && t >= start && t < end - 0.15) {
           stopListening();
           stopAllPlayback(audioEl);
+          clearPendingSeek();
           state.syncSliceStopAt = end;
           audioEl.playbackRate = state.dialogueRate;
-          audioEl.play().catch(() => showToast('تعذر تشغيل الصوت، اضغط على زر التشغيل في المشغل.'));
+          audioEl.play().catch((err) => {
+            if (err && err.name === 'AbortError') return;
+            showAudioLoadError();
+          });
         } else {
           jumpAndPlay(start, end, idx);
         }
         return;
       }
+      clearPendingSeek();
       state.syncSliceStopAt = null;
       state.activeSceneScope = hasMultipleScenes ? 'full' : null;
       stopListening();
       stopAllPlayback(audioEl);
       audioEl.playbackRate = state.dialogueRate;
-      audioEl.play().catch(() => showToast('تعذر تشغيل الصوت، اضغط على زر التشغيل في المشغل.'));
+      audioEl.play().catch((err) => {
+        if (err && err.name === 'AbortError') return;
+        showAudioLoadError();
+      });
     };
 
     const toggleFullTrackPlayback = () => {
@@ -4269,20 +4548,24 @@ function bindInteractiveSyncReader(container, unit) {
       if (state.activeSceneFilter !== 'all') {
         applySceneFilter('all', false);
       }
+      clearPendingSeek();
       state.syncSliceStopAt = null;
       state.activeSceneScope = 'full';
       if (fullTrackPanel) fullTrackPanel.classList.remove('hidden');
       stopListening();
       stopAllPlayback(audioEl);
       audioEl.playbackRate = state.dialogueRate;
-      if (audioEl.ended || (audioEl.currentTime || 0) >= (audioEl.duration || 1) - 0.5) {
+      if (audioEl.ended || (Number.isFinite(audioEl.duration) && audioEl.duration > 0 && (audioEl.currentTime || 0) >= audioEl.duration - 0.5)) {
         try {
           audioEl.currentTime = 0;
         } catch {
           // ignore
         }
       }
-      audioEl.play().catch(() => showToast('تعذر تشغيل الصوت.'));
+      audioEl.play().catch((err) => {
+        if (err && err.name === 'AbortError') return;
+        showAudioLoadError();
+      });
       syncPlayButtonsUI(true, false);
     };
 
@@ -4320,14 +4603,22 @@ function bindInteractiveSyncReader(container, unit) {
     });
 
     audioEl.addEventListener('ended', () => {
+      clearPendingSeek();
       state.syncSliceStopAt = null;
       clearSyncVisualHighlights();
       syncPlayButtonsUI(false, true);
       if (nowText) nowText.textContent = 'انتهى التسجيل ✓';
     });
 
+    audioEl.addEventListener('error', () => {
+      showAudioLoadError();
+    });
+
     audioEl.addEventListener('timeupdate', updateHighlight);
-    audioEl.addEventListener('seeked', updateHighlight);
+    audioEl.addEventListener('seeked', () => {
+      pendingSeekTarget = null;
+      updateHighlight();
+    });
 
     mainPlayBtn?.addEventListener('click', toggleMainPlayback);
     floatPlayBtn?.addEventListener('click', toggleMainPlayback);
@@ -4337,6 +4628,7 @@ function bindInteractiveSyncReader(container, unit) {
       const scopeCard = getActiveSectionCard();
       const minStart = scopeCard ? getSceneBounds(scopeCard).start : 0;
       const nextTime = Math.max(minStart, (audioEl.currentTime || 0) - 5);
+      pendingSeekTarget = nextTime;
       try {
         audioEl.currentTime = nextTime;
       } catch {
@@ -4349,6 +4641,7 @@ function bindInteractiveSyncReader(container, unit) {
 
     const applySceneFilter = (val, scrollToCard = false) => {
       const strVal = String(val);
+      clearPendingSeek();
       state.activeSceneFilter = strVal;
       state.activeSceneScope = strVal === 'all' ? (hasMultipleScenes ? 0 : null) : Number(strVal);
       state.syncSliceStopAt = null;
@@ -4417,9 +4710,13 @@ function bindInteractiveSyncReader(container, unit) {
         } else if (state.activeSceneScope === sIdx && t >= start && t < end - 0.15) {
           stopListening();
           stopAllPlayback(audioEl);
+          clearPendingSeek();
           state.syncSliceStopAt = end;
           audioEl.playbackRate = state.dialogueRate;
-          audioEl.play().catch(() => showToast('تعذر تشغيل الصوت.'));
+          audioEl.play().catch((err) => {
+            if (err && err.name === 'AbortError') return;
+            showAudioLoadError();
+          });
         } else {
           jumpAndPlay(start, end, sIdx);
         }
@@ -4483,6 +4780,10 @@ function bindInteractiveSyncReader(container, unit) {
             if (pill) pill.textContent = isPicked ? '✓ اختيارك' : '▶ استمع';
           });
         }
+        if (state.activeSceneScope === 'full') {
+          jumpAndPlay(Number(item.dataset.start), null, 'full');
+          return;
+        }
         const hasSceneBound = item.dataset.sceneEnd !== undefined && item.dataset.sceneEnd !== '';
         const sceneEnd = hasSceneBound ? Number(item.dataset.sceneEnd) : null;
         const sceneIdx =
@@ -4534,11 +4835,11 @@ function bindInteractiveSyncReader(container, unit) {
       const rawRatio = isRtl ? (rect.right - e.clientX) / rect.width : (e.clientX - rect.left) / rect.width;
       const ratio = Math.min(0.98, Math.max(0, rawRatio));
       const focused = getFocusedSceneCard();
-      if (focused) {
+      if (focused && state.activeSceneScope !== 'full') {
         const { idx, start, end } = getSceneBounds(focused);
         jumpAndPlay(start + ratio * Math.max(1, end - start), end, idx);
       } else if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
-        jumpAndPlay(ratio * audioEl.duration, null, null);
+        jumpAndPlay(ratio * audioEl.duration, null, hasMultipleScenes ? 'full' : null);
       }
     });
 
@@ -4558,8 +4859,10 @@ function bindInteractiveSyncReader(container, unit) {
   container.querySelector('#toggleArabicSyncBtn')?.addEventListener('click', (e) => {
     state.showArabicInSync = !state.showArabicInSync;
     shell?.classList.toggle('hide-ar', !state.showArabicInSync);
-    e.currentTarget.classList.toggle('active', state.showArabicInSync);
+    e.currentTarget.classList.toggle('active', !state.showArabicInSync);
+    e.currentTarget.setAttribute('aria-pressed', String(!state.showArabicInSync));
     e.currentTarget.innerHTML = `${uiIcon(state.showArabicInSync ? 'eyeOff' : 'eye')}<span>${state.showArabicInSync ? 'إخفاء الترجمة' : 'إظهار الترجمة'}</span>`;
+    showToast(state.showArabicInSync ? 'تم إظهار الترجمة العربية' : 'تم إخفاء الترجمة العربية ✓');
   });
 
   container.querySelector('#toggleAutoScrollBtn')?.addEventListener('click', (e) => {
@@ -7511,8 +7814,16 @@ function bindGlobalEvents() {
   el.backHomeBtn?.addEventListener('click', showHome);
   el.retryLoadBtn?.addEventListener('click', loadAppData);
   el.openResourcesBtn?.addEventListener('click', openResourcesModal);
-  el.heroResourcesBtn?.addEventListener('click', openResourcesModal);
   el.closeResourcesBtn?.addEventListener('click', closeResourcesModal);
+
+  document.getElementById('toggleVocabArabicBtn')?.addEventListener('click', (e) => {
+    state.hideVocabArabic = !state.hideVocabArabic;
+    el.vocabList?.classList.toggle('hide-ar', state.hideVocabArabic);
+    e.currentTarget.classList.toggle('active', state.hideVocabArabic);
+    e.currentTarget.setAttribute('aria-pressed', String(state.hideVocabArabic));
+    e.currentTarget.textContent = state.hideVocabArabic ? 'إظهار الترجمة' : 'إخفاء الترجمة';
+    showToast(state.hideVocabArabic ? 'تم إخفاء الترجمة العربية للمفردات ✓' : 'تم إظهار الترجمة العربية للمفردات');
+  });
 
   // منع ظهور شريط تمرير مزدوج على الجوال عند فتح أي نافذة منبثقة
   const allModals = [...document.querySelectorAll('.modal-backdrop, .lightbox-backdrop')];
@@ -9178,8 +9489,27 @@ function generateComprehensiveExam() {
   showToast(`تم إنشاء الاختبار الشامل (${totalMarks} سؤالاً) بنجاح ✓`);
 }
 
+function isGeneratedExamStale() {
+  const last = examBuilderState.lastGenerated?.model;
+  if (!last) return true;
+  const hideArabic = Boolean(document.getElementById('examHideArabic')?.checked);
+  const includeAnswerKey = Boolean(document.getElementById('examIncludeAnswerKey')?.checked);
+  const showUnitTags = Boolean(document.getElementById('examShowUnitTags')?.checked);
+  const modelLabel = document.getElementById('examModelSelect')?.value || '';
+  const title = (document.getElementById('examTitleInput')?.value || '').trim();
+  const schoolName = (document.getElementById('examSchoolInput')?.value || '').trim();
+  return (
+    Boolean(last.hideArabic) !== hideArabic ||
+    Boolean(last.includeAnswerKey) !== includeAnswerKey ||
+    Boolean(last.showUnitTags) !== showUnitTags ||
+    (last.modelLabel || '') !== modelLabel ||
+    (last.title || '') !== title ||
+    (last.schoolName || '') !== schoolName
+  );
+}
+
 function printGeneratedExamPdf() {
-  if (!examBuilderState.lastGenerated) {
+  if (!examBuilderState.lastGenerated || isGeneratedExamStale()) {
     generateComprehensiveExam();
   }
   if (!examBuilderState.lastGenerated) return;
@@ -9201,7 +9531,7 @@ function printGeneratedExamPdf() {
 }
 
 function downloadExamAsWord() {
-  if (!examBuilderState.lastGenerated) {
+  if (!examBuilderState.lastGenerated || isGeneratedExamStale()) {
     generateComprehensiveExam();
   }
   if (!examBuilderState.lastGenerated) return;
@@ -9249,6 +9579,23 @@ function bindExamBuilderEvents() {
     examBuilderState.outputFormat = 'word';
     updateExamFormatUi();
   });
+
+  const refreshExamPreviewIfVisible = () => {
+    const previewWrap = document.getElementById('examPreviewWrap');
+    if (examBuilderState.lastGenerated && previewWrap && !previewWrap.classList.contains('hidden')) {
+      generateComprehensiveExam();
+    } else {
+      examBuilderState.lastGenerated = null;
+    }
+  };
+
+  ['examHideArabic', 'examIncludeAnswerKey', 'examShowUnitTags', 'examModelSelect'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('change', refreshExamPreviewIfVisible);
+  });
+  ['examTitleInput', 'examSchoolInput'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('change', refreshExamPreviewIfVisible);
+  });
+  document.getElementById('examTypesGrid')?.addEventListener('change', refreshExamPreviewIfVisible);
 
   document.getElementById('examSelectAllUnitsBtn')?.addEventListener('click', () => {
     if (!state.data?.units) return;

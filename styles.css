@@ -7557,4 +7557,22 @@ body[data-app-mode="classic"] .xp-pop {
   margin-bottom: 4px;
 }
 
+/* إخفاء الترجمة العربية بالكامل في الاستماع والمحادثة والقراءة والمفردات */
+.sync-reader-shell.hide-ar .sync-text-ar,
+.sync-reader-shell.hide-ar .realtalk-meaning-ar,
+.sync-reader-shell.hide-ar .qa-answer-ar,
+.sync-reader-shell.hide-ar .sync-ending-prompt-ar,
+.sync-reader-shell.hide-ar .sync-intro-ar,
+.sync-reader-shell.hide-ar .sync-scene-title-ar,
+.sync-reader-shell.hide-ar .sync-speaker-ar {
+  display: none !important;
+}
+
+.vocab-list.hide-ar .word-meaning-ar,
+.vocab-list.hide-ar .word-arabic,
+.vocab-list.hide-ar .example-ar {
+  display: none !important;
+}
+
+
 

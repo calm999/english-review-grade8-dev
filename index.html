@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=36-dev" />
+  <link rel="stylesheet" href="./styles.css?v=37-dev" />
 </head>
 <body>
   <div class="dev-env-ribbon" role="status">
@@ -320,6 +320,7 @@
               <button type="button" class="filter-pill" data-filter="unlearned">تحتاج مراجعة</button>
               <button type="button" class="filter-pill" data-filter="saved">المحفوظة</button>
               <button type="button" class="filter-pill" data-filter="pronounced">المتقن نطقها</button>
+              <button type="button" class="filter-pill" id="toggleVocabArabicBtn" aria-pressed="false">إخفاء الترجمة</button>
             </div>
             <div class="vocab-mini-stats" id="vocabMiniStats"></div>
           </div>
@@ -1064,6 +1065,6 @@
   <section id="examPrintSheet" class="exam-print-root" aria-hidden="true"></section>
 
   <script src="./vendor/pdf.min.js" defer></script>
-  <script src="./app.js?v=36-dev" defer></script>
+  <script src="./app.js?v=37-dev" defer></script>
 </body>
 </html>

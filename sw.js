@@ -1,13 +1,13 @@
-const CORE_CACHE = 'en-review-g8-dev-v36';
+const CORE_CACHE = 'en-review-g8-dev-v37';
 const MEDIA_CACHE = 'en-review-g8-dev-media-v1';
 
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=36-dev',
-  './app.js?v=36-dev',
-  './units_data.json?v=36-dev',
-  './assets/tts/tts_manifest.json?v=36-dev',
+  './styles.css?v=37-dev',
+  './app.js?v=37-dev',
+  './units_data.json?v=37-dev',
+  './assets/tts/tts_manifest.json?v=37-dev',
   './vendor/pdf.min.js',
   './vendor/pdf.worker.min.js',
   './manifest.json',
@@ -30,6 +30,7 @@ function guessContentType(pathname) {
 async function buildRangeResponse(cachedResponse, rangeHeader, pathname) {
   const buffer = await cachedResponse.arrayBuffer();
   const total = buffer.byteLength;
+  if (total === 0) return null;
   const match = /^bytes=(\d*)-(\d*)$/i.exec((rangeHeader || '').trim());
 
   if (!match) {
@@ -89,9 +90,10 @@ async function cacheFullMediaInBackground(cleanUrl) {
   try {
     const cache = await caches.open(MEDIA_CACHE);
     const existing = await cache.match(cleanUrl);
-    if (existing) return;
+    if (existing && existing.status === 200) return;
     const fullResp = await fetch(cleanUrl, { cache: 'default' });
-    if (fullResp && fullResp.status === 200) {
+    const cl = Number(fullResp?.headers?.get('content-length') || '1');
+    if (fullResp && fullResp.status === 200 && cl > 0) {
       await cache.put(cleanUrl, fullResp);
     }
   } catch {
@@ -107,16 +109,27 @@ async function handleMediaRequest(event, url) {
   const cache = await caches.open(MEDIA_CACHE);
   const cached = await cache.match(cleanUrl);
 
-  if (cached) {
+  if (cached && cached.status === 200) {
     if (rangeHeader) {
-      return buildRangeResponse(cached, rangeHeader, url.pathname);
+      const rangeResp = await buildRangeResponse(cached.clone(), rangeHeader, url.pathname);
+      if (rangeResp) return rangeResp;
+      await cache.delete(cleanUrl).catch(() => {});
+    } else {
+      const cl = cached.headers.get('content-length');
+      if (cl !== '0') return cached;
+      await cache.delete(cleanUrl).catch(() => {});
     }
-    return cached;
+  } else if (cached) {
+    await cache.delete(cleanUrl).catch(() => {});
   }
 
   try {
-    const netResp = await fetch(event.request);
-    if (netResp && netResp.status === 200 && !rangeHeader) {
+    let netResp = await fetch(event.request);
+    if (netResp && netResp.status === 416 && rangeHeader) {
+      netResp = await fetch(cleanUrl);
+    }
+    const cl = Number(netResp?.headers?.get('content-length') || '1');
+    if (netResp && netResp.status === 200 && !rangeHeader && cl > 0) {
       const clone = netResp.clone();
       event.waitUntil(cache.put(cleanUrl, clone).catch(() => {}));
     } else if (netResp && (netResp.status === 200 || netResp.status === 206) && rangeHeader) {
@@ -139,7 +152,13 @@ async function handleCoreRequest(event) {
       event.waitUntil(
         caches.open(CORE_CACHE).then((cache) => cache.put(event.request, clone)).catch(() => {})
       );
+      return netResp;
     }
+    if (netResp && netResp.ok) return netResp;
+    const cachedFallback =
+      (await caches.match(event.request)) ||
+      (await caches.match(event.request, { ignoreSearch: true }));
+    if (cachedFallback) return cachedFallback;
     return netResp;
   } catch {
     const exact = await caches.match(event.request);
