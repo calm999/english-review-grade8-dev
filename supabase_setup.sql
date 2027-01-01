@@ -139,3 +139,108 @@ end;
 $$;
 
 grant execute on function public.get_owner_counts() to anon, authenticated;
+
+-- 7. Student Active Study-Time & Section/Unit Impact Analytics (privacy-safe: no PII required)
+create table if not exists public.study_usage_logs (
+  id uuid primary key default gen_random_uuid(),
+  session_id text not null,
+  device_id text,
+  role text default 'طالب',
+  app_version text,
+  total_seconds integer not null default 0 check (total_seconds >= 0 and total_seconds <= 86400),
+  sec_home integer not null default 0,
+  sec_conversation integer not null default 0,
+  sec_vocab integer not null default 0,
+  sec_grammar integer not null default 0,
+  sec_extras integer not null default 0,
+  sec_quiz integer not null default 0,
+  unit_seconds jsonb not null default '{}'::jsonb,
+  events jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists study_usage_logs_created_at_idx
+  on public.study_usage_logs (created_at desc);
+
+alter table public.study_usage_logs enable row level security;
+
+drop policy if exists "allow_public_insert_study_usage" on public.study_usage_logs;
+create policy "allow_public_insert_study_usage"
+  on public.study_usage_logs
+  for insert
+  to anon, authenticated
+  with check (total_seconds > 0 and total_seconds <= 86400);
+
+-- 8. Safe RPC: Aggregate study time by section, unit, and engagement metrics (ZERO PII)
+create or replace function public.get_owner_analytics()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_total_seconds bigint := 0;
+  v_sessions bigint := 0;
+  v_devices bigint := 0;
+  v_sec_home bigint := 0;
+  v_sec_conv bigint := 0;
+  v_sec_vocab bigint := 0;
+  v_sec_grammar bigint := 0;
+  v_sec_extras bigint := 0;
+  v_sec_quiz bigint := 0;
+  v_units jsonb := '{}'::jsonb;
+  v_events jsonb := '{}'::jsonb;
+begin
+  select
+    coalesce(sum(total_seconds), 0),
+    count(distinct session_id),
+    count(distinct coalesce(nullif(device_id, ''), session_id)),
+    coalesce(sum(sec_home), 0),
+    coalesce(sum(sec_conversation), 0),
+    coalesce(sum(sec_vocab), 0),
+    coalesce(sum(sec_grammar), 0),
+    coalesce(sum(sec_extras), 0),
+    coalesce(sum(sec_quiz), 0)
+  into
+    v_total_seconds, v_sessions, v_devices,
+    v_sec_home, v_sec_conv, v_sec_vocab, v_sec_grammar, v_sec_extras, v_sec_quiz
+  from public.study_usage_logs;
+
+  select coalesce(jsonb_object_agg(u_key, u_sum), '{}'::jsonb)
+  into v_units
+  from (
+    select key as u_key, sum((value)::bigint) as u_sum
+    from public.study_usage_logs, jsonb_each_text(unit_seconds)
+    where value ~ '^[0-9]+$'
+    group by key
+  ) u_agg;
+
+  select coalesce(jsonb_object_agg(e_key, e_sum), '{}'::jsonb)
+  into v_events
+  from (
+    select key as e_key, sum((value)::bigint) as e_sum
+    from public.study_usage_logs, jsonb_each_text(events)
+    where value ~ '^[0-9]+$'
+    group by key
+  ) e_agg;
+
+  return jsonb_build_object(
+    'totalSeconds', v_total_seconds,
+    'sessions', v_sessions,
+    'devices', v_devices,
+    'bySection', jsonb_build_object(
+      'home', v_sec_home,
+      'conversation', v_sec_conv,
+      'vocab', v_sec_vocab,
+      'grammar', v_sec_grammar,
+      'extras', v_sec_extras,
+      'quiz', v_sec_quiz
+    ),
+    'byUnit', v_units,
+    'events', v_events
+  );
+end;
+$$;
+
+grant execute on function public.get_owner_analytics() to anon, authenticated;
+

@@ -4,15 +4,15 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=28-dev';
-const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v28';
+const DATA_URL = './units_data.json?v=29-dev';
+const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v29';
 const OFFLINE_MEDIA_CACHE = 'en-review-g8-dev-media-v1';
 const OFFLINE_CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=28-dev',
-  './app.js?v=28-dev',
-  './units_data.json?v=28-dev',
+  './styles.css?v=29-dev',
+  './app.js?v=29-dev',
+  './units_data.json?v=29-dev',
   './manifest.json',
   './icon.svg'
 ];
@@ -118,6 +118,8 @@ const MY_PROFILE_KEY = 'en_review_g8_dev_my_profile_v2';
 const NEWSLETTER_STORAGE_KEY = 'en_review_g8_dev_newsletter_v2';
 const LOCAL_VISITS_KEY = 'en_review_g8_dev_local_visits_v2';
 const SESSION_VISIT_KEY = 'en_review_g8_dev_session_counted_v2';
+const STUDY_ANALYTICS_KEY = 'en_review_g8_dev_study_analytics_v2';
+const DEVICE_ID_KEY = 'en_review_g8_dev_device_id_v2';
 const COUNTER_NAMESPACE = 'amzlabs-sg2-g8-dev';
 
 // حالة التطبيق المركزية
@@ -523,6 +525,7 @@ function toPdfPageNumber(bookPage) {
 }
 
 async function openBookAtPage(pageNumber = null) {
+  trackStudyEvent('bookOpens');
   const pdfPage = pageNumber ? toPdfPageNumber(pageNumber) : null;
 
   // 1) إذا حفظ الطالب ملف الكتاب محلياً من جهازه (يدعم +100 ميجا بدون إنترنت)
@@ -889,6 +892,7 @@ async function prefetchUnitHumanAudio(unit) {
 }
 
 async function playWordAudio(vocabItem, rate = 1.0, triggerBtn = null) {
+  trackStudyEvent('audioPlays');
   stopListening();
   stopAllPlayback();
 
@@ -1183,8 +1187,10 @@ function startPronunciationCheck(vocabItem) {
 
     const result = matchPronunciation(vocabItem.word, cleaned);
     const displayHeard = result.matchedText || cleaned[0] || vocabItem.word;
+    trackStudyEvent('micAttempts');
 
     if (result.matched) {
+      trackStudyEvent('micCorrect');
       state.progress.pronouncedWords[vocabItem.id] = {
         transcript: displayHeard,
         updatedAt: Date.now()
@@ -5060,6 +5066,7 @@ function advanceQuiz() {
     qs.matching = null;
   } else {
     qs.finished = true;
+    trackStudyEvent('quizzesCompleted');
     const total = qs.questions.length;
     const percent = Math.round((qs.score / total) * 100);
     const prev = state.progress.quizScores[qs.unitId];
@@ -6033,10 +6040,468 @@ async function handleNewsletterSubmit(e) {
   }
 }
 
+/* ==========================================================================
+   عدّاد وقت الدراسة النشط وتحليلات المؤثرات (حسب القسم والوحدة)
+   ========================================================================== */
+
+const SECTION_LABELS_AR = {
+  conversation: 'الاستماع والمحادثة',
+  vocab: 'المفردات والنطق',
+  grammar: 'القواعد',
+  quiz: 'الاختبار السريع',
+  extras: 'دروس إضافية',
+  home: 'الصفحة الرئيسية'
+};
+
+function createEmptySectionMap() {
+  return { home: 0, conversation: 0, vocab: 0, grammar: 0, extras: 0, quiz: 0 };
+}
+
+function createEmptyEventsMap() {
+  return { audioPlays: 0, micAttempts: 0, micCorrect: 0, quizzesCompleted: 0, bookOpens: 0 };
+}
+
+function getLocalDateKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getOrCreateDeviceId() {
+  try {
+    let id = localStorage.getItem(DEVICE_ID_KEY);
+    if (!id) {
+      id = `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
+      localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return `dev_${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
+const CURRENT_STUDY_SESSION_ID = `ses_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+
+function createDefaultStudyAnalytics() {
+  return {
+    totalSeconds: 0,
+    todayDate: getLocalDateKey(),
+    todaySeconds: 0,
+    sessionsCount: 0,
+    bySection: createEmptySectionMap(),
+    byUnit: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0 },
+    events: createEmptyEventsMap(),
+    pendingDelta: {
+      totalSeconds: 0,
+      bySection: createEmptySectionMap(),
+      byUnit: {},
+      events: createEmptyEventsMap()
+    }
+  };
+}
+
+function loadStudyAnalytics() {
+  const base = createDefaultStudyAnalytics();
+  try {
+    const raw = localStorage.getItem(STUDY_ANALYTICS_KEY);
+    if (!raw) return base;
+    const p = JSON.parse(raw);
+    const today = getLocalDateKey();
+    const sameDay = p.todayDate === today;
+    return {
+      totalSeconds: Number(p.totalSeconds || 0),
+      todayDate: today,
+      todaySeconds: sameDay ? Number(p.todaySeconds || 0) : 0,
+      sessionsCount: Number(p.sessionsCount || 0),
+      bySection: { ...createEmptySectionMap(), ...(p.bySection || {}) },
+      byUnit: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, ...(p.byUnit || {}) },
+      events: { ...createEmptyEventsMap(), ...(p.events || {}) },
+      pendingDelta: {
+        totalSeconds: Number(p.pendingDelta?.totalSeconds || 0),
+        bySection: { ...createEmptySectionMap(), ...(p.pendingDelta?.bySection || {}) },
+        byUnit: { ...(p.pendingDelta?.byUnit || {}) },
+        events: { ...createEmptyEventsMap(), ...(p.pendingDelta?.events || {}) }
+      }
+    };
+  } catch {
+    return base;
+  }
+}
+
+let studyAnalytics = loadStudyAnalytics();
+let studySessionCounted = false;
+let studyLastActivityAt = Date.now();
+let studyTrackerInterval = null;
+let studySyncInterval = null;
+let studyTicksSinceSave = 0;
+let lastOwnerAnalyticsSnapshot = null;
+
+function saveStudyAnalytics() {
+  try {
+    localStorage.setItem(STUDY_ANALYTICS_KEY, JSON.stringify(studyAnalytics));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function formatStudyDurationAr(totalSeconds) {
+  const sec = Math.max(0, Math.round(Number(totalSeconds || 0)));
+  if (sec < 60) return `${sec} ث`;
+  const mins = Math.floor(sec / 60);
+  const remSec = sec % 60;
+  if (mins < 60) {
+    return mins < 10 && remSec > 0 ? `${mins} د ${remSec} ث` : `${mins} د`;
+  }
+  const hrs = Math.floor(mins / 60);
+  const remMin = mins % 60;
+  return remMin > 0 ? `${hrs} س ${remMin} د` : `${hrs} س`;
+}
+
+function getTopSectionLabel(bySection) {
+  const entries = Object.entries(bySection || {})
+    .filter(([k, v]) => k !== 'home' && Number(v || 0) > 0)
+    .sort((a, b) => Number(b[1]) - Number(a[1]));
+  if (entries.length) {
+    return SECTION_LABELS_AR[entries[0][0]] || entries[0][0];
+  }
+  return Number(bySection?.home || 0) > 0 ? SECTION_LABELS_AR.home : '—';
+}
+
+function updateStudyTimeStripDom() {
+  const todayEl = document.getElementById('statStudyToday');
+  const totalEl = document.getElementById('statStudyTotal');
+  const topEl = document.getElementById('statTopSection');
+  if (todayEl) todayEl.textContent = formatStudyDurationAr(studyAnalytics.todaySeconds);
+  if (totalEl) totalEl.textContent = formatStudyDurationAr(studyAnalytics.totalSeconds);
+  if (topEl) topEl.textContent = getTopSectionLabel(studyAnalytics.bySection);
+}
+
+function trackStudyEvent(eventName) {
+  if (!eventName || !(eventName in studyAnalytics.events)) return;
+  studyLastActivityAt = Date.now();
+  studyAnalytics.events[eventName] = Number(studyAnalytics.events[eventName] || 0) + 1;
+  studyAnalytics.pendingDelta.events[eventName] = Number(studyAnalytics.pendingDelta.events[eventName] || 0) + 1;
+  saveStudyAnalytics();
+}
+
+function isAnyAppAudioPlaying() {
+  if (state.activeAudio && !state.activeAudio.paused && !state.activeAudio.ended) return true;
+  if ('speechSynthesis' in window && window.speechSynthesis.speaking) return true;
+  const audios = document.querySelectorAll('audio');
+  for (const a of audios) {
+    if (!a.paused && !a.ended) return true;
+  }
+  return false;
+}
+
+function markStudyActivity() {
+  studyLastActivityAt = Date.now();
+}
+
+async function flushStudyAnalyticsToCloud({ useKeepalive = false, minSeconds = 10 } = {}) {
+  const delta = studyAnalytics.pendingDelta;
+  if (!delta || delta.totalSeconds < minSeconds) return false;
+  if (!navigator.onLine) return false;
+
+  const myProfile = loadMyProfile();
+  const payload = {
+    session_id: CURRENT_STUDY_SESSION_ID,
+    device_id: getOrCreateDeviceId(),
+    role: myProfile?.role || 'طالب',
+    app_version: getAppVersionLabel(),
+    total_seconds: delta.totalSeconds,
+    sec_home: delta.bySection.home || 0,
+    sec_conversation: delta.bySection.conversation || 0,
+    sec_vocab: delta.bySection.vocab || 0,
+    sec_grammar: delta.bySection.grammar || 0,
+    sec_extras: delta.bySection.extras || 0,
+    sec_quiz: delta.bySection.quiz || 0,
+    unit_seconds: delta.byUnit || {},
+    events: delta.events || {}
+  };
+
+  // تصفير الدلتا المعلقة مؤقتاً لمنع الازدواج عند الإغلاق السريع، مع استرجاعها عند فشل الإرسال
+  const backupDelta = JSON.parse(JSON.stringify(delta));
+  studyAnalytics.pendingDelta = {
+    totalSeconds: 0,
+    bySection: createEmptySectionMap(),
+    byUnit: {},
+    events: createEmptyEventsMap()
+  };
+  saveStudyAnalytics();
+
+  let synced = false;
+  try {
+    const { url, anonKey } = getSupabaseConfig();
+    if (url && anonKey) {
+      const res = await fetch(`${url}/rest/v1/study_usage_logs`, {
+        method: 'POST',
+        headers: buildSupabaseHeaders(anonKey, { Prefer: 'return=minimal' }),
+        body: JSON.stringify(payload),
+        keepalive: useKeepalive
+      });
+      if (res.ok) synced = true;
+    }
+
+    // إرسال نسخة اختيارية إلى Google Sheets Apps Script إذا كان مربوطاً
+    const sheetUrl = (state.data?.meta?.newsletterSheetWebhookUrl || '').trim();
+    if (sheetUrl) {
+      fetch(sheetUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        keepalive: useKeepalive,
+        body: JSON.stringify({
+          type: 'analytics',
+          session_id: payload.session_id,
+          role: payload.role,
+          total_seconds: payload.total_seconds,
+          by_section: backupDelta.bySection,
+          by_unit: payload.unit_seconds,
+          events: payload.events,
+          app_version: payload.app_version,
+          created_at: new Date().toISOString()
+        })
+      }).catch(() => {});
+    }
+  } catch {
+    synced = false;
+  }
+
+  if (!synced && !useKeepalive) {
+    // إعادة دمج الدلتا لإرسالها لاحقاً بمجرد توفر الشبكة أو جدول Supabase
+    studyAnalytics.pendingDelta.totalSeconds += backupDelta.totalSeconds;
+    for (const k of Object.keys(backupDelta.bySection || {})) {
+      studyAnalytics.pendingDelta.bySection[k] =
+        (studyAnalytics.pendingDelta.bySection[k] || 0) + (backupDelta.bySection[k] || 0);
+    }
+    for (const [uk, uv] of Object.entries(backupDelta.byUnit || {})) {
+      studyAnalytics.pendingDelta.byUnit[uk] = (studyAnalytics.pendingDelta.byUnit[uk] || 0) + Number(uv || 0);
+    }
+    for (const ek of Object.keys(backupDelta.events || {})) {
+      studyAnalytics.pendingDelta.events[ek] =
+        (studyAnalytics.pendingDelta.events[ek] || 0) + (backupDelta.events[ek] || 0);
+    }
+    saveStudyAnalytics();
+  }
+  return synced;
+}
+
+function startStudyTimeTracker() {
+  if (studyTrackerInterval) return;
+
+  if (!studySessionCounted) {
+    studySessionCounted = true;
+    studyAnalytics.sessionsCount = Number(studyAnalytics.sessionsCount || 0) + 1;
+    saveStudyAnalytics();
+  }
+
+  ['pointerdown', 'keydown', 'scroll', 'touchstart', 'click'].forEach((evt) => {
+    window.addEventListener(evt, markStudyActivity, { passive: true });
+  });
+
+  document.addEventListener(
+    'play',
+    (e) => {
+      if (e.target && e.target.tagName === 'AUDIO') {
+        trackStudyEvent('audioPlays');
+      }
+    },
+    true
+  );
+
+  updateStudyTimeStripDom();
+
+  studyTrackerInterval = setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    const isActive = Date.now() - studyLastActivityAt < 65000 || isAnyAppAudioPlaying();
+    if (!isActive) return;
+
+    const today = getLocalDateKey();
+    if (studyAnalytics.todayDate !== today) {
+      studyAnalytics.todayDate = today;
+      studyAnalytics.todaySeconds = 0;
+    }
+
+    studyAnalytics.totalSeconds += 1;
+    studyAnalytics.todaySeconds += 1;
+    studyAnalytics.pendingDelta.totalSeconds += 1;
+
+    const activeSection = state.currentUnitId ? state.currentTab || 'conversation' : 'home';
+    studyAnalytics.bySection[activeSection] = Number(studyAnalytics.bySection[activeSection] || 0) + 1;
+    studyAnalytics.pendingDelta.bySection[activeSection] =
+      Number(studyAnalytics.pendingDelta.bySection[activeSection] || 0) + 1;
+
+    if (state.currentUnitId) {
+      const uidKey = String(state.currentUnitId);
+      studyAnalytics.byUnit[uidKey] = Number(studyAnalytics.byUnit[uidKey] || 0) + 1;
+      studyAnalytics.pendingDelta.byUnit[uidKey] = Number(studyAnalytics.pendingDelta.byUnit[uidKey] || 0) + 1;
+    }
+
+    studyTicksSinceSave += 1;
+    if (studyTicksSinceSave >= 5) {
+      studyTicksSinceSave = 0;
+      saveStudyAnalytics();
+    }
+
+    updateStudyTimeStripDom();
+  }, 1000);
+
+  studySyncInterval = setInterval(() => {
+    flushStudyAnalyticsToCloud({ useKeepalive: false, minSeconds: 25 });
+  }, 45000);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      saveStudyAnalytics();
+      flushStudyAnalyticsToCloud({ useKeepalive: true, minSeconds: 5 });
+    } else {
+      markStudyActivity();
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    saveStudyAnalytics();
+    flushStudyAnalyticsToCloud({ useKeepalive: true, minSeconds: 5 });
+  });
+
+  window.addEventListener('online', () => {
+    flushStudyAnalyticsToCloud({ useKeepalive: false, minSeconds: 5 });
+  });
+}
+
+function renderOwnerAnalyticsDashboard(snapshot) {
+  const container = document.getElementById('ownerAnalyticsCharts');
+  if (!container) return;
+
+  const bySection = snapshot.bySection || createEmptySectionMap();
+  const byUnit = snapshot.byUnit || {};
+  const events = snapshot.events || createEmptyEventsMap();
+
+  const sectionKeys = ['conversation', 'vocab', 'grammar', 'quiz', 'extras', 'home'];
+  const totalSecSum = Math.max(
+    1,
+    sectionKeys.reduce((acc, k) => acc + Number(bySection[k] || 0), 0)
+  );
+  const sortedSections = sectionKeys
+    .map((key) => ({
+      key,
+      label: SECTION_LABELS_AR[key] || key,
+      seconds: Number(bySection[key] || 0)
+    }))
+    .sort((a, b) => b.seconds - a.seconds);
+
+  const unitList = (state.data?.units || [1, 2, 3, 4, 5, 6].map((id) => ({ id, number: `Unit ${id}`, titleAr: '' }))).map(
+    (u) => ({
+      id: String(u.id),
+      label: `${u.number} — ${u.titleAr || `الوحدة ${u.id}`}`,
+      seconds: Number(byUnit[String(u.id)] || 0)
+    })
+  );
+  const totalUnitSum = Math.max(
+    1,
+    unitList.reduce((acc, u) => acc + u.seconds, 0)
+  );
+  const sortedUnits = [...unitList].sort((a, b) => b.seconds - a.seconds);
+
+  const micAttempts = Number(events.micAttempts || 0);
+  const micCorrect = Number(events.micCorrect || 0);
+  const micRate = micAttempts > 0 ? `${Math.round((micCorrect / micAttempts) * 100)}%` : '—';
+
+  const sectionRowsHtml = sortedSections
+    .map((item) => {
+      const pct = snapshot.totalSeconds > 0 ? Math.round((item.seconds / totalSecSum) * 100) : 0;
+      return `
+        <div class="analytics-bar-row">
+          <div class="analytics-bar-head">
+            <span>${escapeHtml(item.label)}</span>
+            <span class="analytics-bar-val">${escapeHtml(formatStudyDurationAr(item.seconds))} (${pct}%)</span>
+          </div>
+          <div class="analytics-bar-track">
+            <div class="analytics-bar-fill" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  const unitRowsHtml = sortedUnits
+    .map((item) => {
+      const pct = item.seconds > 0 ? Math.round((item.seconds / totalUnitSum) * 100) : 0;
+      return `
+        <div class="analytics-bar-row">
+          <div class="analytics-bar-head">
+            <span>${escapeHtml(item.label)}</span>
+            <span class="analytics-bar-val">${escapeHtml(formatStudyDurationAr(item.seconds))} (${pct}%)</span>
+          </div>
+          <div class="analytics-bar-track">
+            <div class="analytics-bar-fill is-unit" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  const setupHint = snapshot.isCloud
+    ? ''
+    : `<div class="analytics-setup-hint">💡 تُعرض حالياً بيانات هذا الجهاز. لتجميع أوقات جميع الطلاب من كافة الأجهزة تلقائياً، نفّذ الجزء الجديد من ملف <code>supabase_setup.sql</code> مرة واحدة في لوحة Supabase (SQL Editor).</div>`;
+
+  container.innerHTML = `
+    ${setupHint}
+    <div class="analytics-card">
+      <h3 class="analytics-card-title">
+        <span>أين يقضي الطلاب أغلب وقتهم؟ (حسب القسم)</span>
+        <span class="status-pill${snapshot.isCloud ? ' ready' : ''}">${snapshot.isCloud ? 'مجمّع من جميع الأجهزة' : 'بيانات هذا الجهاز'}</span>
+      </h3>
+      <div class="analytics-bar-list">${sectionRowsHtml}</div>
+    </div>
+
+    <div class="analytics-card">
+      <h3 class="analytics-card-title">
+        <span>توزيع الوقت حسب الوحدات (الوحدة 1 ← 6)</span>
+      </h3>
+      <div class="analytics-bar-list">${unitRowsHtml}</div>
+    </div>
+
+    <div class="analytics-card">
+      <h3 class="analytics-card-title"><span>مؤشرات التفاعل والمؤثرات التعليمية</span></h3>
+      <div class="analytics-events-grid">
+        <div class="analytics-event-chip">
+          <span>تشغيل الصوتيات والنطق</span>
+          <strong class="ltr" dir="ltr">${Number(events.audioPlays || 0).toLocaleString('en-US')}</strong>
+        </div>
+        <div class="analytics-event-chip">
+          <span>تدريب الميكروفون (نسبة الإتقان)</span>
+          <strong class="ltr" dir="ltr">${micAttempts.toLocaleString('en-US')} (${micRate})</strong>
+        </div>
+        <div class="analytics-event-chip">
+          <span>الاختبارات المكتملة</span>
+          <strong class="ltr" dir="ltr">${Number(events.quizzesCompleted || 0).toLocaleString('en-US')}</strong>
+        </div>
+        <div class="analytics-event-chip">
+          <span>مرات فتح الكتاب</span>
+          <strong class="ltr" dir="ltr">${Number(events.bookOpens || 0).toLocaleString('en-US')}</strong>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 async function refreshOwnerStats() {
   if (el.ownerTotalVisits) el.ownerTotalVisits.textContent = '...';
   if (el.ownerTotalRegistrations) el.ownerTotalRegistrations.textContent = '...';
   if (el.ownerTotalNewsletter) el.ownerTotalNewsletter.textContent = '...';
+  const totalTimeEl = document.getElementById('ownerTotalStudyTime');
+  const avgSesEl = document.getElementById('ownerAvgSession');
+  const totalSesEl = document.getElementById('ownerTotalSessions');
+  if (totalTimeEl) totalTimeEl.textContent = '...';
+  if (avgSesEl) avgSesEl.textContent = '...';
+  if (totalSesEl) totalSesEl.textContent = '...';
+
+  // مزامنة الدلتا المحلية أولاً قبل جلب الإحصائيات
+  await flushStudyAnalyticsToCloud({ useKeepalive: false, minSeconds: 1 }).catch(() => {});
 
   const localVisits = getLocalVisits();
   const localRegs = loadLocalList(REGISTER_STORAGE_KEY);
@@ -6047,15 +6512,22 @@ async function refreshOwnerStats() {
   let visits = null;
   let regs = null;
   let news = null;
+  let cloudAnalytics = null;
   let sourceLabel = 'عدّاد الزيارات المباشر (Abacus) + البريد الخاص';
 
   if (isSupabaseConfigured()) {
     sourceLabel = 'قاعدة بيانات Supabase المتصلة';
-    const counts = await supabaseRpc('get_owner_counts').catch(() => null);
+    const [counts, analytics] = await Promise.all([
+      supabaseRpc('get_owner_counts').catch(() => null),
+      supabaseRpc('get_owner_analytics').catch(() => null)
+    ]);
     if (counts) {
       visits = counts.visits;
       regs = counts.registrations;
       news = counts.newsletter;
+    }
+    if (analytics && typeof analytics.totalSeconds === 'number') {
+      cloudAnalytics = analytics;
     }
   } else {
     const [v, r, n] = await Promise.all([
@@ -6068,6 +6540,35 @@ async function refreshOwnerStats() {
     news = n;
   }
 
+  const useCloudAnalytics = Boolean(cloudAnalytics && (cloudAnalytics.totalSeconds > 0 || cloudAnalytics.sessions > 0));
+  const snapshot = useCloudAnalytics
+    ? {
+        isCloud: true,
+        totalSeconds: Number(cloudAnalytics.totalSeconds || 0),
+        sessions: Math.max(1, Number(cloudAnalytics.sessions || 0)),
+        devices: Number(cloudAnalytics.devices || 0),
+        bySection: { ...createEmptySectionMap(), ...(cloudAnalytics.bySection || {}) },
+        byUnit: cloudAnalytics.byUnit || {},
+        events: { ...createEmptyEventsMap(), ...(cloudAnalytics.events || {}) },
+        visits: visits !== null ? visits : localVisits,
+        regs: regs !== null ? regs : localRegs.length,
+        news: news !== null ? news : localNews.length
+      }
+    : {
+        isCloud: false,
+        totalSeconds: Number(studyAnalytics.totalSeconds || 0),
+        sessions: Math.max(1, Number(studyAnalytics.sessionsCount || 1)),
+        devices: 1,
+        bySection: { ...studyAnalytics.bySection },
+        byUnit: { ...studyAnalytics.byUnit },
+        events: { ...studyAnalytics.events },
+        visits: visits !== null ? visits : localVisits,
+        regs: regs !== null ? regs : localRegs.length,
+        news: news !== null ? news : localNews.length
+      };
+
+  lastOwnerAnalyticsSnapshot = snapshot;
+
   if (el.ownerTotalVisits) {
     el.ownerTotalVisits.textContent = visits !== null ? visits.toLocaleString('en-US') : String(localVisits);
   }
@@ -6077,13 +6578,96 @@ async function refreshOwnerStats() {
   if (el.ownerTotalNewsletter) {
     el.ownerTotalNewsletter.textContent = news !== null ? news.toLocaleString('en-US') : String(localNews.length);
   }
+  if (totalTimeEl) {
+    totalTimeEl.textContent = formatStudyDurationAr(snapshot.totalSeconds);
+  }
+  if (avgSesEl) {
+    const avgSec = snapshot.sessions > 0 ? Math.round(snapshot.totalSeconds / snapshot.sessions) : 0;
+    avgSesEl.textContent = formatStudyDurationAr(avgSec);
+  }
+  if (totalSesEl) {
+    totalSesEl.textContent = snapshot.sessions.toLocaleString('en-US');
+  }
+
+  renderOwnerAnalyticsDashboard(snapshot);
 
   if (el.ownerLocalSummary) {
     el.ownerLocalSummary.innerHTML = `
       <strong>مصدر الإحصائيات:</strong> ${escapeHtml(sourceLabel)}<br />
-      <strong>بريد استقبال البيانات الخاص بك:</strong> <span class="ltr" dir="ltr">${escapeHtml(getFeedbackEmail() || 'غير محدد')}</span><br />
-      <strong>على هذا الجهاز:</strong> ${localVisits} زيارة • ${localRegs.length} تسجيل • ${localNews.length} اشتراك نشرة • ${localFeedback.length} ملاحظة${savedRating ? ` • تقييم ${savedRating.stars}/5` : ''}
+      <strong>بريد استقبال التقارير الخاص بك:</strong> <span class="ltr" dir="ltr">${escapeHtml(getFeedbackEmail() || 'غير محدد')}</span><br />
+      <strong>على هذا الجهاز:</strong> ${localVisits} زيارة • وقت الدراسة ${escapeHtml(formatStudyDurationAr(studyAnalytics.totalSeconds))} (اليوم: ${escapeHtml(formatStudyDurationAr(studyAnalytics.todaySeconds))}) • ${localRegs.length} تسجيل • ${localNews.length} اشتراك نشرة • ${localFeedback.length} ملاحظة${savedRating ? ` • تقييم ${savedRating.stars}/5` : ''}
     `;
+  }
+}
+
+async function sendOwnerAnalyticsEmail() {
+  const email = getFeedbackEmail();
+  if (!email) {
+    showToast('لم يتم ضبط بريد المالك.');
+    return;
+  }
+  const btn = document.getElementById('sendOwnerReportEmailBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'جاري إرسال التقرير...';
+  }
+
+  try {
+    const snap = lastOwnerAnalyticsSnapshot || {
+      isCloud: false,
+      totalSeconds: studyAnalytics.totalSeconds,
+      sessions: Math.max(1, studyAnalytics.sessionsCount || 1),
+      bySection: studyAnalytics.bySection,
+      byUnit: studyAnalytics.byUnit,
+      events: studyAnalytics.events,
+      visits: getLocalVisits(),
+      regs: loadLocalList(REGISTER_STORAGE_KEY).length,
+      news: loadLocalList(NEWSLETTER_STORAGE_KEY).length
+    };
+
+    const avgSec = snap.sessions > 0 ? Math.round(snap.totalSeconds / snap.sessions) : 0;
+    const secLines = Object.entries(SECTION_LABELS_AR)
+      .map(([k, label]) => `${label}: ${formatStudyDurationAr(snap.bySection?.[k] || 0)}`)
+      .join(' | ');
+    const unitLines = [1, 2, 3, 4, 5, 6]
+      .map((id) => `Unit ${id}: ${formatStudyDurationAr(snap.byUnit?.[String(id)] || 0)}`)
+      .join(' | ');
+
+    const fields = {
+      المصدر: snap.isCloud ? 'مجمّع من جميع الأجهزة (Supabase)' : 'تقرير من هذا الجهاز',
+      إجمالي_الزيارات: String(snap.visits || 0),
+      إجمالي_وقت_الدراسة: formatStudyDurationAr(snap.totalSeconds),
+      متوسط_مدة_الجلسة: formatStudyDurationAr(avgSec),
+      عدد_الجلسات: String(snap.sessions),
+      أكثر_قسم_تفاعلاً: getTopSectionLabel(snap.bySection),
+      توزيع_الأقسام: secLines,
+      توزيع_الوحدات: unitLines,
+      تشغيل_الصوتيات: String(snap.events?.audioPlays || 0),
+      محاولات_الميكروفون: `${snap.events?.micAttempts || 0} (صحيح: ${snap.events?.micCorrect || 0})`,
+      الاختبارات_المكتملة: String(snap.events?.quizzesCompleted || 0),
+      فتح_الكتاب: String(snap.events?.bookOpens || 0),
+      التسجيلات_والنشرة: `${snap.regs || 0} تسجيل • ${snap.news || 0} مشترك`,
+      الإصدار: getAppVersionLabel(),
+      التاريخ: new Date().toLocaleString('ar-SA')
+    };
+
+    const subject = `[${getAppVersionLabel()}] تقرير وقت الدراسة والمؤثرات`;
+    const sent = navigator.onLine ? await sendPrivateToOwnerInbox(subject, fields) : false;
+
+    if (sent) {
+      showToast(`تم إرسال التقرير التحليلي إلى بريدك (${email}) بنجاح ✓`);
+    } else {
+      const bodyText = Object.entries(fields)
+        .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`)
+        .join('\n');
+      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+      showToast('تم فتح تطبيق البريد جاهزاً لإرسال التقرير ✓');
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '📧 إرسال التقرير لبريدي';
+    }
   }
 }
 
@@ -6099,7 +6683,26 @@ function closeOwnerStatsModal() {
 function exportOwnerCsv() {
   const regs = loadLocalList(REGISTER_STORAGE_KEY);
   const news = loadLocalList(NEWSLETTER_STORAGE_KEY);
-  const rows = [['Type', 'Role', 'Name', 'Email', 'Phone', 'Newsletter', 'Date']];
+  const snap = lastOwnerAnalyticsSnapshot || {
+    totalSeconds: studyAnalytics.totalSeconds,
+    sessions: Math.max(1, studyAnalytics.sessionsCount || 1),
+    bySection: studyAnalytics.bySection,
+    byUnit: studyAnalytics.byUnit,
+    events: studyAnalytics.events
+  };
+
+  const rows = [['Type', 'Category/Role', 'Name/Metric', 'Email/Value', 'Phone/Seconds', 'Newsletter/Extra', 'Date']];
+  Object.entries(SECTION_LABELS_AR).forEach(([k, label]) => {
+    const secs = Number(snap.bySection?.[k] || 0);
+    rows.push(['StudyTime-Section', label, k, formatStudyDurationAr(secs), String(secs), '', new Date().toISOString()]);
+  });
+  [1, 2, 3, 4, 5, 6].forEach((id) => {
+    const secs = Number(snap.byUnit?.[String(id)] || 0);
+    rows.push(['StudyTime-Unit', `Unit ${id}`, `u${id}`, formatStudyDurationAr(secs), String(secs), '', new Date().toISOString()]);
+  });
+  Object.entries(snap.events || {}).forEach(([ek, ev]) => {
+    rows.push(['Impact-Event', ek, ek, String(ev || 0), '', '', new Date().toISOString()]);
+  });
   regs.forEach((r) => {
     rows.push(['Registration', r.role || '', r.name || '', r.email || '', r.phone || '', r.newsletter ? 'Yes' : 'No', r.createdAt || '']);
   });
@@ -6112,12 +6715,12 @@ function exportOwnerCsv() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `super-goal-2-subscribers-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `super-goal-2-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast('تم تصدير ملف CSV بنجاح ✓');
+  showToast('تم تصدير ملف التحليلات والبيانات (CSV) بنجاح ✓');
 }
 
 /* ==========================================================================
@@ -6162,6 +6765,7 @@ async function loadAppData() {
     updateRegisterButtonLabels();
     trackVisitOncePerSession();
     initOfflineMediaSupport();
+    startStudyTimeTracker();
 
     el.loadingState.classList.add('hidden');
     showHome();
@@ -6273,6 +6877,7 @@ function bindGlobalEvents() {
     if (e.target === el.ownerStatsModal) closeOwnerStatsModal();
   });
   el.refreshOwnerStatsBtn?.addEventListener('click', refreshOwnerStats);
+  document.getElementById('sendOwnerReportEmailBtn')?.addEventListener('click', sendOwnerAnalyticsEmail);
   el.exportOwnerCsvBtn?.addEventListener('click', exportOwnerCsv);
 
   document.addEventListener('keydown', (e) => {
@@ -6510,13 +7115,13 @@ function renderOfflineUi() {
   }
   if (heroText) {
     if (off.downloading) {
-      heroText.textContent = 'جاري حفظ صور الكتاب والصوتيات للاستخدام بدون اتصال...';
+      heroText.textContent = 'جاري حفظ كامل الكتاب والصور والصوتيات للاستخدام بدون اتصال...';
     } else if (isComplete) {
-      heroText.textContent = `جاهز للعمل بدون اتصال ✓ (${off.cached}/${off.total} ملف)`;
+      heroText.textContent = `جاهز بالكامل بدون اتصال ✓ (${off.cached}/${off.total} ملف)`;
     } else if (isPartial) {
       heroText.textContent = `العمل بدون اتصال: محفوظ ${off.cached} من ${off.total} ملفاً`;
     } else {
-      heroText.textContent = 'العمل بدون اتصال: احفظ الصور والصوتيات (~19 MB)';
+      heroText.textContent = 'العمل بدون اتصال: احفظ كامل الكتاب والصور والصوتيات (~45 MB)';
     }
   }
   if (heroBtn) {
@@ -6587,7 +7192,7 @@ function renderOfflineUi() {
       downloadBtn.textContent = `استكمال التحميل (${off.total - off.cached} متبقي)`;
       downloadBtn.className = 'btn btn-primary btn-sm';
     } else {
-      downloadBtn.textContent = 'تحميل الكل للاستخدام بدون اتصال (~19 MB)';
+      downloadBtn.textContent = 'تحميل كامل الكتاب والملفات بدون اتصال (~45 MB)';
       downloadBtn.className = 'btn btn-primary btn-sm';
     }
   }

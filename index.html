@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=28-dev" />
+  <link rel="stylesheet" href="./styles.css?v=29-dev" />
 </head>
 <body>
   <div class="dev-env-ribbon" role="status">
@@ -110,6 +110,22 @@
           </div>
         </div>
 
+        <div class="study-time-strip" id="studyTimeStrip" aria-label="عدّاد وقت الدراسة النشط">
+          <div class="study-time-pill">
+            <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>دراستك اليوم:</span>
+            <strong id="statStudyToday">0 ث</strong>
+          </div>
+          <div class="study-time-pill">
+            <span>إجمالي وقتك:</span>
+            <strong id="statStudyTotal">0 د</strong>
+          </div>
+          <div class="study-time-pill">
+            <span>الأكثر تفاعلاً:</span>
+            <strong id="statTopSection">—</strong>
+          </div>
+        </div>
+
         <div class="hero-footer">
           <button type="button" class="btn btn-secondary" id="heroRegisterBtn">
             <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -123,7 +139,7 @@
           <div class="offline-pack-row">
             <div class="offline-pack-info" id="heroOfflineInfo">
               <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-              <span id="heroOfflineText">العمل بدون اتصال: احفظ الصور والصوتيات (~19 MB)</span>
+              <span id="heroOfflineText">العمل بدون اتصال: احفظ كامل الكتاب والصور والصوتيات (~45 MB)</span>
             </div>
             <div class="offline-pack-actions">
               <button type="button" class="btn btn-outline btn-sm" id="heroOfflineBtn">تحميل بدون اتصال</button>
@@ -135,7 +151,7 @@
               <div class="offline-progress-fill" id="heroOfflineProgressFill"></div>
             </div>
             <div class="offline-progress-meta">
-              <span id="heroOfflineProgressText">0 / 114 ملف</span>
+              <span id="heroOfflineProgressText">0 / 115 ملف</span>
               <span class="ltr" dir="ltr" id="heroOfflineProgressPct">0%</span>
             </div>
           </div>
@@ -308,18 +324,18 @@
             <h3>العمل بدون اتصال بالإنترنت</h3>
             <span class="status-pill" id="offlineModalBadge">جاري الفحص...</span>
           </div>
-          <p class="resource-desc">احفظ جميع <strong>صور الكتاب والملفات الصوتية الأصلية</strong> للوحدات 1–6 (<span id="offlineTotalCountText">114</span> ملفاً • ~19 ميجابايت) على جهازك لتعمل بالكامل بدون إنترنت، مع دعم التقديم والقفز الصوتي. كما تُحفظ أي صورة أو مقطع صوتي تفتحه تلقائياً.</p>
+          <p class="resource-desc">احفظ <strong>كامل الكتاب المدرسي (267 صفحة PDF)</strong> وجميع <strong>صور الكتاب والملفات الصوتية الأصلية</strong> للوحدات 1–6 (<span id="offlineTotalCountText">115</span> ملفاً • ~45 ميجابايت) على جهازك لتعمل بالكامل بدون إنترنت، مع دعم القفز لصفحات الكتاب والتقديم الصوتي.</p>
           <div class="offline-progress-wrap hidden" id="offlineModalProgressWrap">
             <div class="offline-progress-track">
               <div class="offline-progress-fill" id="offlineModalProgressFill"></div>
             </div>
             <div class="offline-progress-meta">
-              <span id="offlineModalProgressText">0 / 114 ملف</span>
+              <span id="offlineModalProgressText">0 / 115 ملف</span>
               <span class="ltr" dir="ltr" id="offlineModalProgressPct">0%</span>
             </div>
           </div>
           <div class="offline-modal-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="offlineDownloadBtn">تحميل الكل للاستخدام بدون اتصال (~19 MB)</button>
+            <button type="button" class="btn btn-primary btn-sm" id="offlineDownloadBtn">تحميل كامل الكتاب والملفات بدون اتصال (~45 MB)</button>
             <button type="button" class="btn btn-outline btn-sm hidden" id="offlineCancelBtn">إلغاء التحميل</button>
             <button type="button" class="btn btn-ghost btn-sm hidden" id="offlineClearBtn">حذف الملفات المحفوظة</button>
           </div>
@@ -614,13 +630,13 @@
     </div>
   </div>
 
-  <!-- لوحة إحصائيات المالك وعدّاد الزيارات (مخفية عن الطلاب) -->
+  <!-- لوحة إحصائيات المالك وعدّاد الزيارات وتحليلات وقت الدراسة (مخفية عن الطلاب) -->
   <div class="modal-backdrop hidden" id="ownerStatsModal" role="dialog" aria-modal="true" aria-labelledby="ownerStatsTitle">
     <div class="modal-sheet">
       <div class="modal-header">
         <div>
-          <h2 id="ownerStatsTitle">📊 لوحة إحصائيات المالك (خاصة)</h2>
-          <p class="modal-subtitle">عدّاد الزيارات وإحصائيات التسجيل والنشرة البريدية</p>
+          <h2 id="ownerStatsTitle">📊 لوحة تحليلات المالك ووقت الدراسة</h2>
+          <p class="modal-subtitle">قياس الزيارات، وقت الدراسة النشط، وأكثر الأقسام والوحدات تفاعلاً</p>
         </div>
         <button type="button" class="icon-btn" id="closeOwnerStatsBtn" aria-label="إغلاق">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -636,6 +652,14 @@
             <strong class="owner-stat-value ltr" dir="ltr" id="ownerTotalVisits">...</strong>
           </div>
           <div class="owner-stat-card">
+            <span class="owner-stat-label">إجمالي وقت الدراسة</span>
+            <strong class="owner-stat-value" id="ownerTotalStudyTime">...</strong>
+          </div>
+          <div class="owner-stat-card">
+            <span class="owner-stat-label">متوسط الجلسة</span>
+            <strong class="owner-stat-value" id="ownerAvgSession">...</strong>
+          </div>
+          <div class="owner-stat-card">
             <span class="owner-stat-label">التسجيلات (طلاب/معلمون)</span>
             <strong class="owner-stat-value ltr" dir="ltr" id="ownerTotalRegistrations">...</strong>
           </div>
@@ -643,22 +667,31 @@
             <span class="owner-stat-label">مشتركو النشرة</span>
             <strong class="owner-stat-value ltr" dir="ltr" id="ownerTotalNewsletter">...</strong>
           </div>
+          <div class="owner-stat-card">
+            <span class="owner-stat-label">الجلسات المسجلة</span>
+            <strong class="owner-stat-value ltr" dir="ltr" id="ownerTotalSessions">...</strong>
+          </div>
         </div>
+
+        <div class="owner-analytics-section" id="ownerAnalyticsCharts"></div>
 
         <div class="owner-local-summary" id="ownerLocalSummary">
           جاري تحميل الإحصائيات...
         </div>
 
         <p class="privacy-note-box">
-          🔒 جميع إيميلات النشرة البريدية وبيانات الطلاب والمعلمين (الإيميلات والجوالات) من كافة الأجهزة تُرسل مباشرة وبسرية إلى بريدك الإلكتروني المسجل ولا تُعرض أبداً للزوار الآخرين.
+          🔒 جميع إحصائيات وقت الدراسة تُجمع تلقائياً وبشكل مجهول ومجمّع لقياس الفاعلية التعليمية، بينما تبقى بيانات الطلاب والمعلمين وإيميلات النشرة خاصة بك وحدك.
         </p>
 
         <div class="feedback-submit-row">
           <button type="button" class="btn btn-primary" id="refreshOwnerStatsBtn">
-            🔄 تحديث العدّاد
+            🔄 تحديث التحليلات
+          </button>
+          <button type="button" class="btn btn-secondary" id="sendOwnerReportEmailBtn">
+            📧 إرسال التقرير لبريدي
           </button>
           <button type="button" class="btn btn-outline" id="exportOwnerCsvBtn">
-            ⬇️ تصدير سجل هذا الجهاز (CSV)
+            ⬇️ تصدير CSV
           </button>
         </div>
       </div>
@@ -729,6 +762,6 @@
     <p class="lightbox-caption" id="lightboxCaption"></p>
   </div>
 
-  <script src="./app.js?v=28-dev" defer></script>
+  <script src="./app.js?v=29-dev" defer></script>
 </body>
 </html>

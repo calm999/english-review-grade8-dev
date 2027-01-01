@@ -13,7 +13,7 @@
     "supabaseAnonKey": "sb_publishable_z1NxN5zWdYUuczViv-ObUg_qOjo4a9i"
   },
   "bookTitle": "كتاب اللغة الإنجليزية - الصف الثاني المتوسط (Super Goal 2)",
-  "bookUrl": "https://drive.google.com/file/d/18ZKKxZCwmcVL_bCNrELWJkTocQXeqmEM/view",
+  "bookUrl": "./assets/super_goal_2_book.pdf",
   "units": [
     {
       "id": 1,
@@ -8123,5 +8123,6 @@
       }
     }
   ],
-  "defaultPdfPageOffset": 6
+  "defaultPdfPageOffset": 6,
+  "bookDriveBackupUrl": "https://drive.google.com/file/d/18ZKKxZCwmcVL_bCNrELWJkTocQXeqmEM/view"
 }
