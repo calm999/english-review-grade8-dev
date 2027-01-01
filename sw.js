@@ -1,12 +1,14 @@
-const CORE_CACHE = 'en-review-g8-dev-v29';
+const CORE_CACHE = 'en-review-g8-dev-v30';
 const MEDIA_CACHE = 'en-review-g8-dev-media-v1';
 
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=29-dev',
-  './app.js?v=29-dev',
-  './units_data.json?v=29-dev',
+  './styles.css?v=30-dev',
+  './app.js?v=30-dev',
+  './units_data.json?v=30-dev',
+  './vendor/pdf.min.js',
+  './vendor/pdf.worker.min.js',
   './manifest.json',
   './icon.svg'
 ];

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=29-dev" />
+  <link rel="stylesheet" href="./styles.css?v=30-dev" />
 </head>
 <body>
   <div class="dev-env-ribbon" role="status">
@@ -762,6 +762,63 @@
     <p class="lightbox-caption" id="lightboxCaption"></p>
   </div>
 
-  <script src="./app.js?v=29-dev" defer></script>
+  <!-- عارض الكتاب المدرسي المدمج داخل التطبيق (يعمل على التابلت والجوال بدون تحميل متكرر وبدون إنترنت) -->
+  <div class="modal-backdrop book-viewer-backdrop hidden" id="bookViewerModal" role="dialog" aria-modal="true" aria-labelledby="bookViewerTitle">
+    <div class="book-viewer-shell">
+      <div class="book-viewer-header">
+        <div class="book-viewer-title-group">
+          <h2 id="bookViewerTitle">الكتاب المدرسي — Super Goal 2</h2>
+          <span class="book-viewer-page-meta" id="bookViewerPageMeta">جاري تجهيز الصفحة...</span>
+        </div>
+        <div class="book-viewer-header-actions">
+          <a class="btn btn-outline btn-sm book-viewer-ext-btn" id="bookViewerExternalBtn" href="./assets/super_goal_2_book.pdf" target="_blank" rel="noopener noreferrer" title="فتح أو حفظ ملف PDF خارجياً">
+            <span>حفظ PDF ↗</span>
+          </a>
+          <button type="button" class="icon-btn book-viewer-close-btn" id="closeBookViewerBtn" aria-label="إغلاق الكتاب">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="book-viewer-toolbar">
+        <div class="book-viewer-nav-group">
+          <button type="button" class="btn btn-outline btn-sm" id="bookPrevPageBtn" aria-label="الصفحة السابقة">السابقة</button>
+          <form class="book-page-jump-form" id="bookPageJumpForm">
+            <label for="bookPageJumpInput" class="sr-only">رقم صفحة الكتاب</label>
+            <input type="number" id="bookPageJumpInput" class="book-page-input ltr" dir="ltr" min="1" max="267" inputmode="numeric" aria-label="رقم الصفحة" />
+            <span class="book-page-total ltr" dir="ltr" id="bookPageTotalLabel">/ 267</span>
+            <button type="submit" class="btn btn-primary btn-sm" id="bookPageJumpBtn">انتقال</button>
+          </form>
+          <button type="button" class="btn btn-outline btn-sm" id="bookNextPageBtn" aria-label="الصفحة التالية">التالية</button>
+        </div>
+
+        <div class="book-viewer-zoom-group">
+          <button type="button" class="btn btn-outline btn-sm" id="bookZoomOutBtn" aria-label="تصغير">−</button>
+          <span class="book-zoom-label ltr" dir="ltr" id="bookZoomLabel">100%</span>
+          <button type="button" class="btn btn-outline btn-sm" id="bookZoomInBtn" aria-label="تكبير">+</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="bookZoomFitBtn">ملاءمة</button>
+        </div>
+      </div>
+
+      <div class="book-viewer-stage" id="bookViewerStage">
+        <div class="book-viewer-loading hidden" id="bookViewerLoading" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p id="bookViewerLoadingText">جاري فتح صفحة الكتاب...</p>
+        </div>
+        <div class="book-viewer-error hidden" id="bookViewerError" role="alert">
+          <p id="bookViewerErrorText">تعذر عرض الصفحة داخل التطبيق.</p>
+          <a class="btn btn-primary btn-sm" id="bookViewerFallbackLink" href="./assets/super_goal_2_book.pdf" target="_blank" rel="noopener noreferrer">فتح الملف خارجياً ↗</a>
+        </div>
+        <div class="book-viewer-canvas-wrap" id="bookViewerCanvasWrap">
+          <canvas id="bookViewerCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./vendor/pdf.min.js" defer></script>
+  <script src="./app.js?v=30-dev" defer></script>
 </body>
 </html>

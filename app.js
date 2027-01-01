@@ -4,15 +4,17 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=29-dev';
-const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v29';
+const DATA_URL = './units_data.json?v=30-dev';
+const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v30';
 const OFFLINE_MEDIA_CACHE = 'en-review-g8-dev-media-v1';
 const OFFLINE_CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=29-dev',
-  './app.js?v=29-dev',
-  './units_data.json?v=29-dev',
+  './styles.css?v=30-dev',
+  './app.js?v=30-dev',
+  './units_data.json?v=30-dev',
+  './vendor/pdf.min.js',
+  './vendor/pdf.worker.min.js',
   './manifest.json',
   './icon.svg'
 ];
@@ -524,16 +526,385 @@ function toPdfPageNumber(bookPage) {
   return Math.max(1, num + getPdfPageOffset());
 }
 
+/* ==========================================================================
+   عارض الكتاب المدرسي المدمج داخل التطبيق (PDF.js محلي — بدون تحميل متكرر على التابلت)
+   ========================================================================== */
+
+const pdfViewerState = {
+  doc: null,
+  sourceKey: '',
+  pageNum: 1,
+  totalPages: 0,
+  zoomMultiplier: 1.0,
+  renderTask: null,
+  renderToken: 0,
+  isOpen: false,
+  touchStartX: null,
+  touchStartY: null,
+  resizeTimer: null
+};
+
+function resetCachedPdfDocument() {
+  if (pdfViewerState.doc) {
+    try {
+      pdfViewerState.doc.destroy();
+    } catch {
+      // ignore
+    }
+    pdfViewerState.doc = null;
+    pdfViewerState.sourceKey = '';
+    pdfViewerState.totalPages = 0;
+  }
+}
+
+function getBookViewerEls() {
+  return {
+    modal: document.getElementById('bookViewerModal'),
+    title: document.getElementById('bookViewerTitle'),
+    meta: document.getElementById('bookViewerPageMeta'),
+    extBtn: document.getElementById('bookViewerExternalBtn'),
+    fallbackLink: document.getElementById('bookViewerFallbackLink'),
+    closeBtn: document.getElementById('closeBookViewerBtn'),
+    prevBtn: document.getElementById('bookPrevPageBtn'),
+    nextBtn: document.getElementById('bookNextPageBtn'),
+    jumpForm: document.getElementById('bookPageJumpForm'),
+    jumpInput: document.getElementById('bookPageJumpInput'),
+    totalLabel: document.getElementById('bookPageTotalLabel'),
+    zoomOutBtn: document.getElementById('bookZoomOutBtn'),
+    zoomInBtn: document.getElementById('bookZoomInBtn'),
+    zoomFitBtn: document.getElementById('bookZoomFitBtn'),
+    zoomLabel: document.getElementById('bookZoomLabel'),
+    stage: document.getElementById('bookViewerStage'),
+    loading: document.getElementById('bookViewerLoading'),
+    loadingText: document.getElementById('bookViewerLoadingText'),
+    errorBox: document.getElementById('bookViewerError'),
+    errorText: document.getElementById('bookViewerErrorText'),
+    canvas: document.getElementById('bookViewerCanvas')
+  };
+}
+
+function setBookViewerLoading(show, text = 'جاري فتح صفحة الكتاب...') {
+  const v = getBookViewerEls();
+  if (v.loadingText && text) v.loadingText.textContent = text;
+  if (v.loading) v.loading.classList.toggle('hidden', !show);
+}
+
+function setBookViewerError(show, text = '') {
+  const v = getBookViewerEls();
+  if (v.errorText && text) v.errorText.textContent = text;
+  if (v.errorBox) v.errorBox.classList.toggle('hidden', !show);
+}
+
+function updateBookViewerToolbar() {
+  const v = getBookViewerEls();
+  const total = pdfViewerState.totalPages || 0;
+  const page = pdfViewerState.pageNum || 1;
+  const offset = getPdfPageOffset();
+  const bookPageEst = page - offset;
+
+  if (v.meta) {
+    v.meta.textContent =
+      total > 0
+        ? bookPageEst >= 1
+          ? `صفحة الكتاب ${bookPageEst} • صفحة PDF ${page} من ${total}`
+          : `صفحة PDF ${page} من ${total}`
+        : 'جاري تجهيز الكتاب...';
+  }
+  if (v.jumpInput) {
+    v.jumpInput.value = String(page);
+    if (total > 0) v.jumpInput.max = String(total);
+  }
+  if (v.totalLabel && total > 0) {
+    v.totalLabel.textContent = `/ ${total}`;
+  }
+  if (v.prevBtn) v.prevBtn.disabled = page <= 1;
+  if (v.nextBtn) v.nextBtn.disabled = total > 0 && page >= total;
+  if (v.zoomLabel) v.zoomLabel.textContent = `${Math.round(pdfViewerState.zoomMultiplier * 100)}%`;
+}
+
+async function renderBookViewerPage(targetPage) {
+  const v = getBookViewerEls();
+  if (!pdfViewerState.doc || !v.canvas || !v.stage) return;
+
+  const total = pdfViewerState.doc.numPages;
+  const clamped = Math.max(1, Math.min(total, Number(targetPage) || 1));
+  pdfViewerState.pageNum = clamped;
+  pdfViewerState.totalPages = total;
+  updateBookViewerToolbar();
+
+  const token = ++pdfViewerState.renderToken;
+  if (pdfViewerState.renderTask) {
+    try {
+      pdfViewerState.renderTask.cancel();
+    } catch {
+      // ignore
+    }
+    pdfViewerState.renderTask = null;
+  }
+
+  setBookViewerError(false);
+  setBookViewerLoading(true, `جاري عرض الصفحة ${clamped} من ${total}...`);
+
+  try {
+    const page = await pdfViewerState.doc.getPage(clamped);
+    if (token !== pdfViewerState.renderToken) return;
+
+    const unscaledVp = page.getViewport({ scale: 1 });
+    const stagePadding = window.innerWidth <= 600 ? 18 : 32;
+    const availW = Math.max(260, (v.stage.clientWidth || window.innerWidth) - stagePadding);
+    const maxDesktopW = Math.min(availW, 920);
+    const fitScale = maxDesktopW / unscaledVp.width;
+    const effectiveScale = Math.max(0.4, Math.min(4.0, fitScale * pdfViewerState.zoomMultiplier));
+
+    const viewport = page.getViewport({ scale: effectiveScale });
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    v.canvas.width = Math.floor(viewport.width * dpr);
+    v.canvas.height = Math.floor(viewport.height * dpr);
+    v.canvas.style.width = `${Math.floor(viewport.width)}px`;
+    v.canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+    const ctx = v.canvas.getContext('2d', { alpha: false });
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const renderTask = page.render({ canvasContext: ctx, viewport });
+    pdfViewerState.renderTask = renderTask;
+    await renderTask.promise;
+
+    if (token !== pdfViewerState.renderToken) return;
+    pdfViewerState.renderTask = null;
+    setBookViewerLoading(false);
+    v.stage.scrollTop = 0;
+  } catch (err) {
+    if (err && err.name === 'RenderingCancelledException') return;
+    if (token !== pdfViewerState.renderToken) return;
+    setBookViewerLoading(false);
+    setBookViewerError(true, 'تعذر عرض هذه الصفحة الآن. يمكنك المحاولة مرة أخرى أو فتح الملف خارجياً.');
+  }
+}
+
+function closeInAppBookViewer() {
+  const v = getBookViewerEls();
+  pdfViewerState.isOpen = false;
+  if (pdfViewerState.renderTask) {
+    try {
+      pdfViewerState.renderTask.cancel();
+    } catch {
+      // ignore
+    }
+    pdfViewerState.renderTask = null;
+  }
+  v.modal?.classList.add('hidden');
+}
+
+async function openInAppPdfBookViewer({ url = '', localBlob = null, sourceKey = '', targetPdfPage = 1, title = '' }) {
+  const v = getBookViewerEls();
+  if (!v.modal || !window.pdfjsLib) {
+    return false;
+  }
+
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.js';
+
+  // إغلاق نافذة الموارد إذا كانت مفتوحة حتى يظهر الكتاب بملء الشاشة
+  closeResourcesModal();
+
+  pdfViewerState.isOpen = true;
+  pdfViewerState.zoomMultiplier = 1.0;
+  v.modal.classList.remove('hidden');
+
+  if (v.title) v.title.textContent = title || state.data?.bookTitle || 'الكتاب المدرسي — Super Goal 2';
+
+  const extHref = url || state.localBookBlobUrl || './assets/super_goal_2_book.pdf';
+  if (v.extBtn) v.extBtn.href = extHref;
+  if (v.fallbackLink) v.fallbackLink.href = extHref;
+
+  setBookViewerError(false);
+
+  // إذا كان نفس الكتاب مفتوحاً بالفعل في الذاكرة، نقفز فوراً للصفحة دون أي تحميل!
+  if (pdfViewerState.doc && pdfViewerState.sourceKey === sourceKey) {
+    await renderBookViewerPage(targetPdfPage);
+    return true;
+  }
+
+  setBookViewerLoading(true, 'جاري فتح الكتاب داخل التطبيق...');
+  resetCachedPdfDocument();
+
+  try {
+    let docParams = null;
+
+    if (localBlob) {
+      const buf = await localBlob.arrayBuffer();
+      docParams = { data: new Uint8Array(buf) };
+    } else if (url) {
+      const absUrl = new URL(url, window.location.href).href;
+      // إذا كان الكتاب محفوظاً مسبقاً في كاش العمل بدون اتصال ولم يكن Service Worker نشطاً بعد، نقرأه مباشرة من الكاش
+      let cachedBuf = null;
+      if ('caches' in window && !navigator.serviceWorker?.controller) {
+        try {
+          const mediaCache = await caches.open(OFFLINE_MEDIA_CACHE);
+          const cachedResp = await mediaCache.match(absUrl);
+          if (cachedResp) {
+            cachedBuf = await cachedResp.arrayBuffer();
+          }
+        } catch {
+          cachedBuf = null;
+        }
+      }
+
+      if (cachedBuf) {
+        docParams = { data: new Uint8Array(cachedBuf) };
+      } else {
+        // استخدام Range streaming لفتح الصفحة المطلوبة فوراً دون تنزيل كامل الملف في كل مرة
+        docParams = {
+          url: absUrl,
+          rangeChunkSize: 262144,
+          disableAutoFetch: true,
+          disableStream: false
+        };
+      }
+    }
+
+    if (!docParams) throw new Error('No PDF source');
+
+    const loadingTask = window.pdfjsLib.getDocument(docParams);
+    const pdfDoc = await loadingTask.promise;
+
+    if (!pdfViewerState.isOpen) {
+      pdfDoc.destroy().catch(() => {});
+      return true;
+    }
+
+    pdfViewerState.doc = pdfDoc;
+    pdfViewerState.sourceKey = sourceKey;
+    pdfViewerState.totalPages = pdfDoc.numPages;
+
+    await renderBookViewerPage(targetPdfPage);
+    return true;
+  } catch (err) {
+    console.error('In-app PDF viewer failed:', err);
+    setBookViewerLoading(false);
+    setBookViewerError(
+      true,
+      !navigator.onLine
+        ? 'الكتاب غير محفوظ بعد للعمل بدون اتصال. اضغط «تحميل بدون اتصال» من الصفحة الرئيسية أثناء الاتصال بالإنترنت.'
+        : 'تعذر فتح الكتاب داخل العارض المدمج. يمكنك المحاولة مرة أخرى أو فتحه خارجياً.'
+    );
+    return true;
+  }
+}
+
+function bindBookViewerEvents() {
+  const v = getBookViewerEls();
+  if (!v.modal) return;
+
+  v.closeBtn?.addEventListener('click', closeInAppBookViewer);
+  v.modal.addEventListener('click', (e) => {
+    if (e.target === v.modal) closeInAppBookViewer();
+  });
+
+  v.prevBtn?.addEventListener('click', () => {
+    if (pdfViewerState.pageNum > 1) renderBookViewerPage(pdfViewerState.pageNum - 1);
+  });
+
+  v.nextBtn?.addEventListener('click', () => {
+    if (pdfViewerState.pageNum < pdfViewerState.totalPages) renderBookViewerPage(pdfViewerState.pageNum + 1);
+  });
+
+  v.jumpForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = parseInt(v.jumpInput?.value || '1', 10);
+    if (Number.isFinite(val)) {
+      renderBookViewerPage(val);
+    }
+  });
+
+  v.zoomInBtn?.addEventListener('click', () => {
+    pdfViewerState.zoomMultiplier = Math.min(2.6, Number((pdfViewerState.zoomMultiplier + 0.2).toFixed(2)));
+    renderBookViewerPage(pdfViewerState.pageNum);
+  });
+
+  v.zoomOutBtn?.addEventListener('click', () => {
+    pdfViewerState.zoomMultiplier = Math.max(0.6, Number((pdfViewerState.zoomMultiplier - 0.2).toFixed(2)));
+    renderBookViewerPage(pdfViewerState.pageNum);
+  });
+
+  v.zoomFitBtn?.addEventListener('click', () => {
+    pdfViewerState.zoomMultiplier = 1.0;
+    renderBookViewerPage(pdfViewerState.pageNum);
+  });
+
+  // السحب بالإصبع لتقليب الصفحات على التابلت والجوال عند عدم التكبير
+  v.stage?.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length === 1 && pdfViewerState.zoomMultiplier <= 1.05) {
+        pdfViewerState.touchStartX = e.touches[0].clientX;
+        pdfViewerState.touchStartY = e.touches[0].clientY;
+      } else {
+        pdfViewerState.touchStartX = null;
+      }
+    },
+    { passive: true }
+  );
+
+  v.stage?.addEventListener(
+    'touchend',
+    (e) => {
+      if (pdfViewerState.touchStartX === null || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - pdfViewerState.touchStartX;
+      const dy = e.changedTouches[0].clientY - pdfViewerState.touchStartY;
+      pdfViewerState.touchStartX = null;
+      pdfViewerState.touchStartY = null;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx < 0 && pdfViewerState.pageNum < pdfViewerState.totalPages) {
+          renderBookViewerPage(pdfViewerState.pageNum + 1);
+        } else if (dx > 0 && pdfViewerState.pageNum > 1) {
+          renderBookViewerPage(pdfViewerState.pageNum - 1);
+        }
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener('keydown', (e) => {
+    if (!pdfViewerState.isOpen) return;
+    if (e.key === 'Escape') {
+      closeInAppBookViewer();
+    } else if (e.key === 'ArrowRight' && document.activeElement !== v.jumpInput) {
+      if (pdfViewerState.pageNum < pdfViewerState.totalPages) renderBookViewerPage(pdfViewerState.pageNum + 1);
+    } else if (e.key === 'ArrowLeft' && document.activeElement !== v.jumpInput) {
+      if (pdfViewerState.pageNum > 1) renderBookViewerPage(pdfViewerState.pageNum - 1);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (!pdfViewerState.isOpen || !pdfViewerState.doc) return;
+    clearTimeout(pdfViewerState.resizeTimer);
+    pdfViewerState.resizeTimer = setTimeout(() => {
+      renderBookViewerPage(pdfViewerState.pageNum);
+    }, 180);
+  });
+}
+
 async function openBookAtPage(pageNumber = null) {
   trackStudyEvent('bookOpens');
-  const pdfPage = pageNumber ? toPdfPageNumber(pageNumber) : null;
+  const pdfPage = pageNumber ? toPdfPageNumber(pageNumber) : 1;
 
-  // 1) إذا حفظ الطالب ملف الكتاب محلياً من جهازه (يدعم +100 ميجا بدون إنترنت)
+  // 1) إذا حفظ الطالب ملف الكتاب محلياً من جهازه (IndexedDB) نعرضه داخل العارض المدمج
   const localRecord = await loadLocalBookPdf();
   if (localRecord && localRecord.blob) {
     if (!state.localBookBlobUrl) {
       state.localBookBlobUrl = URL.createObjectURL(localRecord.blob);
     }
+    const openedInApp = await openInAppPdfBookViewer({
+      localBlob: localRecord.blob,
+      url: state.localBookBlobUrl,
+      sourceKey: `local:${localRecord.name}:${localRecord.size}:${localRecord.savedAt || ''}`,
+      targetPdfPage: pdfPage,
+      title: localRecord.name || state.data?.bookTitle || 'الكتاب المدرسي'
+    });
+    if (openedInApp) return;
+
     const targetUrl = pdfPage
       ? `${state.localBookBlobUrl}#page=${pdfPage}`
       : state.localBookBlobUrl;
@@ -541,7 +912,7 @@ async function openBookAtPage(pageNumber = null) {
     return;
   }
 
-  // 2) رابط مخصص للوحدة الحالية أو رابط الكتاب العام (Google Drive / PDF مباشر)
+  // 2) الكتاب المدمج (super_goal_2_book.pdf) أو أي رابط PDF على نفس النطاق → فتح فوري داخل التطبيق (يحل مشكلة إعادة التحميل على التابلت!)
   const unit = getCurrentUnit();
   const url = (unit?.unitBookUrl || getEffectiveBookUrl()).trim();
   if (!url) {
@@ -551,6 +922,25 @@ async function openBookAtPage(pageNumber = null) {
   }
 
   const isDirectPdf = /\.pdf(\?|$)/i.test(url);
+  let isSameOriginPdf = false;
+  try {
+    const resolved = new URL(url, window.location.href);
+    isSameOriginPdf = isDirectPdf && resolved.origin === window.location.origin;
+  } catch {
+    isSameOriginPdf = false;
+  }
+
+  if (isSameOriginPdf && window.pdfjsLib) {
+    const openedInApp = await openInAppPdfBookViewer({
+      url,
+      sourceKey: `url:${url}`,
+      targetPdfPage: pdfPage,
+      title: state.data?.bookTitle || 'كتاب اللغة الإنجليزية — Super Goal 2'
+    });
+    if (openedInApp) return;
+  }
+
+  // 3) الروابط الخارجية (مثل رابط Google Drive المخصص) تُفتح في تبويب جديد
   const finalUrl = pdfPage && isDirectPdf ? `${url.split('#')[0]}#page=${pdfPage}` : url;
   window.open(finalUrl, '_blank', 'noopener,noreferrer');
 }
@@ -7419,6 +7809,7 @@ function registerServiceWorker() {
 document.addEventListener('DOMContentLoaded', () => {
   bindGlobalEvents();
   bindOfflineEvents();
+  bindBookViewerEvents();
   registerServiceWorker();
   loadAppData();
 });

@@ -171,6 +171,8 @@ create policy "allow_public_insert_study_usage"
   to anon, authenticated
   with check (total_seconds > 0 and total_seconds <= 86400);
 
+grant insert on table public.study_usage_logs to anon, authenticated;
+
 -- 8. Safe RPC: Aggregate study time by section, unit, and engagement metrics (ZERO PII)
 create or replace function public.get_owner_analytics()
 returns jsonb
