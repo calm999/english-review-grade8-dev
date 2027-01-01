@@ -1,12 +1,13 @@
-const CORE_CACHE = 'en-review-g8-dev-v34';
+const CORE_CACHE = 'en-review-g8-dev-v35';
 const MEDIA_CACHE = 'en-review-g8-dev-media-v1';
 
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=34-dev',
-  './app.js?v=34-dev',
-  './units_data.json?v=34-dev',
+  './styles.css?v=35-dev',
+  './app.js?v=35-dev',
+  './units_data.json?v=35-dev',
+  './assets/tts/tts_manifest.json?v=35-dev',
   './vendor/pdf.min.js',
   './vendor/pdf.worker.min.js',
   './manifest.json',
@@ -184,7 +185,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname.includes('/assets/')) {
+  if (url.pathname.includes('/assets/') && !url.pathname.endsWith('.json')) {
     event.respondWith(handleMediaRequest(event, url));
     return;
   }

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=34-dev" />
+  <link rel="stylesheet" href="./styles.css?v=35-dev" />
 </head>
 <body>
   <div class="dev-env-ribbon" role="status">
@@ -81,6 +81,24 @@
 
     <!-- الصفحة الرئيسية -->
     <section id="homeView" class="view hidden" aria-label="الصفحة الرئيسية">
+      <!-- شريط اختيار النسخة: V1 Classic (الكلاسيكية) أو V1 التفاعلية -->
+      <section class="edition-mode-bar" id="editionModeBar" aria-label="اختيار نسخة التطبيق">
+        <div class="edition-mode-head">
+          <span class="edition-mode-title">اختر نمط النسخة:</span>
+          <span class="edition-mode-hint">تبديل فوري مع حفظ كامل تقدمك</span>
+        </div>
+        <div class="edition-mode-switch" role="group" aria-label="اختيار النسخة الكلاسيكية أو التفاعلية">
+          <button type="button" class="edition-mode-btn" id="modeClassicBtn" data-app-mode="classic" aria-pressed="false">
+            <span class="edition-mode-btn-main">📘 النسخة الكلاسيكية <span class="ltr" dir="ltr">V1 Classic</span></span>
+            <small>واجهة هادئة ومباشرة للمراجعة</small>
+          </button>
+          <button type="button" class="edition-mode-btn active" id="modeInteractiveBtn" data-app-mode="interactive" aria-pressed="true">
+            <span class="edition-mode-btn-main">✨ النسخة التفاعلية <span class="ltr" dir="ltr">V1 Interactive</span></span>
+            <small>هدف يومي، نقاط، شارات، وتحفيز</small>
+          </button>
+        </div>
+      </section>
+
       <!-- بطاقة التحفيز: الهدف اليومي والنقاط وسلسلة الأيام والشارات -->
       <section class="engage-card" id="engageCard" aria-label="تقدمك وتحفيزك">
         <div class="engage-top">
@@ -136,7 +154,7 @@
           </div>
         </div>
 
-        <details class="home-tools">
+        <details class="home-tools" id="homeToolsDetails">
           <summary>⚙️ أدوات وإعدادات (وقت الدراسة • تسجيل • العمل بدون اتصال)</summary>
         <div class="study-time-strip" id="studyTimeStrip" aria-label="عدّاد وقت الدراسة النشط">
           <div class="study-time-pill">
@@ -1039,6 +1057,6 @@
   <section id="examPrintSheet" class="exam-print-root" aria-hidden="true"></section>
 
   <script src="./vendor/pdf.min.js" defer></script>
-  <script src="./app.js?v=34-dev" defer></script>
+  <script src="./app.js?v=35-dev" defer></script>
 </body>
 </html>

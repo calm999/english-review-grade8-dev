@@ -4,15 +4,17 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=34-dev';
-const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v34';
+const DATA_URL = './units_data.json?v=35-dev';
+const TTS_MANIFEST_URL = './assets/tts/tts_manifest.json?v=35-dev';
+const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v35';
 const OFFLINE_MEDIA_CACHE = 'en-review-g8-dev-media-v1';
 const OFFLINE_CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=34-dev',
-  './app.js?v=34-dev',
-  './units_data.json?v=34-dev',
+  './styles.css?v=35-dev',
+  './app.js?v=35-dev',
+  './units_data.json?v=35-dev',
+  './assets/tts/tts_manifest.json?v=35-dev',
   './vendor/pdf.min.js',
   './vendor/pdf.worker.min.js',
   './manifest.json',
@@ -124,11 +126,15 @@ const STUDY_ANALYTICS_KEY = 'en_review_g8_dev_study_analytics_v2';
 const DEVICE_ID_KEY = 'en_review_g8_dev_device_id_v2';
 const COUNTER_NAMESPACE = 'amzlabs-sg2-g8-dev';
 const GAME_KEY = 'en_review_g8_dev_game_v2';
+const APP_MODE_KEY = 'en_review_g8_dev_app_mode_v2';
+const APP_DEFAULT_MODE = 'interactive';
 const DAILY_GOAL_XP = 50;
 
 // حالة التطبيق المركزية
 const state = {
   data: null,
+  ttsManifest: null,
+  appMode: 'interactive',
   progress: loadProgress(),
   currentUnitId: null,
   currentTab: 'conversation',
@@ -1010,7 +1016,7 @@ function stopAllPlayback(exceptBookAudio = null) {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
-  document.querySelectorAll('.action-btn.is-playing, .icon-btn.is-playing, .btn.is-playing').forEach((btn) => {
+  document.querySelectorAll('.action-btn.is-playing, .icon-btn.is-playing, .btn.is-playing, .sync-mini-btn.is-playing').forEach((btn) => {
     btn.classList.remove('is-playing');
   });
 }
@@ -1139,8 +1145,79 @@ function pickEnglishVoice(accent = state.accent) {
   return bestScore > -50 ? best : null;
 }
 
-function speakWithTTS(text, rate = 1.0, triggerBtn = null) {
+let ttsManifestPromise = null;
+
+function normalizeTtsLookupKey(text) {
+  return String(text || '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+
+async function ensureTtsManifest() {
+  if (state.ttsManifest) return state.ttsManifest;
+  if (!ttsManifestPromise) {
+    ttsManifestPromise = fetch(TTS_MANIFEST_URL)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json) state.ttsManifest = json;
+        return state.ttsManifest;
+      })
+      .catch(() => null);
+  }
+  return ttsManifestPromise;
+}
+
+async function getNeuralTtsAudioUrl(text, lang = 'en', voiceOverride = '') {
+  const manifest = await ensureTtsManifest();
+  if (!manifest || !text) return '';
+  if (lang === 'ar') {
+    const pref = voiceOverride || state.arabicVoiceURI || 'ai:ar_m';
+    if (pref && !pref.startsWith('ai:')) return '';
+    const sid =
+      manifest.ar?.[normalizeTtsLookupKey(text)] ||
+      manifest.ar?.[normalizeTtsLookupKey(cleanArabicForSpeech(text))];
+    if (!sid) return '';
+    const dir = pref === 'ai:ar_f' ? 'ar_f' : 'ar_m';
+    return `./assets/tts/${dir}/${sid}.mp3`;
+  }
+  const sid =
+    manifest.en?.[normalizeTtsLookupKey(text)] ||
+    manifest.en?.[normalizeTtsLookupKey(cleanEnglishForSpeech(text))];
+  if (!sid) return '';
+  const dir = state.accent === 'uk' ? 'uk' : 'us';
+  return `./assets/tts/${dir}/${sid}.mp3`;
+}
+
+async function speakWithTTS(text, rate = 1.0, triggerBtn = null) {
+  trackStudyEvent('audioPlays');
+  const token = state.playbackToken;
+  if (triggerBtn) triggerBtn.classList.add('is-playing');
+
+  // 1) صوت ذكاء اصطناعي بشري طبيعي مدمج (Ava US / Sonia UK) بدون أي صوت آلي
+  try {
+    const aiUrl = await getNeuralTtsAudioUrl(text, 'en');
+    if (token !== state.playbackToken) {
+      if (triggerBtn) triggerBtn.classList.remove('is-playing');
+      return;
+    }
+    if (aiUrl) {
+      const effectiveRate = rate <= 0.8 ? rate : 1.0;
+      await playSingleAudioUrl(aiUrl, effectiveRate, token);
+      if (triggerBtn) triggerBtn.classList.remove('is-playing');
+      return;
+    }
+  } catch {
+    // fallback إلى نطق المتصفح في حال تعذر تحميل الملف
+  }
+
+  if (token !== state.playbackToken) {
+    if (triggerBtn) triggerBtn.classList.remove('is-playing');
+    return;
+  }
+
   if (!('speechSynthesis' in window)) {
+    if (triggerBtn) triggerBtn.classList.remove('is-playing');
     showToast('متصفحك لا يدعم النطق الصوتي التلقائي.');
     return;
   }
@@ -1152,7 +1229,6 @@ function speakWithTTS(text, rate = 1.0, triggerBtn = null) {
   const voice = pickEnglishVoice(state.accent);
   if (voice) utterance.voice = voice;
 
-  if (triggerBtn) triggerBtn.classList.add('is-playing');
   utterance.onend = () => {
     if (triggerBtn) triggerBtn.classList.remove('is-playing');
   };
@@ -1227,7 +1303,9 @@ function playSingleAudioUrl(url, rate, token) {
       return;
     }
     const audio = new Audio(url);
-    audio.crossOrigin = 'anonymous';
+    if (/^https?:\/\//i.test(url) && !url.startsWith(window.location.origin)) {
+      audio.crossOrigin = 'anonymous';
+    }
     audio.playbackRate = rate;
     if ('preservesPitch' in audio) audio.preservesPitch = true;
     if ('mozPreservesPitch' in audio) audio.mozPreservesPitch = true;
@@ -1275,10 +1353,14 @@ async function resolveHumanAudioSequence(word) {
 }
 
 async function prefetchUnitHumanAudio(unit) {
+  const manifest = await ensureTtsManifest();
   const vocab = (unit?.vocabulary || []).slice(0, 14);
   for (const item of vocab) {
     if (!item.audioUrl) {
-      fetchHumanAudioEntry(item.word);
+      const hasBundledNeural = Boolean(manifest?.en?.[normalizeTtsLookupKey(item.word)]);
+      if (!hasBundledNeural) {
+        fetchHumanAudioEntry(item.word);
+      }
     }
   }
 }
@@ -1299,11 +1381,27 @@ async function playWordAudio(vocabItem, rate = 1.0, triggerBtn = null) {
       if (triggerBtn) triggerBtn.classList.remove('is-playing');
       return;
     } catch {
-      // استكمال إلى التسجيل البشري
+      // استكمال إلى الصوت الطبيعي
     }
   }
 
-  // 2) تسجيل استوديو بشري حقيقي لناطق أصلي (US / UK) عبر Free Dictionary API
+  // 2) صوت ذكاء اصطناعي بشري طبيعي مدمج (Ava US / Sonia UK) لجميع المفردات والعبارات المركبة
+  try {
+    const aiUrl = await getNeuralTtsAudioUrl(vocabItem.word, 'en');
+    if (token !== state.playbackToken) {
+      if (triggerBtn) triggerBtn.classList.remove('is-playing');
+      return;
+    }
+    if (aiUrl) {
+      await playSingleAudioUrl(aiUrl, rate, token);
+      if (triggerBtn) triggerBtn.classList.remove('is-playing');
+      return;
+    }
+  } catch {
+    // استكمال إلى القاموس البشري في حال عدم توفر الملف
+  }
+
+  // 3) تسجيل استوديو بشري احتياطي عبر Free Dictionary API للكلمات الإضافية الجديدة
   try {
     const urls = await resolveHumanAudioSequence(vocabItem.word);
     if (token !== state.playbackToken) {
@@ -1327,7 +1425,7 @@ async function playWordAudio(vocabItem, rate = 1.0, triggerBtn = null) {
     return;
   }
 
-  // 3) خيار احتياطي: أفضل صوت طبيعي/عصبي في المتصفح (عند عدم توفر الإنترنت)
+  // 4) خيار احتياطي أخير: نطق المتصفح
   speakWithTTS(vocabItem.word, rate, triggerBtn);
 }
 
@@ -1919,7 +2017,7 @@ function showHome() {
   el.homeView.classList.remove('hidden');
 
   renderHomeView();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function getCurrentUnit() {
@@ -2021,7 +2119,7 @@ function openUnit(unitId, tab = 'conversation') {
 
   switchUnitTab(tab);
   prefetchUnitHumanAudio(unit);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function switchUnitTab(tabName) {
@@ -2312,7 +2410,11 @@ function renderVocabList() {
         } else {
           state.progress.savedWords[item.id] = true;
           gameAddXp(1, 'save');
-          showToast(`أحسنت! تم حفظ كلمة "${item.word}" (+1 نقطة)`);
+          showToast(
+            isInteractiveMode()
+              ? `أحسنت! تم حفظ كلمة "${item.word}" (+1 نقطة)`
+              : `أحسنت! تم حفظ كلمة "${item.word}"`
+          );
         }
         saveProgress();
         updateHomeStats();
@@ -2366,22 +2468,33 @@ function cleanArabicForSpeech(text) {
     .trim();
 }
 
+const BUILTIN_NEURAL_ARABIC_VOICES = [
+  {
+    voiceURI: 'ai:ar_m',
+    lang: 'ar-SA',
+    isNeuralAi: true,
+    label: 'السعودية (فصحى) — حامد (صوت ذكاء اصطناعي طبيعي ✨)'
+  },
+  {
+    voiceURI: 'ai:ar_f',
+    lang: 'ar-SA',
+    isNeuralAi: true,
+    label: 'السعودية (فصحى) — زارية (صوت ذكاء اصطناعي طبيعي ✨)'
+  }
+];
+
 function loadSavedArabicVoiceURI() {
   try {
-    return localStorage.getItem(ARABIC_VOICE_KEY) || '';
+    return localStorage.getItem(ARABIC_VOICE_KEY) || 'ai:ar_m';
   } catch {
-    return '';
+    return 'ai:ar_m';
   }
 }
 
 function saveArabicVoiceURI(uri) {
-  state.arabicVoiceURI = uri || '';
+  state.arabicVoiceURI = uri || 'ai:ar_m';
   try {
-    if (state.arabicVoiceURI) {
-      localStorage.setItem(ARABIC_VOICE_KEY, state.arabicVoiceURI);
-    } else {
-      localStorage.removeItem(ARABIC_VOICE_KEY);
-    }
+    localStorage.setItem(ARABIC_VOICE_KEY, state.arabicVoiceURI);
   } catch {
     // ignore storage errors
   }
@@ -2460,64 +2573,50 @@ function formatArabicVoiceLabel(voice, index) {
 }
 
 function pickArabicVoice() {
-  const arabicVoices = getSortedArabicVoices();
-  if (!arabicVoices.length) return null;
+  const savedUri = state.arabicVoiceURI || 'ai:ar_m';
+  const builtin = BUILTIN_NEURAL_ARABIC_VOICES.find((v) => v.voiceURI === savedUri);
+  if (builtin) return builtin;
 
-  if (state.arabicVoiceURI) {
-    const saved = arabicVoices.find((v) => v.voiceURI === state.arabicVoiceURI);
+  const arabicVoices = getSortedArabicVoices();
+  if (savedUri) {
+    const saved = arabicVoices.find((v) => v.voiceURI === savedUri);
     if (saved) return saved;
   }
-  return arabicVoices[0];
+  return BUILTIN_NEURAL_ARABIC_VOICES[0];
 }
 
 function populateArabicVoiceSelect() {
   if (!el.grammarVoiceBar || !el.arabicVoiceSelect) return;
 
-  if (!('speechSynthesis' in window)) {
-    el.grammarVoiceBar.classList.add('hidden');
-    return;
-  }
   el.grammarVoiceBar.classList.remove('hidden');
-
-  const voices = getSortedArabicVoices();
-  if (!voices.length) {
-    el.arabicVoiceSelect.innerHTML = '<option value="">الصوت العربي الافتراضي في الجهاز</option>';
-    el.arabicVoiceSelect.disabled = true;
-    if (el.arabicVoiceHint) {
-      el.arabicVoiceHint.textContent =
-        'الأصوات العربية تُحمَّل من نظام الهاتف. للحصول على صوت سعودي/فصحى أوضح: حمّل حزمة الصوت العربية من إعدادات «تحويل النص إلى كلام» في هاتفك، أو افتح التطبيق بمتصفح Microsoft Edge (يدعم صوت حامد وزارية - السعودية).';
-    }
-    return;
-  }
-
   el.arabicVoiceSelect.disabled = false;
+
+  const osVoices = getSortedArabicVoices();
   const activeVoice = pickArabicVoice();
-  el.arabicVoiceSelect.innerHTML = voices
-    .map((v, idx) => {
-      const selected = activeVoice && v.voiceURI === activeVoice.voiceURI ? 'selected' : '';
-      return `<option value="${escapeHtml(v.voiceURI)}" ${selected}>${escapeHtml(formatArabicVoiceLabel(v, idx))}</option>`;
-    })
-    .join('');
+
+  const builtinHtml = BUILTIN_NEURAL_ARABIC_VOICES.map((v) => {
+    const selected = activeVoice && v.voiceURI === activeVoice.voiceURI ? 'selected' : '';
+    return `<option value="${escapeHtml(v.voiceURI)}" ${selected}>${escapeHtml(v.label)}</option>`;
+  }).join('');
+
+  const osHtml = osVoices.length
+    ? `<optgroup label="أصوات الجهاز الإضافية">${osVoices
+        .map((v, idx) => {
+          const selected = activeVoice && v.voiceURI === activeVoice.voiceURI ? 'selected' : '';
+          return `<option value="${escapeHtml(v.voiceURI)}" ${selected}>${escapeHtml(formatArabicVoiceLabel(v, idx))}</option>`;
+        })
+        .join('')}</optgroup>`
+    : '';
+
+  el.arabicVoiceSelect.innerHTML = `<optgroup label="أصوات الذكاء الاصطناعي المدمجة (طبيعية)">${builtinHtml}</optgroup>${osHtml}`;
 
   if (el.arabicVoiceHint) {
-    const nonLevantineCount = voices.filter((v) => scoreArabicVoice(v) > 0).length;
-    if (nonLevantineCount > 0) {
-      el.arabicVoiceHint.textContent =
-        voices.length > 1
-          ? `تم ترتيب الأصوات المتاحة على جهازك (${voices.length} أصوات) مع إعطاء الأولوية للسعودي والفصحى أولاً.`
-          : 'تم اختيار الصوت الفصحى/السعودي المتاح على جهازك. لتجربة أصوات سعودية طبيعية إضافية (حامد وزارية) يمكنك فتح الرابط عبر Microsoft Edge.';
-    } else {
-      el.arabicVoiceHint.textContent =
-        'جهازك يحتوي حالياً على صوت بلهجة مصرية/شامية فقط. لإضافة صوت سعودي/فصحى: من إعدادات الهاتف ← تحويل النص إلى كلام (Google TTS) ← تثبيت البيانات الصوتية ← العربية، أو افتح التطبيق في متصفح Microsoft Edge.';
-    }
+    el.arabicVoiceHint.textContent =
+      'تم تفعيل أصوات الذكاء الاصطناعي السعودية الطبيعية (حامد وزارية) لشرح القواعد بوضوح وبدون صوت إلكتروني آلي على جميع الأجهزة.';
   }
 }
 
 function testSelectedArabicVoice() {
-  if (!('speechSynthesis' in window)) {
-    showToast('متصفحك لا يدعم النطق الصوتي.');
-    return;
-  }
   stopListening();
   stopAllPlayback();
   const token = state.playbackToken;
@@ -2526,7 +2625,7 @@ function testSelectedArabicVoice() {
   speakUtterancePromise(
     'مرحباً، هذا صوت شرح القواعد باللغة العربية الفصحى.',
     arVoice?.lang || 'ar-SA',
-    0.96,
+    1.0,
     arVoice,
     token
   ).then(() => {
@@ -2534,17 +2633,32 @@ function testSelectedArabicVoice() {
   });
 }
 
-function speakUtterancePromise(text, lang, rate, voice, token) {
-  return new Promise((resolve) => {
-    if (token !== state.playbackToken || !('speechSynthesis' in window) || !text) {
-      resolve();
+async function speakUtterancePromise(text, lang, rate, voice, token) {
+  if (token !== state.playbackToken || !text) return;
+
+  const isAr = /^ar/i.test(lang || '');
+  const voiceUri = voice?.voiceURI || (isAr ? state.arabicVoiceURI || 'ai:ar_m' : '');
+
+  try {
+    const aiUrl = await getNeuralTtsAudioUrl(text, isAr ? 'ar' : 'en', voiceUri);
+    if (token !== state.playbackToken) return;
+    if (aiUrl) {
+      const effectiveRate = rate <= 0.8 ? rate : 1.0;
+      await playSingleAudioUrl(aiUrl, effectiveRate, token);
       return;
     }
+  } catch {
+    // fallback إلى نطق المتصفح عند تعذر تحميل الملف
+  }
+
+  if (token !== state.playbackToken || !('speechSynthesis' in window)) return;
+
+  await new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
     u.rate = rate;
     u.pitch = 1.0;
-    if (voice) u.voice = voice;
+    if (voice && !voice.isNeuralAi) u.voice = voice;
     u.onend = () => resolve();
     u.onerror = () => resolve();
     window.speechSynthesis.speak(u);
@@ -2552,13 +2666,9 @@ function speakUtterancePromise(text, lang, rate, voice, token) {
 }
 
 async function playGrammarLesson(grammarItem, triggerBtn = null) {
+  trackStudyEvent('audioPlays');
   stopListening();
   stopAllPlayback();
-
-  if (!('speechSynthesis' in window)) {
-    showToast('متصفحك لا يدعم النطق الصوتي التلقائي.');
-    return;
-  }
 
   const token = state.playbackToken;
   if (triggerBtn) triggerBtn.classList.add('is-playing');
@@ -2567,30 +2677,30 @@ async function playGrammarLesson(grammarItem, triggerBtn = null) {
   const enVoice = pickEnglishVoice(state.accent);
   const arVoice = pickArabicVoice();
 
-  // 1) نطق عنوان القاعدة بالإنجليزية بوضوح (مثل: Simple Present of the Verb Be, am, is, are)
-  await speakUtterancePromise(cleanEnglishForSpeech(grammarItem.titleEn), enLang, 0.88, enVoice, token);
+  // 1) نطق عنوان القاعدة بالإنجليزية بصوت ذكاء اصطناعي طبيعي
+  await speakUtterancePromise(cleanEnglishForSpeech(grammarItem.titleEn), enLang, 1.0, enVoice, token);
   if (token !== state.playbackToken) return;
-  await waitMs(380);
+  await waitMs(340);
 
-  // 2) قراءة الشرح بالعربية إن وُجد
+  // 2) قراءة الشرح بالعربية السعودية الفصحى بصوت طبيعي (حامد أو زارية)
   if (grammarItem.explanationAr) {
     await speakUtterancePromise(
       cleanArabicForSpeech(grammarItem.explanationAr),
       arVoice?.lang || 'ar-SA',
-      0.96,
+      1.0,
       arVoice,
       token
     );
     if (token !== state.playbackToken) return;
-    await waitMs(320);
+    await waitMs(300);
   }
 
-  // 3) قراءة الأمثلة الإنجليزية بوضوح
+  // 3) قراءة الأمثلة الإنجليزية بصوت طبيعي واضح
   for (const ex of grammarItem.examples || []) {
     if (token !== state.playbackToken) break;
-    await speakUtterancePromise(cleanEnglishForSpeech(ex.en), enLang, 0.9, enVoice, token);
+    await speakUtterancePromise(cleanEnglishForSpeech(ex.en), enLang, 1.0, enVoice, token);
     if (token !== state.playbackToken) break;
-    await waitMs(280);
+    await waitMs(260);
   }
 
   if (triggerBtn) triggerBtn.classList.remove('is-playing');
@@ -7230,6 +7340,7 @@ async function loadAppData() {
   el.unitView.classList.add('hidden');
 
   try {
+    ensureTtsManifest();
     const res = await fetch(DATA_URL, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
@@ -7238,12 +7349,10 @@ async function loadAppData() {
     if (data.meta?.appTitleAr && el.brandBookName) {
       el.brandBookName.textContent = data.meta.appTitleAr;
     }
-    if (data.meta?.editionBadgeAr && el.brandEditionBadge) {
-      const badgeTextEl = document.getElementById('brandEditionText');
-      if (badgeTextEl) badgeTextEl.textContent = data.meta.editionBadgeAr;
-      else el.brandEditionBadge.textContent = data.meta.editionBadgeAr;
-      el.brandEditionBadge.classList.toggle('is-stable', data.meta.channel === 'stable');
+    if (el.brandEditionBadge) {
+      el.brandEditionBadge.classList.toggle('is-stable', data.meta?.channel === 'stable');
     }
+    applyAppMode(state.appMode, false);
     if (data.meta?.gradeAr) el.brandGrade.textContent = data.meta.gradeAr;
     if (data.meta?.subtitleAr) el.heroSubtitle.textContent = data.meta.subtitleAr;
     if (el.footerMetaText) {
@@ -9227,11 +9336,98 @@ function registerServiceWorker() {
   }
 }
 
+function loadSavedAppMode() {
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    const urlMode = (params.get('mode') || '').trim().toLowerCase();
+    if (urlMode === 'classic' || urlMode === 'interactive') {
+      localStorage.setItem(APP_MODE_KEY, urlMode);
+      return urlMode;
+    }
+    const saved = (localStorage.getItem(APP_MODE_KEY) || '').trim().toLowerCase();
+    if (saved === 'classic' || saved === 'interactive') return saved;
+  } catch {
+    // ignore URL/storage access issues
+  }
+  return APP_DEFAULT_MODE;
+}
+
+function isInteractiveMode() {
+  return state.appMode === 'interactive';
+}
+
+function applyAppMode(mode, announce = false) {
+  const next = mode === 'classic' ? 'classic' : 'interactive';
+  state.appMode = next;
+  try {
+    localStorage.setItem(APP_MODE_KEY, next);
+  } catch {
+    // ignore storage quota
+  }
+
+  if (document.body) {
+    document.body.dataset.appMode = next;
+  }
+
+  const classicBtn = document.getElementById('modeClassicBtn');
+  const interBtn = document.getElementById('modeInteractiveBtn');
+  if (classicBtn) {
+    classicBtn.classList.toggle('active', next === 'classic');
+    classicBtn.setAttribute('aria-pressed', String(next === 'classic'));
+  }
+  if (interBtn) {
+    interBtn.classList.toggle('active', next === 'interactive');
+    interBtn.setAttribute('aria-pressed', String(next === 'interactive'));
+  }
+
+  const toolsDetails = document.getElementById('homeToolsDetails');
+  if (toolsDetails) {
+    toolsDetails.open = next === 'classic';
+  }
+
+  const badgeTextEl = document.getElementById('brandEditionText');
+  if (badgeTextEl) {
+    const isStable = state.data?.meta?.channel === 'stable';
+    const ver = state.data?.meta?.version || '1.11';
+    if (isStable) {
+      badgeTextEl.textContent =
+        next === 'classic' ? `(V1 Classic — v${ver})` : `(V1 التفاعلية — v${ver})`;
+    } else {
+      badgeTextEl.textContent =
+        next === 'classic' ? 'v2.0 Dev (Classic)' : 'v2.0 Dev (تفاعلية)';
+    }
+  }
+
+  if (next === 'interactive') {
+    renderEngagement();
+  }
+
+  if (announce) {
+    showToast(
+      next === 'classic'
+        ? 'تم التفعيل: النسخة الكلاسيكية (V1 Classic)'
+        : 'تم التفعيل: النسخة التفاعلية (V1 Interactive) ✨'
+    );
+  }
+}
+
+function bindAppModeEvents() {
+  document.getElementById('modeClassicBtn')?.addEventListener('click', () => {
+    if (state.appMode !== 'classic') applyAppMode('classic', true);
+  });
+  document.getElementById('modeInteractiveBtn')?.addEventListener('click', () => {
+    if (state.appMode !== 'interactive') applyAppMode('interactive', true);
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  state.appMode = loadSavedAppMode();
+  applyAppMode(state.appMode, false);
   bindGlobalEvents();
   bindOfflineEvents();
   bindBookViewerEvents();
   bindExamBuilderEvents();
+  bindAppModeEvents();
   bindEngagementEvents();
   registerServiceWorker();
   loadAppData();
@@ -9309,7 +9505,7 @@ function gameLevel() {
 }
 
 function pickCheer(run) {
-  if (run >= 3) return `🔥 ${run} إجابات صحيحة متتالية!`;
+  if (isInteractiveMode() && run >= 3) return `🔥 ${run} إجابات صحيحة متتالية!`;
   return CHEERS[Math.floor(Math.random() * CHEERS.length)];
 }
 
@@ -9353,9 +9549,11 @@ function gameAddXp(amount) {
   }
   notes.push(...gameCheckBadges(true));
   saveGame();
-  renderEngagement();
-  floatXpPop(amount);
-  if (notes.length) showToast(notes.join(' • '));
+  if (isInteractiveMode()) {
+    renderEngagement();
+    floatXpPop(amount);
+    if (notes.length) showToast(notes.join(' • '));
+  }
 }
 
 function gameCheckBadges(silent = false) {
@@ -9377,7 +9575,7 @@ function gameCheckBadges(silent = false) {
       unlocked.push(`🏅 شارة جديدة: ${b.title}`);
     }
   });
-  if (unlocked.length) {
+  if (unlocked.length && isInteractiveMode()) {
     gameCelebrate('big');
     if (!silent) showToast(unlocked.join(' • '));
   }
@@ -9451,6 +9649,7 @@ function bindEngagementEvents() {
 }
 
 function gameCelebrate(size = 'small') {
+  if (!isInteractiveMode()) return;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const n = { small: 14, medium: 34, big: 70 }[size] || 14;
   const colors = ['#0F9D8A', '#F59E0B', '#EF4444', '#3B82F6', '#A855F7', '#22C55E'];
@@ -9470,6 +9669,7 @@ function gameCelebrate(size = 'small') {
 }
 
 function floatXpPop(amount) {
+  if (!isInteractiveMode()) return;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const pop = document.createElement('div');
   pop.className = 'xp-pop';
@@ -9480,7 +9680,7 @@ function floatXpPop(amount) {
 
 let gameAudioCtx = null;
 function playGameSound(kind) {
-  if (!game.sound) return;
+  if (!isInteractiveMode() || !game.sound) return;
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
