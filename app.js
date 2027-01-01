@@ -4,15 +4,15 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=30-dev';
-const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v30';
+const DATA_URL = './units_data.json?v=31-dev';
+const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v31';
 const OFFLINE_MEDIA_CACHE = 'en-review-g8-dev-media-v1';
 const OFFLINE_CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=30-dev',
-  './app.js?v=30-dev',
-  './units_data.json?v=30-dev',
+  './styles.css?v=31-dev',
+  './app.js?v=31-dev',
+  './units_data.json?v=31-dev',
   './vendor/pdf.min.js',
   './vendor/pdf.worker.min.js',
   './manifest.json',
@@ -7133,7 +7133,9 @@ async function loadAppData() {
       el.brandBookName.textContent = data.meta.appTitleAr;
     }
     if (data.meta?.editionBadgeAr && el.brandEditionBadge) {
-      el.brandEditionBadge.textContent = data.meta.editionBadgeAr;
+      const badgeTextEl = document.getElementById('brandEditionText');
+      if (badgeTextEl) badgeTextEl.textContent = data.meta.editionBadgeAr;
+      else el.brandEditionBadge.textContent = data.meta.editionBadgeAr;
       el.brandEditionBadge.classList.toggle('is-stable', data.meta.channel === 'stable');
     }
     if (data.meta?.gradeAr) el.brandGrade.textContent = data.meta.gradeAr;
@@ -7160,6 +7162,17 @@ async function loadAppData() {
     el.loadingState.classList.add('hidden');
     showHome();
 
+    try {
+      const curUrl = new URL(window.location.href);
+      if (curUrl.searchParams.has('_updated')) {
+        curUrl.searchParams.delete('_updated');
+        window.history.replaceState({}, '', curUrl.pathname + curUrl.search + curUrl.hash);
+        showToast(`تم تحديث التطبيق إلى أحدث إصدار بنجاح ✓ (${data.meta?.editionBadgeAr || ''})`);
+      }
+    } catch {
+      // ignore URL cleanup issues
+    }
+
     if (window.location.hash === '#stats') {
       openOwnerStatsModal();
     }
@@ -7170,6 +7183,111 @@ async function loadAppData() {
       ? 'لا يوجد اتصال بالإنترنت حالياً ولم يتم حفظ بيانات المنهج على هذا الجهاز بعد. يرجى فتح التطبيق مرة واحدة أثناء الاتصال بالإنترنت.'
       : 'تعذر تحميل بيانات المنهج. تأكد من اتصالك بالإنترنت ثم اضغط على «إعادة المحاولة».';
     console.error('Failed to load units_data.json:', err);
+  }
+}
+
+let isCheckingAppUpdate = false;
+
+function getCurrentAppBuildToken() {
+  const scriptEl = document.querySelector('script[src*="app.js"]');
+  const src = scriptEl?.getAttribute('src') || '';
+  const m = /app\.js\?v=([^"'&\s]+)/.exec(src);
+  return m ? m[1] : '';
+}
+
+async function checkForAppUpdateAndReload() {
+  if (isCheckingAppUpdate) return;
+  if (!navigator.onLine) {
+    showToast('لا يوجد اتصال بالإنترنت للتحقق من التحديثات حالياً.');
+    return;
+  }
+
+  isCheckingAppUpdate = true;
+  const badgeBtn = el.brandEditionBadge;
+  const badgeTextEl = document.getElementById('brandEditionText');
+  const prevText = badgeTextEl ? badgeTextEl.textContent : '';
+  if (badgeBtn) badgeBtn.classList.add('is-checking');
+  if (badgeTextEl) badgeTextEl.textContent = 'جاري الفحص...';
+  showToast('جاري التحقق من وجود تحديث جديد...');
+
+  try {
+    const ts = Date.now();
+    const localVersion = String(state.data?.meta?.version || '').trim();
+    const localBuildToken = getCurrentAppBuildToken();
+
+    // 1) فحص تحديث Service Worker إن وجد
+    let swHasUpdate = false;
+    if ('serviceWorker' in navigator) {
+      try {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        for (const reg of regs) {
+          await reg.update().catch(() => {});
+          if (reg.waiting || reg.installing) swHasUpdate = true;
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    // 2) جلب index.html و units_data.json مباشرة من الخادم متجاوزاً أي كاش
+    const [htmlResp, dataResp] = await Promise.all([
+      fetch(`./index.html?_ts=${ts}`, { cache: 'reload' }).catch(() => null),
+      fetch(`./units_data.json?_ts=${ts}`, { cache: 'reload' }).catch(() => null)
+    ]);
+
+    let remoteBuildToken = '';
+    if (htmlResp && htmlResp.ok) {
+      const htmlText = await htmlResp.text();
+      const m = /app\.js\?v=([^"'&\s]+)/.exec(htmlText);
+      if (m) remoteBuildToken = m[1];
+    }
+
+    let remoteVersion = '';
+    let remoteBadgeAr = '';
+    if (dataResp && dataResp.ok) {
+      const remoteData = await dataResp.json().catch(() => null);
+      if (remoteData?.meta) {
+        remoteVersion = String(remoteData.meta.version || '').trim();
+        remoteBadgeAr = String(remoteData.meta.editionBadgeAr || '').trim();
+      }
+    }
+
+    const versionChanged = Boolean(remoteVersion && localVersion && remoteVersion !== localVersion);
+    const buildChanged = Boolean(remoteBuildToken && localBuildToken && remoteBuildToken !== localBuildToken);
+    const hasUpdate = versionChanged || buildChanged || swHasUpdate;
+
+    if (hasUpdate) {
+      if (badgeTextEl) badgeTextEl.textContent = 'جاري التحديث...';
+      showToast(`يتوفر تحديث جديد${remoteBadgeAr ? ` (${remoteBadgeAr})` : ''}! جاري التحديث الآن...`);
+
+      // مسح كاش ملفات الكود فقط مع الإبقاء التام على مخزن الكتاب والصوتيات (-media-)!
+      if ('caches' in window) {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(
+            keys
+              .filter((k) => !k.includes('-media-'))
+              .map((k) => caches.delete(k))
+          );
+        } catch {
+          // ignore
+        }
+      }
+
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('_updated', String(Date.now()));
+      window.location.replace(nextUrl.toString());
+      return;
+    }
+
+    const curLabel = state.data?.meta?.editionBadgeAr || prevText || localVersion;
+    showToast(`أنت تستخدم أحدث إصدار بالفعل ✓ ${curLabel}`);
+  } catch {
+    showToast('تعذر الاتصال بالخادم للتحقق من التحديثات. حاول مرة أخرى.');
+  } finally {
+    isCheckingAppUpdate = false;
+    if (badgeBtn) badgeBtn.classList.remove('is-checking');
+    if (badgeTextEl && prevText) badgeTextEl.textContent = prevText;
   }
 }
 
@@ -7246,15 +7364,28 @@ function bindGlobalEvents() {
 
   el.newsletterForm?.addEventListener('submit', handleNewsletterSubmit);
 
-  // فتح لوحة إحصائيات المالك عبر 5 ضغطات سريعة على شارة الإصدار أو عبر #stats
+  // ضغطة واحدة على رقم الإصدار = فحص وتحديث فوري | 5 ضغطات سريعة = فتح لوحة تحليلات المالك
+  let singleTapUpdateTimer = null;
   el.brandEditionBadge?.addEventListener('click', () => {
     state.ownerBadgeTaps += 1;
     clearTimeout(state.ownerBadgeTapTimer);
+    clearTimeout(singleTapUpdateTimer);
+
     if (state.ownerBadgeTaps >= 5) {
       state.ownerBadgeTaps = 0;
       openOwnerStatsModal();
       return;
     }
+
+    if (state.ownerBadgeTaps === 1) {
+      singleTapUpdateTimer = setTimeout(() => {
+        if (state.ownerBadgeTaps === 1) {
+          state.ownerBadgeTaps = 0;
+          checkForAppUpdateAndReload();
+        }
+      }, 340);
+    }
+
     state.ownerBadgeTapTimer = setTimeout(() => {
       state.ownerBadgeTaps = 0;
     }, 1500);

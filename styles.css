@@ -6587,6 +6587,41 @@ body.modal-open {
   border: 0;
 }
 
+/* زر التحديث بالضغط على رقم الإصدار */
+.version-update-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.version-update-btn:hover {
+  box-shadow: 0 0 0 2px rgba(15, 110, 110, 0.16);
+}
+
+.version-update-btn:active {
+  transform: scale(0.96);
+}
+
+.version-refresh-ico {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.version-update-btn.is-checking .version-refresh-ico {
+  animation: versionSpin 0.85s linear infinite;
+}
+
+@keyframes versionSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+
 
 
 
