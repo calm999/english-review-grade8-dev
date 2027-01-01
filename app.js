@@ -4,15 +4,15 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=32-dev';
-const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v32';
+const DATA_URL = './units_data.json?v=33-dev';
+const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v33';
 const OFFLINE_MEDIA_CACHE = 'en-review-g8-dev-media-v1';
 const OFFLINE_CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=32-dev',
-  './app.js?v=32-dev',
-  './units_data.json?v=32-dev',
+  './styles.css?v=33-dev',
+  './app.js?v=33-dev',
+  './units_data.json?v=33-dev',
   './vendor/pdf.min.js',
   './vendor/pdf.worker.min.js',
   './manifest.json',
@@ -7918,11 +7918,12 @@ function bindOfflineEvents() {
 }
 
 /* ==========================================================================
-   منشئ الاختبار الشامل القابل للطباعة (PDF) — اختيار الوحدات ونسبة التركيز وأنواع الأسئلة
+   منشئ الاختبار الشامل القابل للطباعة (PDF / MS Word) — مع خيار إخفاء الترجمة
    ========================================================================== */
 
 const examBuilderState = {
   weightMode: 'equal', // 'equal' | 'custom'
+  outputFormat: 'pdf', // 'pdf' | 'word'
   selectedUnitIds: new Set([1, 2, 3, 4, 5, 6]),
   customWeights: { 1: 17, 2: 17, 3: 17, 4: 17, 5: 16, 6: 16 },
   totalQuestions: 20,
@@ -8029,6 +8030,21 @@ function normalizeCustomExamWeights() {
   renderExamUnitsWeightList();
 }
 
+function updateExamFormatUi() {
+  const isWord = examBuilderState.outputFormat === 'word';
+  document.getElementById('examFormatPdfBtn')?.classList.toggle('active', !isWord);
+  document.getElementById('examFormatWordBtn')?.classList.toggle('active', isWord);
+
+  const primaryBtn = document.getElementById('exportExamPrimaryBtn');
+  if (primaryBtn) {
+    primaryBtn.textContent = isWord ? '📝 تنزيل ملف MS Word (.doc)' : '🖨️ طباعة / حفظ كـ PDF';
+  }
+  const wordSecondaryBtn = document.getElementById('downloadExamWordBtn');
+  const pdfSecondaryBtn = document.getElementById('printExamPdfBtn');
+  if (wordSecondaryBtn) wordSecondaryBtn.classList.toggle('hidden', isWord);
+  if (pdfSecondaryBtn) pdfSecondaryBtn.classList.toggle('hidden', !isWord);
+}
+
 function renderExamUnitsWeightList() {
   const listEl = document.getElementById('examUnitsWeightList');
   const summaryRow = document.getElementById('examWeightSummaryRow');
@@ -8112,7 +8128,6 @@ function renderExamUnitsWeightList() {
     }
   }
 
-  // ربط أحداث الوحدات والنسب
   listEl.querySelectorAll('[data-exam-unit-check]').forEach((cb) => {
     cb.addEventListener('change', () => {
       const uid = Number(cb.dataset.examUnitCheck);
@@ -8188,7 +8203,17 @@ function getSelectedExamTypes() {
   return Array.from(grid.querySelectorAll('input[type="checkbox"]:checked')).map((elCb) => elCb.value);
 }
 
-function generateExamQuestionsForUnit(unit, count, allowedTypes) {
+function blankWordInSentence(sentence, word) {
+  const s = String(sentence || '').trim();
+  const w = String(word || '').trim();
+  if (!s || !w) return '';
+  const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const rx = new RegExp(`(?<![A-Za-z])${esc}(?![A-Za-z])`, 'i');
+  if (!rx.test(s)) return '';
+  return s.replace(rx, '______');
+}
+
+function generateExamQuestionsForUnit(unit, count, allowedTypes, hideArabic = false) {
   if (count <= 0) return { mcqs: [], matchPairs: [] };
   const vocab = Array.isArray(unit.vocabulary) ? unit.vocabulary : [];
   const curatedGrammar = (unit.quiz || []).filter((q) => q.type !== 'matching' && q.category === 'grammar');
@@ -8201,27 +8226,58 @@ function generateExamQuestionsForUnit(unit, count, allowedTypes) {
   const wantsMatch = allowedTypes.includes('matching');
   const mcqTypes = allowedTypes.filter((t) => t !== 'matching');
 
+  const makeMatchPairFromVocab = (v) => {
+    if (hideArabic) {
+      const blanked = blankWordInSentence(v.exampleEn, v.word);
+      if (!blanked) return null;
+      return { unitId: unit.id, left: blanked, right: v.word, isEnOnly: true };
+    }
+    if (!v.word || !v.arabic) return null;
+    return { unitId: unit.id, left: v.word, right: v.arabic, isEnOnly: false };
+  };
+
   // إذا تم اختيار التوصيل فقط
   if (wantsMatch && !mcqTypes.length) {
-    const pool = shuffleArray(vocab.filter((v) => v.word && v.arabic));
-    const seenAr = new Set();
+    const pool = shuffleArray(vocab.filter((v) => v.word));
+    const seenRight = new Set();
     for (const v of pool) {
       if (matchPairs.length >= count) break;
-      if (seenAr.has(v.arabic.trim())) continue;
-      seenAr.add(v.arabic.trim());
-      matchPairs.push({ unitId: unit.id, en: v.word, ar: v.arabic });
+      const pair = makeMatchPairFromVocab(v);
+      if (!pair) continue;
+      const key = pair.right.trim().toLowerCase();
+      if (seenRight.has(key)) continue;
+      seenRight.add(key);
+      matchPairs.push(pair);
     }
     return { mcqs, matchPairs };
   }
 
-  // حجز عدد مناسب لأسئلة التوصيل عند تفعيلها مع الأنواع الأخرى
   let targetMatchCount = 0;
   if (wantsMatch && count >= 3) {
     targetMatchCount = Math.max(1, Math.min(3, Math.round(count * 0.2)));
   }
   const targetMcqCount = count - targetMatchCount;
 
+  const makeContext = () => {
+    const candidates = shuffleArray(vocab.filter((v) => v.word && v.exampleEn && !usedVocabIds.has(v.id)));
+    for (const item of candidates) {
+      const q = buildContextBlankQuestion(item, vocab, Math.random().toString(36).slice(2, 6));
+      if (q) {
+        usedVocabIds.add(item.id);
+        return {
+          ...q,
+          unitId: unit.id,
+          section: 'vocab',
+          questionAr: hideArabic ? 'Choose the correct word to complete the sentence:' : q.questionAr,
+          contextHintAr: hideArabic ? '' : q.contextHintAr
+        };
+      }
+    }
+    return null;
+  };
+
   const makeVocabEnAr = () => {
+    if (hideArabic) return makeContext();
     const candidates = shuffleArray(vocab.filter((v) => v.word && v.arabic && !usedVocabIds.has(v.id)));
     for (const item of candidates) {
       const dist = [];
@@ -8249,6 +8305,7 @@ function generateExamQuestionsForUnit(unit, count, allowedTypes) {
   };
 
   const makeVocabArEn = () => {
+    if (hideArabic) return makeContext();
     const candidates = shuffleArray(vocab.filter((v) => v.word && v.arabic && !usedVocabIds.has(v.id)));
     for (const item of candidates) {
       const dist = [];
@@ -8274,31 +8331,21 @@ function generateExamQuestionsForUnit(unit, count, allowedTypes) {
     return null;
   };
 
-  const makeContext = () => {
-    const candidates = shuffleArray(vocab.filter((v) => v.word && v.exampleEn && !usedVocabIds.has(v.id)));
-    for (const item of candidates) {
-      const q = buildContextBlankQuestion(item, vocab, Math.random().toString(36).slice(2, 6));
-      if (q) {
-        usedVocabIds.add(item.id);
-        return {
-          ...q,
-          unitId: unit.id,
-          section: 'vocab'
-        };
-      }
-    }
-    return null;
-  };
-
   const makeGrammar = () => {
     const candidates = shuffleArray(curatedGrammar.filter((q) => !usedGrammarIds.has(q.id || q.promptEn)));
     if (!candidates.length) return null;
     const pick = candidates[0];
     usedGrammarIds.add(pick.id || pick.promptEn);
+    const promptEn = String(pick.promptEn || '').trim();
+    const enQuestion =
+      promptEn.endsWith('?') && !promptEn.includes('______')
+        ? 'Choose the correct answer:'
+        : 'Choose the correct grammar option to complete the sentence:';
     return shuffleMcqOptions({
       ...pick,
       unitId: unit.id,
-      section: 'grammar'
+      section: 'grammar',
+      questionAr: hideArabic ? enQuestion : pick.questionAr
     });
   };
 
@@ -8313,7 +8360,9 @@ function generateExamQuestionsForUnit(unit, count, allowedTypes) {
         return shuffleMcqOptions({
           unitId: unit.id,
           section: 'syllables',
-          questionAr: `ما التقسيم الصحيح للمقاطع الصوتية لكلمة "${item.word}"؟`,
+          questionAr: hideArabic
+            ? `Choose the correct syllable division for "${item.word}":`
+            : `ما التقسيم الصحيح للمقاطع الصوتية لكلمة "${item.word}"؟`,
           promptEn: item.word,
           options: [item.syllables, ...wrongs],
           correctIndex: 0
@@ -8331,7 +8380,6 @@ function generateExamQuestionsForUnit(unit, count, allowedTypes) {
     syllables: makeSyllables
   };
 
-  // توزيع متوازن على أنواع الأسئلة المختارة بالتناوب
   const rotatedTypes = shuffleArray(mcqTypes);
   let cursor = 0;
   let guard = 0;
@@ -8343,53 +8391,143 @@ function generateExamQuestionsForUnit(unit, count, allowedTypes) {
     if (q) mcqs.push(q);
   }
 
-  // إضافة أزواج التوصيل المتبقية من كلمات لم تُستخدم
   if (wantsMatch && (targetMatchCount > 0 || mcqs.length < count)) {
     const neededMatch = count - mcqs.length;
-    const pool = shuffleArray(vocab.filter((v) => v.word && v.arabic && !usedVocabIds.has(v.id)));
-    const seenAr = new Set();
+    const pool = shuffleArray(vocab.filter((v) => v.word && !usedVocabIds.has(v.id)));
+    const seenRight = new Set();
     for (const v of [...pool, ...shuffleArray(vocab)]) {
       if (matchPairs.length >= neededMatch) break;
-      if (seenAr.has(v.arabic.trim())) continue;
-      seenAr.add(v.arabic.trim());
+      const pair = makeMatchPairFromVocab(v);
+      if (!pair) continue;
+      const key = pair.right.trim().toLowerCase();
+      if (seenRight.has(key)) continue;
+      seenRight.add(key);
       usedVocabIds.add(v.id);
-      matchPairs.push({ unitId: unit.id, en: v.word, ar: v.arabic });
+      matchPairs.push(pair);
     }
   }
 
   return { mcqs, matchPairs };
 }
 
-function renderPrintableExamHtml(exam) {
-  const letters = ['A', 'B', 'C', 'D'];
-  const unitTagsOn = exam.showUnitTags;
-  const answerRows = [];
-  let qNum = 0;
+function normalizeExamModelLabel(modelLabel, hideArabic) {
+  if (!modelLabel) return '';
+  if (!hideArabic) return modelLabel;
+  const map = { 'نموذج أ': 'Form A', 'نموذج ب': 'Form B', 'نموذج ج': 'Form C' };
+  return map[modelLabel] || modelLabel;
+}
 
-  const sectionsOrder = [
-    { key: 'vocab', titleAr: 'القسم الأول: المفردات وإكمال الجمل', titleEn: 'Vocabulary & Context' },
-    { key: 'grammar', titleAr: 'القسم الثاني: القواعد النحوية', titleEn: 'Grammar' },
-    { key: 'syllables', titleAr: 'القسم الثالث: المقاطع الصوتية والنطق', titleEn: 'Syllables & Pronunciation' }
+function prepareExamRenderModel(exam) {
+  const letters = ['A', 'B', 'C', 'D'];
+  const hideArabic = Boolean(exam.hideArabic);
+  const sectionsDef = [
+    {
+      key: 'vocab',
+      titleAr: 'القسم الأول: المفردات وإكمال الجمل',
+      titleEn: 'Vocabulary & Context'
+    },
+    {
+      key: 'grammar',
+      titleAr: 'القسم الثاني: القواعد النحوية',
+      titleEn: 'Grammar'
+    },
+    {
+      key: 'syllables',
+      titleAr: 'القسم الثالث: المقاطع الصوتية والنطق',
+      titleEn: 'Syllables & Pronunciation'
+    }
   ];
 
-  const mcqSectionsHtml = sectionsOrder
-    .map((sec) => {
-      const items = exam.mcqs.filter((q) => q.section === sec.key);
-      if (!items.length) return '';
-      const itemsHtml = items
-        .map((q) => {
-          qNum += 1;
-          const ansLetter = letters[q.correctIndex] || 'A';
-          const ansText = q.options?.[q.correctIndex] || '';
-          answerRows.push({
-            num: qNum,
-            unitId: q.unitId,
-            answer: `${ansLetter} — ${ansText}`
-          });
+  let qNum = 0;
+  const answerRows = [];
+  const sections = [];
 
+  sectionsDef.forEach((sec) => {
+    const rawItems = exam.mcqs.filter((q) => q.section === sec.key);
+    if (!rawItems.length) return;
+    const items = rawItems.map((q) => {
+      qNum += 1;
+      const ansLetter = letters[q.correctIndex] || 'A';
+      const ansText = q.options?.[q.correctIndex] || '';
+      answerRows.push({ num: qNum, unitId: q.unitId, answer: `${ansLetter} — ${ansText}` });
+      return { ...q, num: qNum };
+    });
+    sections.push({
+      key: sec.key,
+      headingLeft: hideArabic ? `Section ${sections.length + 1}: ${sec.titleEn}` : sec.titleAr,
+      headingRight: hideArabic ? `(${items.length} Questions)` : `${sec.titleEn} (${items.length})`,
+      items
+    });
+  });
+
+  const matchingTables = [];
+  if (exam.matchPairs.length) {
+    for (let i = 0; i < exam.matchPairs.length; i += 8) {
+      const chunk = exam.matchPairs.slice(i, i + 8);
+      const rightShuffled = shuffleArray(chunk.map((p, idx) => ({ idx, right: p.right })));
+      const letterByOrigIdx = {};
+      rightShuffled.forEach((r, pos) => {
+        letterByOrigIdx[r.idx] = String.fromCharCode(97 + pos);
+      });
+      const rows = chunk.map((p, idx) => {
+        qNum += 1;
+        const correctLetter = letterByOrigIdx[idx];
+        answerRows.push({ num: qNum, unitId: p.unitId, answer: `${correctLetter}) ${p.right}` });
+        return {
+          num: qNum,
+          unitId: p.unitId,
+          left: p.left,
+          rightLetter: String.fromCharCode(97 + idx),
+          rightText: rightShuffled[idx].right
+        };
+      });
+      matchingTables.push({ groupIndex: matchingTables.length + 1, rows });
+    }
+  }
+
+  const defaultArTitle = 'اختبار شامل — اللغة الإنجليزية (Super Goal 2)';
+  const displayTitle =
+    hideArabic && (!exam.title || exam.title === defaultArTitle || /[\u0600-\u06FF]/.test(exam.title))
+      ? 'Comprehensive English Exam — Super Goal 2'
+      : exam.title || defaultArTitle;
+
+  const displaySchool =
+    hideArabic && (!exam.schoolName || /[\u0600-\u06FF]/.test(exam.schoolName))
+      ? 'Grade 8 — Super Goal 2'
+      : exam.schoolName || 'الصف الثاني المتوسط — منهج Super Goal 2';
+
+  const displayModel = normalizeExamModelLabel(exam.modelLabel, hideArabic);
+  const focusSummaryText = exam.unitBreakdown
+    .map((b) =>
+      hideArabic ? `Unit ${b.unitId}: ${b.count} Qs (${b.pct}%)` : `Unit ${b.unitId}: ${b.count} سؤال (${b.pct}%)`
+    )
+    .join(' • ');
+
+  return {
+    ...exam,
+    hideArabic,
+    displayTitle,
+    displaySchool,
+    displayModel,
+    focusSummaryText,
+    sections,
+    matchingTables,
+    answerRows
+  };
+}
+
+function renderPrintableExamHtml(model) {
+  const letters = ['A', 'B', 'C', 'D'];
+  const enOnly = model.hideArabic;
+  const unitTagsOn = model.showUnitTags;
+
+  const mcqSectionsHtml = model.sections
+    .map((sec) => {
+      const itemsHtml = sec.items
+        .map((q) => {
           const optsHtml = (q.options || [])
             .map((opt, idx) => {
-              const isLatin = /^[A-Za-z0-9\s\-'.?!,]+$/.test(opt);
+              const isLatin = enOnly || /^[A-Za-z0-9\s\-'.?!,]+$/.test(opt);
               return `
                 <div class="exam-q-opt">
                   <span class="exam-opt-letter">${letters[idx] || idx + 1}</span>
@@ -8399,14 +8537,15 @@ function renderPrintableExamHtml(exam) {
             })
             .join('');
 
+          const qTextHtml = enOnly ? escapeHtml(q.questionAr) : escapeBiDiHtml(q.questionAr);
           return `
             <div class="exam-q-item">
               <div class="exam-q-head">
-                <span class="exam-q-num">${qNum}. ${escapeBiDiHtml(q.questionAr)}</span>
+                <span class="exam-q-num">${q.num}. ${qTextHtml}</span>
                 ${unitTagsOn ? `<span class="exam-q-unit-tag ltr" dir="ltr">U${q.unitId}</span>` : ''}
               </div>
               ${q.promptEn ? `<div class="exam-q-prompt-en">${escapeHtml(q.promptEn)}</div>` : ''}
-              ${q.contextHintAr ? `<p class="exam-q-hint">تلميح المعنى: ${escapeHtml(q.contextHintAr)}</p>` : ''}
+              ${!enOnly && q.contextHintAr ? `<p class="exam-q-hint">تلميح المعنى: ${escapeHtml(q.contextHintAr)}</p>` : ''}
               <div class="exam-q-options">${optsHtml}</div>
             </div>
           `;
@@ -8415,61 +8554,43 @@ function renderPrintableExamHtml(exam) {
 
       return `
         <div class="exam-sec-heading">
-          <span>${sec.titleAr}</span>
-          <span class="ltr" dir="ltr">${sec.titleEn} (${items.length})</span>
+          <span>${escapeHtml(sec.headingLeft)}</span>
+          <span class="ltr" dir="ltr">${escapeHtml(sec.headingRight)}</span>
         </div>
         ${itemsHtml}
       `;
     })
     .join('');
 
-  // بناء قسم التوصيل (يُقسّم إلى جداول بحد أقصى 8 صفوف لكل جدول لجمال الطباعة)
   let matchingHtml = '';
-  if (exam.matchPairs.length) {
-    const chunks = [];
-    for (let i = 0; i < exam.matchPairs.length; i += 8) {
-      chunks.push(exam.matchPairs.slice(i, i + 8));
-    }
-    const tablesHtml = chunks
-      .map((chunk, cIdx) => {
-        const rightShuffled = shuffleArray(chunk.map((p, idx) => ({ idx, ar: p.ar })));
-        const letterByOrigIdx = {};
-        rightShuffled.forEach((r, pos) => {
-          letterByOrigIdx[r.idx] = String.fromCharCode(97 + pos); // a, b, c...
-        });
-
-        const rowsHtml = chunk
-          .map((p, idx) => {
-            qNum += 1;
-            const correctLetter = letterByOrigIdx[idx];
-            answerRows.push({
-              num: qNum,
-              unitId: p.unitId,
-              answer: `${correctLetter}) ${p.ar}`
-            });
-            const rightItem = rightShuffled[idx];
-            const rightLetter = String.fromCharCode(97 + idx);
-            return `
+  if (model.matchingTables.length) {
+    const tablesHtml = model.matchingTables
+      .map((tbl) => {
+        const rowsHtml = tbl.rows
+          .map(
+            (r) => `
               <tr>
-                <td style="width: 44%;"><strong class="ltr" dir="ltr">${qNum}. ${escapeHtml(p.en)}</strong>${unitTagsOn ? ` <span class="exam-q-unit-tag ltr" dir="ltr">U${p.unitId}</span>` : ''}</td>
+                <td style="width: 50%;"><strong class="ltr" dir="ltr">${r.num}. ${escapeHtml(r.left)}</strong>${unitTagsOn ? ` <span class="exam-q-unit-tag ltr" dir="ltr">U${r.unitId}</span>` : ''}</td>
                 <td style="width: 12%; text-align: center; font-weight: 700;">( &nbsp;&nbsp;&nbsp; )</td>
-                <td style="width: 44%;"><strong>${rightLetter})</strong> ${escapeHtml(rightItem.ar)}</td>
+                <td style="width: 38%;" class="${enOnly ? 'ltr' : ''}" ${enOnly ? 'dir="ltr"' : ''}><strong>${r.rightLetter})</strong> ${escapeHtml(r.rightText)}</td>
               </tr>
-            `;
-          })
+            `
+          )
           .join('');
+
+        const instr = enOnly
+          ? `Match each sentence in Column (A) with the correct word in Column (B)${model.matchingTables.length > 1 ? ` — Part ${tbl.groupIndex}` : ''}:`
+          : `وصّل كل كلمة في العمود (A) بالحرف المناسب لمعناها في العمود (B)${model.matchingTables.length > 1 ? ` — المجموعة ${tbl.groupIndex}` : ''}:`;
 
         return `
           <div class="exam-q-item">
-            <div class="exam-q-head">
-              <span class="exam-q-num">وصّل كل كلمة في العمود (A) بالحرف المناسب لمعناها في العمود (B)${chunks.length > 1 ? ` — المجموعة ${cIdx + 1}` : ''}:</span>
-            </div>
+            <div class="exam-q-head"><span class="exam-q-num">${escapeHtml(instr)}</span></div>
             <table class="exam-match-table">
               <thead>
                 <tr>
-                  <th>العمود (A) — الكلمة</th>
-                  <th>الإجابة</th>
-                  <th>العمود (B) — المعنى</th>
+                  <th>${enOnly ? 'Column (A)' : 'العمود (A) — الكلمة'}</th>
+                  <th>${enOnly ? 'Answer' : 'الإجابة'}</th>
+                  <th>${enOnly ? 'Column (B)' : 'العمود (B) — المعنى'}</th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
@@ -8481,42 +8602,38 @@ function renderPrintableExamHtml(exam) {
 
     matchingHtml = `
       <div class="exam-sec-heading">
-        <span>قسم التوصيل</span>
-        <span class="ltr" dir="ltr">Matching (${exam.matchPairs.length})</span>
+        <span>${enOnly ? `Section ${model.sections.length + 1}: Matching` : 'قسم التوصيل'}</span>
+        <span class="ltr" dir="ltr">${enOnly ? `(${model.matchPairs.length} Items)` : `Matching (${model.matchPairs.length})`}</span>
       </div>
       ${tablesHtml}
     `;
   }
 
-  const focusSummaryText = exam.unitBreakdown
-    .map((b) => `Unit ${b.unitId}: ${b.count} سؤال (${b.pct}%)`)
-    .join(' • ');
-
-  const answerKeyHtml = exam.includeAnswerKey
+  const answerKeyHtml = model.includeAnswerKey
     ? `
       <div class="exam-answer-key-page">
         <div class="exam-sheet-header">
           <div class="exam-sheet-header-top" style="margin-bottom: 6px; padding-bottom: 6px;">
             <div>
-              <h2 class="exam-sheet-title">نموذج الإجابة — Answer Key</h2>
-              <p class="exam-sheet-subtitle">${escapeHtml(exam.title)}${exam.modelLabel ? ` — ${escapeHtml(exam.modelLabel)}` : ''}</p>
+              <h2 class="exam-sheet-title">${enOnly ? 'Answer Key' : 'نموذج الإجابة — Answer Key'}</h2>
+              <p class="exam-sheet-subtitle">${escapeHtml(model.displayTitle)}${model.displayModel ? ` — ${escapeHtml(model.displayModel)}` : ''}</p>
             </div>
             <div class="exam-score-box">
-              <span>إجمالي الدرجات</span>
-              <strong class="ltr" dir="ltr">${exam.totalMarks}</strong>
+              <span>${enOnly ? 'Total Marks' : 'إجمالي الدرجات'}</span>
+              <strong class="ltr" dir="ltr">${model.totalMarks}</strong>
             </div>
           </div>
           <div class="exam-focus-line" style="margin-top: 0; border-top: none; padding-top: 0;">
-            توزيع التركيز الفعلي: ${escapeHtml(focusSummaryText)}
+            ${enOnly ? 'Units & Focus:' : 'توزيع التركيز الفعلي:'} ${escapeHtml(model.focusSummaryText)}
           </div>
         </div>
         <div class="exam-answer-grid">
-          ${answerRows
+          ${model.answerRows
             .map(
               (r) => `
                 <div class="exam-answer-cell">
-                  <strong>س ${r.num} ${unitTagsOn ? `(U${r.unitId})` : ''}</strong>
-                  <span>${escapeBiDiHtml(r.answer)}</span>
+                  <strong>${enOnly ? `Q${r.num}` : `س ${r.num}`} ${unitTagsOn ? `(U${r.unitId})` : ''}</strong>
+                  <span>${enOnly ? escapeHtml(r.answer) : escapeBiDiHtml(r.answer)}</span>
                 </div>
               `
             )
@@ -8527,25 +8644,25 @@ function renderPrintableExamHtml(exam) {
     : '';
 
   return `
-    <div class="exam-sheet-doc">
+    <div class="exam-sheet-doc${enOnly ? ' is-en-only' : ''}" dir="${enOnly ? 'ltr' : 'rtl'}">
       <div class="exam-sheet-header">
         <div class="exam-sheet-header-top">
           <div>
-            <h1 class="exam-sheet-title">${escapeHtml(exam.title)}${exam.modelLabel ? ` (${escapeHtml(exam.modelLabel)})` : ''}</h1>
-            <p class="exam-sheet-subtitle">${escapeHtml(exam.schoolName || 'الصف الثاني المتوسط — منهج Super Goal 2')}</p>
+            <h1 class="exam-sheet-title">${escapeHtml(model.displayTitle)}${model.displayModel ? ` (${escapeHtml(model.displayModel)})` : ''}</h1>
+            <p class="exam-sheet-subtitle">${escapeHtml(model.displaySchool)}</p>
           </div>
           <div class="exam-score-box">
-            <span>الدرجة</span>
-            <strong class="ltr" dir="ltr">____ / ${exam.totalMarks}</strong>
+            <span>${enOnly ? 'Score' : 'الدرجة'}</span>
+            <strong class="ltr" dir="ltr">____ / ${model.totalMarks}</strong>
           </div>
         </div>
         <div class="exam-student-fields">
-          <div>اسم الطالب: _________________________</div>
-          <div>الفصل: ___________</div>
-          <div>التاريخ: ____ / ____ / ____</div>
+          <div>${enOnly ? 'Student Name: ________________________' : 'اسم الطالب: _________________________'}</div>
+          <div>${enOnly ? 'Class: __________' : 'الفصل: ___________'}</div>
+          <div>${enOnly ? 'Date: ___ / ___ / ___' : 'التاريخ: ____ / ____ / ____'}</div>
         </div>
         <div class="exam-focus-line">
-          الوحدات المشمولة ونسبة التركيز: ${escapeHtml(focusSummaryText)}
+          ${enOnly ? 'Units & Focus:' : 'الوحدات المشمولة ونسبة التركيز:'} ${escapeHtml(model.focusSummaryText)}
         </div>
       </div>
 
@@ -8554,6 +8671,188 @@ function renderPrintableExamHtml(exam) {
       ${answerKeyHtml}
     </div>
   `;
+}
+
+function buildWordCompatibleExamHtml(model) {
+  const letters = ['A', 'B', 'C', 'D'];
+  const enOnly = model.hideArabic;
+  const dir = enOnly ? 'ltr' : 'rtl';
+  const align = enOnly ? 'left' : 'right';
+  const oppAlign = enOnly ? 'right' : 'left';
+  const fontFamily = enOnly ? 'Calibri, Arial, sans-serif' : 'Cairo, Arial, Tahoma, sans-serif';
+  const unitTagsOn = model.showUnitTags;
+
+  const sectionsHtml = model.sections
+    .map((sec) => {
+      const itemsHtml = sec.items
+        .map((q) => {
+          const opts = q.options || [];
+          const optCell = (idx) => {
+            if (idx >= opts.length) return '<td></td>';
+            const optText = opts[idx];
+            const isLatin = enOnly || /^[A-Za-z0-9\s\-'.?!,]+$/.test(optText);
+            return `<td style="width:50%; padding:4px 6px; border:1px solid #CBD5E1; font-size:10.5pt; direction:${isLatin ? 'ltr' : dir}; text-align:${isLatin ? 'left' : align};"><strong>(${letters[idx]})</strong> ${escapeHtml(optText)}</td>`;
+          };
+
+          return `
+            <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; margin-bottom:8pt; border:1px solid #CBD5E1; page-break-inside:avoid;">
+              <tr>
+                <td colspan="2" style="padding:6px 8px; background:#F8FAFC; font-size:11pt; font-weight:bold; text-align:${align};">
+                  ${q.num}. ${escapeHtml(q.questionAr)}
+                  ${unitTagsOn ? `<span style="font-size:9pt; color:#475569; font-weight:normal;"> [U${q.unitId}]</span>` : ''}
+                  ${q.promptEn ? `<div style="direction:ltr; text-align:left; font-family:Calibri, Arial, sans-serif; font-size:11pt; margin-top:4pt; color:#0F172A;">${escapeHtml(q.promptEn)}</div>` : ''}
+                  ${!enOnly && q.contextHintAr ? `<div style="font-size:9.5pt; font-weight:normal; color:#475569; margin-top:3pt;">تلميح المعنى: ${escapeHtml(q.contextHintAr)}</div>` : ''}
+                </td>
+              </tr>
+              <tr>${optCell(0)}${optCell(1)}</tr>
+              <tr>${optCell(2)}${optCell(3)}</tr>
+            </table>
+          `;
+        })
+        .join('');
+
+      return `
+        <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; margin:12pt 0 6pt; background:#EEF2F6; border-${align}:4pt solid #0F6E6E;">
+          <tr>
+            <td style="padding:5px 8px; font-size:11.5pt; font-weight:bold; text-align:${align};">${escapeHtml(sec.headingLeft)}</td>
+            <td style="padding:5px 8px; font-size:10.5pt; font-weight:bold; text-align:${oppAlign}; direction:ltr;">${escapeHtml(sec.headingRight)}</td>
+          </tr>
+        </table>
+        ${itemsHtml}
+      `;
+    })
+    .join('');
+
+  let matchingHtml = '';
+  if (model.matchingTables.length) {
+    const tablesHtml = model.matchingTables
+      .map((tbl) => {
+        const instr = enOnly
+          ? `Match each sentence in Column (A) with the correct word in Column (B)${model.matchingTables.length > 1 ? ` — Part ${tbl.groupIndex}` : ''}:`
+          : `وصّل كل كلمة في العمود (A) بالحرف المناسب لمعناها في العمود (B)${model.matchingTables.length > 1 ? ` — المجموعة ${tbl.groupIndex}` : ''}:`;
+        const rowsHtml = tbl.rows
+          .map(
+            (r) => `
+              <tr>
+                <td style="width:50%; padding:5px 7px; border:1px solid #94A3B8; direction:ltr; text-align:left; font-size:10.5pt;"><strong>${r.num}. ${escapeHtml(r.left)}</strong>${unitTagsOn ? ` <span style="font-size:8.5pt; color:#475569;">[U${r.unitId}]</span>` : ''}</td>
+                <td style="width:12%; padding:5px 4px; border:1px solid #94A3B8; text-align:center; font-weight:bold;">( &nbsp;&nbsp;&nbsp; )</td>
+                <td style="width:38%; padding:5px 7px; border:1px solid #94A3B8; direction:${enOnly ? 'ltr' : 'rtl'}; text-align:${enOnly ? 'left' : 'right'}; font-size:10.5pt;"><strong>${r.rightLetter})</strong> ${escapeHtml(r.rightText)}</td>
+              </tr>
+            `
+          )
+          .join('');
+        return `
+          <p style="margin:6pt 0 4pt; font-weight:bold; font-size:10.5pt;">${escapeHtml(instr)}</p>
+          <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; margin-bottom:10pt;">
+            <thead>
+              <tr style="background:#F1F5F9;">
+                <th style="padding:5px; border:1px solid #94A3B8; text-align:center;">${enOnly ? 'Column (A)' : 'العمود (A) — الكلمة'}</th>
+                <th style="padding:5px; border:1px solid #94A3B8; text-align:center;">${enOnly ? 'Answer' : 'الإجابة'}</th>
+                <th style="padding:5px; border:1px solid #94A3B8; text-align:center;">${enOnly ? 'Column (B)' : 'العمود (B) — المعنى'}</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+      })
+      .join('');
+
+    matchingHtml = `
+      <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; margin:12pt 0 6pt; background:#EEF2F6; border-${align}:4pt solid #0F6E6E;">
+        <tr>
+          <td style="padding:5px 8px; font-size:11.5pt; font-weight:bold; text-align:${align};">${enOnly ? `Section ${model.sections.length + 1}: Matching` : 'قسم التوصيل'}</td>
+          <td style="padding:5px 8px; font-size:10.5pt; font-weight:bold; text-align:${oppAlign}; direction:ltr;">${enOnly ? `(${model.matchPairs.length} Items)` : `Matching (${model.matchPairs.length})`}</td>
+        </tr>
+      </table>
+      ${tablesHtml}
+    `;
+  }
+
+  let answerKeyHtml = '';
+  if (model.includeAnswerKey) {
+    const ansRowsTrs = [];
+    for (let i = 0; i < model.answerRows.length; i += 3) {
+      const cells = [0, 1, 2].map((off) => {
+        const r = model.answerRows[i + off];
+        if (!r) return '<td style="width:33.3%; border:1px solid #CBD5E1; padding:4px 6px;"></td>';
+        return `<td style="width:33.3%; border:1px solid #CBD5E1; padding:4px 6px; font-size:10pt;"><strong>${enOnly ? `Q${r.num}` : `س ${r.num}`}${unitTagsOn ? ` (U${r.unitId})` : ''}:</strong> ${escapeHtml(r.answer)}</td>`;
+      });
+      ansRowsTrs.push(`<tr>${cells.join('')}</tr>`);
+    }
+
+    answerKeyHtml = `
+      <br clear="all" style="page-break-before:always; mso-break-type:section-break;" />
+      <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; border:2px solid #1E293B; margin-bottom:10pt;">
+        <tr>
+          <td style="padding:8px 10px; text-align:${align};">
+            <div style="font-size:13pt; font-weight:bold;">${enOnly ? 'Answer Key' : 'نموذج الإجابة — Answer Key'}</div>
+            <div style="font-size:10pt; color:#334155;">${escapeHtml(model.displayTitle)}${model.displayModel ? ` — ${escapeHtml(model.displayModel)}` : ''}</div>
+            <div style="font-size:9pt; color:#475569; margin-top:4pt;">${enOnly ? 'Units & Focus:' : 'توزيع التركيز:'} ${escapeHtml(model.focusSummaryText)}</div>
+          </td>
+          <td style="width:95pt; border-${align}:2px solid #1E293B; text-align:center; padding:8px;">
+            <div style="font-size:9pt; color:#475569;">${enOnly ? 'Total Marks' : 'الدرجة الكلية'}</div>
+            <div style="font-size:13pt; font-weight:bold;">${model.totalMarks}</div>
+          </td>
+        </tr>
+      </table>
+      <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+        ${ansRowsTrs.join('')}
+      </table>
+    `;
+  }
+
+  return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40"
+      lang="${enOnly ? 'en' : 'ar'}" dir="${dir}">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(model.displayTitle)}</title>
+  <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
+  <style>
+    @page WordSection1 { size: 21.0cm 29.7cm; margin: 1.4cm 1.4cm 1.4cm 1.4cm; }
+    div.WordSection1 { page: WordSection1; }
+    body { font-family: ${fontFamily}; color: #111827; direction: ${dir}; text-align: ${align}; line-height: 1.45; }
+  </style>
+</head>
+<body>
+<div class="WordSection1">
+  <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; border:2px solid #1E293B; margin-bottom:10pt;">
+    <tr>
+      <td style="padding:8px 10px; text-align:${align}; border-bottom:1px solid #CBD5E1;">
+        <div style="font-size:14pt; font-weight:bold;">${escapeHtml(model.displayTitle)}${model.displayModel ? ` (${escapeHtml(model.displayModel)})` : ''}</div>
+        <div style="font-size:10.5pt; color:#334155; margin-top:2pt;">${escapeHtml(model.displaySchool)}</div>
+      </td>
+      <td style="width:95pt; border-${align}:2px solid #1E293B; border-bottom:1px solid #CBD5E1; text-align:center; padding:8px;">
+        <div style="font-size:9pt; color:#475569;">${enOnly ? 'Score' : 'الدرجة'}</div>
+        <div style="font-size:12pt; font-weight:bold; direction:ltr;">____ / ${model.totalMarks}</div>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="2" style="padding:7px 10px; font-size:10.5pt; font-weight:bold;">
+        <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+          <tr>
+            <td style="width:50%; text-align:${align};">${enOnly ? 'Student Name: ______________________' : 'اسم الطالب: ______________________'}</td>
+            <td style="width:25%; text-align:${align};">${enOnly ? 'Class: _________' : 'الفصل: _________'}</td>
+            <td style="width:25%; text-align:${align};">${enOnly ? 'Date: ___/___/___' : 'التاريخ: ___/___/___'}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="2" style="padding:5px 10px; border-top:1px dashed #CBD5E1; font-size:9pt; color:#475569;">
+        ${enOnly ? 'Units & Focus:' : 'الوحدات المشمولة ونسبة التركيز:'} ${escapeHtml(model.focusSummaryText)}
+      </td>
+    </tr>
+  </table>
+
+  ${sectionsHtml}
+  ${matchingHtml}
+  ${answerKeyHtml}
+</div>
+</body>
+</html>`;
 }
 
 function generateComprehensiveExam() {
@@ -8578,6 +8877,8 @@ function generateComprehensiveExam() {
   examBuilderState.totalQuestions = totalQ;
   if (countInput) countInput.value = String(totalQ);
 
+  const hideArabic = Boolean(document.getElementById('examHideArabic')?.checked);
+
   const { alloc, pct } = computeUnitQuestionAllocations(
     selectedIds,
     examBuilderState.weightMode,
@@ -8593,7 +8894,7 @@ function generateComprehensiveExam() {
     const unit = state.data.units.find((u) => u.id === uid);
     if (!unit) return;
     const needed = alloc[uid] || 0;
-    const res = generateExamQuestionsForUnit(unit, needed, allowedTypes);
+    const res = generateExamQuestionsForUnit(unit, needed, allowedTypes, hideArabic);
     allMcqs.push(...res.mcqs);
     allMatchPairs.push(...res.matchPairs);
     actualByUnit[uid] = res.mcqs.length + res.matchPairs.length;
@@ -8605,7 +8906,7 @@ function generateComprehensiveExam() {
     return;
   }
 
-  const title = (document.getElementById('examTitleInput')?.value || '').trim() || 'اختبار شامل — اللغة الإنجليزية (Super Goal 2)';
+  const title = (document.getElementById('examTitleInput')?.value || '').trim();
   const schoolName = (document.getElementById('examSchoolInput')?.value || '').trim();
   const modelLabel = document.getElementById('examModelSelect')?.value || '';
   const includeAnswerKey = Boolean(document.getElementById('examIncludeAnswerKey')?.checked);
@@ -8617,10 +8918,11 @@ function generateComprehensiveExam() {
     pct: totalMarks > 0 ? Math.round(((actualByUnit[uid] || 0) / totalMarks) * 100) : pct[uid] || 0
   }));
 
-  const examObj = {
+  const rawExam = {
     title,
     schoolName,
     modelLabel,
+    hideArabic,
     includeAnswerKey,
     showUnitTags,
     mcqs: shuffleArray(allMcqs),
@@ -8629,8 +8931,9 @@ function generateComprehensiveExam() {
     unitBreakdown
   };
 
-  const html = renderPrintableExamHtml(examObj);
-  examBuilderState.lastGenerated = { ...examObj, html };
+  const renderModel = prepareExamRenderModel(rawExam);
+  const html = renderPrintableExamHtml(renderModel);
+  examBuilderState.lastGenerated = { model: renderModel, html };
 
   const previewWrap = document.getElementById('examPreviewWrap');
   const previewSheet = document.getElementById('examPreviewSheet');
@@ -8640,8 +8943,9 @@ function generateComprehensiveExam() {
   if (previewSheet) previewSheet.innerHTML = html;
   if (printSheet) printSheet.innerHTML = html;
   if (previewSummary) {
-    previewSummary.textContent = `تم إنشاء اختبار من ${totalMarks} سؤالاً (${unitBreakdown.map((b) => `U${b.unitId}: ${b.count}`).join(' • ')})`;
+    previewSummary.textContent = `تم إنشاء اختبار ${hideArabic ? '(إنجليزي خالص) ' : ''}من ${totalMarks} سؤالاً (${unitBreakdown.map((b) => `U${b.unitId}: ${b.count}`).join(' • ')})`;
   }
+  updateExamFormatUi();
   if (previewWrap) {
     previewWrap.classList.remove('hidden');
     previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -8667,84 +8971,36 @@ function printGeneratedExamPdf() {
 
   setTimeout(() => {
     window.print();
-    // احتياط في حال لم يُطلق المتصفح حدث afterprint
     setTimeout(cleanup, 2500);
   }, 60);
 }
 
-function downloadStandaloneExamHtml() {
+function downloadExamAsWord() {
   if (!examBuilderState.lastGenerated) {
     generateComprehensiveExam();
   }
   if (!examBuilderState.lastGenerated) return;
 
-  const { title, html } = examBuilderState.lastGenerated;
-  const standaloneDoc = `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(title)}</title>
-  <style>
-    @page { size: A4 portrait; margin: 12mm; }
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 18px; background: #F1F5F9; font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif; color: #111827; direction: rtl; }
-    .print-bar { max-width: 820px; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #0F6E6E; color: #fff; padding: 10px 14px; border-radius: 10px; }
-    .print-bar button { background: #fff; color: #0F6E6E; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; font-family: inherit; cursor: pointer; font-size: 0.92rem; }
-    .sheet-container { max-width: 820px; margin: 0 auto; background: #fff; padding: 22px; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,0.08); }
-    .ltr { direction: ltr; unicode-bidi: isolate; font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif; }
-    .exam-sheet-header { border: 2px solid #1E293B; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
-    .exam-sheet-header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1.5px solid #CBD5E1; padding-bottom: 8px; margin-bottom: 10px; }
-    .exam-sheet-title { margin: 0 0 3px; font-size: 1.15rem; font-weight: 800; }
-    .exam-sheet-subtitle { margin: 0; font-size: 0.85rem; color: #334155; }
-    .exam-score-box { border: 2px solid #1E293B; border-radius: 6px; padding: 6px 12px; text-align: center; min-width: 88px; }
-    .exam-score-box span { display: block; font-size: 0.72rem; color: #475569; }
-    .exam-student-fields { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px 14px; font-size: 0.85rem; font-weight: 700; }
-    .exam-focus-line { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #CBD5E1; font-size: 0.75rem; color: #475569; }
-    .exam-sec-heading { margin: 14px 0 8px; padding: 5px 10px; background: #F1F5F9; border-right: 4px solid #0F6E6E; border-radius: 4px; font-size: 0.94rem; font-weight: 800; display: flex; justify-content: space-between; }
-    .exam-q-item { border: 1px solid #E2E8F0; border-radius: 6px; padding: 9px 11px; margin-bottom: 9px; break-inside: avoid; }
-    .exam-q-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
-    .exam-q-num { font-weight: 800; font-size: 0.9rem; }
-    .exam-q-unit-tag { font-size: 0.72rem; font-weight: 700; color: #475569; background: #F1F5F9; border: 1px solid #CBD5E1; padding: 1px 6px; border-radius: 999px; }
-    .exam-q-prompt-en { font-size: 0.94rem; font-weight: 700; margin: 3px 0 6px; direction: ltr; text-align: left; }
-    .exam-q-hint { font-size: 0.78rem; color: #475569; margin: 0 0 6px; }
-    .exam-q-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 12px; font-size: 0.85rem; }
-    .exam-q-opt { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 4px; border: 1px solid #E2E8F0; }
-    .exam-opt-letter { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #334155; display: inline-flex; align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 800; }
-    .exam-match-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.85rem; }
-    .exam-match-table th, .exam-match-table td { border: 1px solid #CBD5E1; padding: 6px 8px; }
-    .exam-match-table th { background: #F1F5F9; font-weight: 800; text-align: center; }
-    .exam-answer-key-page { margin-top: 22px; padding-top: 14px; border-top: 2px dashed #64748B; page-break-before: always; break-before: page; }
-    .exam-answer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; font-size: 0.82rem; }
-    .exam-answer-cell { border: 1px solid #CBD5E1; border-radius: 4px; padding: 5px 7px; display: flex; justify-content: space-between; gap: 6px; break-inside: avoid; }
-    @media print { body { background: #fff; padding: 0; } .print-bar { display: none !important; } .sheet-container { box-shadow: none; padding: 0; max-width: none; } }
-  </style>
-</head>
-<body>
-  <div class="print-bar">
-    <span>ورقة الاختبار جاهزة للطباعة أو الحفظ كملف PDF (A4)</span>
-    <button type="button" onclick="window.print()">🖨️ طباعة / حفظ كـ PDF</button>
-  </div>
-  <div class="sheet-container">${html}</div>
-</body>
-</html>`;
-
-  const blob = new Blob([standaloneDoc], { type: 'text/html;charset=utf-8' });
+  const wordHtml = buildWordCompatibleExamHtml(examBuilderState.lastGenerated.model);
+  const blob = new Blob(['\uFEFF', wordHtml], { type: 'application/msword;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const suffix = examBuilderState.lastGenerated.model.hideArabic ? '_EN' : '';
   a.href = url;
-  a.download = `SuperGoal2_Exam_${new Date().toISOString().slice(0, 10)}.html`;
+  a.download = `SuperGoal2_Exam${suffix}_${dateStr}.doc`;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
-  showToast('تم تنزيل نسخة الاختبار الجاهزة للطباعة ✓');
+  showToast('تم تنزيل ملف الاختبار بصيغة MS Word (.doc) قابل للتعديل ✓');
 }
 
 function openExamBuilderModal() {
   const modal = document.getElementById('examBuilderModal');
   if (!modal || !state.data) return;
   renderExamUnitsWeightList();
+  updateExamFormatUi();
   modal.classList.remove('hidden');
 }
 
@@ -8757,6 +9013,16 @@ function bindExamBuilderEvents() {
   document.getElementById('closeExamBuilderBtn')?.addEventListener('click', closeExamBuilderModal);
   document.getElementById('examBuilderModal')?.addEventListener('click', (e) => {
     if (e.target.id === 'examBuilderModal') closeExamBuilderModal();
+  });
+
+  document.getElementById('examFormatPdfBtn')?.addEventListener('click', () => {
+    examBuilderState.outputFormat = 'pdf';
+    updateExamFormatUi();
+  });
+
+  document.getElementById('examFormatWordBtn')?.addEventListener('click', () => {
+    examBuilderState.outputFormat = 'word';
+    updateExamFormatUi();
   });
 
   document.getElementById('examSelectAllUnitsBtn')?.addEventListener('click', () => {
@@ -8818,8 +9084,12 @@ function bindExamBuilderEvents() {
 
   document.getElementById('generateExamBtn')?.addEventListener('click', generateComprehensiveExam);
   document.getElementById('regenerateExamBtn')?.addEventListener('click', generateComprehensiveExam);
+  document.getElementById('exportExamPrimaryBtn')?.addEventListener('click', () => {
+    if (examBuilderState.outputFormat === 'word') downloadExamAsWord();
+    else printGeneratedExamPdf();
+  });
+  document.getElementById('downloadExamWordBtn')?.addEventListener('click', downloadExamAsWord);
   document.getElementById('printExamPdfBtn')?.addEventListener('click', printGeneratedExamPdf);
-  document.getElementById('downloadExamHtmlBtn')?.addEventListener('click', downloadStandaloneExamHtml);
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {

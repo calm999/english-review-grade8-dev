@@ -7286,6 +7286,29 @@ body.modal-open {
   }
 }
 
+/* موضع بطاقة منشئ الاختبار أسفل الوحدات + تنسيق الاختبار الإنجليزي الخالص (عند إخفاء الترجمة) */
+.units-section + .exam-builder-banner {
+  margin-top: 22px;
+  margin-bottom: 4px;
+}
+
+.exam-sheet-doc.is-en-only {
+  direction: ltr;
+  text-align: left;
+  font-family: var(--font-en);
+}
+
+.exam-sheet-doc.is-en-only .exam-sec-heading {
+  border-right: none;
+  border-left: 4px solid #0F6E6E;
+}
+
+.exam-sheet-doc.is-en-only .exam-q-head,
+.exam-sheet-doc.is-en-only .exam-answer-cell {
+  direction: ltr;
+}
+
+
 
 
 
