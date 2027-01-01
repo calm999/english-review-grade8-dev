@@ -4,15 +4,15 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=31-dev';
-const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v31';
+const DATA_URL = './units_data.json?v=32-dev';
+const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v32';
 const OFFLINE_MEDIA_CACHE = 'en-review-g8-dev-media-v1';
 const OFFLINE_CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=31-dev',
-  './app.js?v=31-dev',
-  './units_data.json?v=31-dev',
+  './styles.css?v=32-dev',
+  './app.js?v=32-dev',
+  './units_data.json?v=32-dev',
   './vendor/pdf.min.js',
   './vendor/pdf.worker.min.js',
   './manifest.json',
@@ -7917,6 +7917,918 @@ function bindOfflineEvents() {
   });
 }
 
+/* ==========================================================================
+   منشئ الاختبار الشامل القابل للطباعة (PDF) — اختيار الوحدات ونسبة التركيز وأنواع الأسئلة
+   ========================================================================== */
+
+const examBuilderState = {
+  weightMode: 'equal', // 'equal' | 'custom'
+  selectedUnitIds: new Set([1, 2, 3, 4, 5, 6]),
+  customWeights: { 1: 17, 2: 17, 3: 17, 4: 17, 5: 16, 6: 16 },
+  totalQuestions: 20,
+  lastGenerated: null
+};
+
+function distributeEqualPercentages(unitIds) {
+  const n = unitIds.length;
+  const out = {};
+  if (!n) return out;
+  const base = Math.floor(100 / n);
+  let rem = 100 - base * n;
+  unitIds.forEach((uid) => {
+    out[uid] = base + (rem > 0 ? 1 : 0);
+    if (rem > 0) rem -= 1;
+  });
+  return out;
+}
+
+function computeUnitQuestionAllocations(unitIds, weightMode, customWeights, totalQuestions) {
+  const alloc = {};
+  const pct = {};
+  const n = unitIds.length;
+  if (!n || totalQuestions <= 0) return { alloc, pct, sumCustom: 0 };
+
+  let rawWeights = {};
+  let sumCustom = 0;
+
+  if (weightMode === 'equal') {
+    const eqPct = distributeEqualPercentages(unitIds);
+    unitIds.forEach((uid) => {
+      rawWeights[uid] = 1;
+      pct[uid] = eqPct[uid];
+    });
+    sumCustom = 100;
+  } else {
+    unitIds.forEach((uid) => {
+      const w = Math.max(0, Number(customWeights[uid] || 0));
+      rawWeights[uid] = w;
+      sumCustom += w;
+    });
+    if (sumCustom <= 0) {
+      const eqPct = distributeEqualPercentages(unitIds);
+      unitIds.forEach((uid) => {
+        rawWeights[uid] = 1;
+        pct[uid] = eqPct[uid];
+      });
+    } else {
+      unitIds.forEach((uid) => {
+        pct[uid] = Math.round((rawWeights[uid] / sumCustom) * 100);
+      });
+    }
+  }
+
+  const totalW = unitIds.reduce((acc, uid) => acc + rawWeights[uid], 0) || 1;
+  const exactItems = unitIds.map((uid) => {
+    const exact = (rawWeights[uid] / totalW) * totalQuestions;
+    const floorVal = Math.floor(exact);
+    return { uid, floorVal, rem: exact - floorVal };
+  });
+
+  let assigned = 0;
+  exactItems.forEach((item) => {
+    alloc[item.uid] = item.floorVal;
+    assigned += item.floorVal;
+  });
+
+  let leftover = totalQuestions - assigned;
+  const byRemainder = [...exactItems].sort((a, b) => b.rem - a.rem || a.uid - b.uid);
+  for (let i = 0; i < byRemainder.length && leftover > 0; i += 1) {
+    alloc[byRemainder[i].uid] += 1;
+    leftover -= 1;
+  }
+
+  return { alloc, pct, sumCustom };
+}
+
+function normalizeCustomExamWeights() {
+  const selected = Array.from(examBuilderState.selectedUnitIds).sort((a, b) => a - b);
+  if (!selected.length) return;
+  const sum = selected.reduce((acc, uid) => acc + Math.max(0, Number(examBuilderState.customWeights[uid] || 0)), 0);
+  if (sum <= 0) {
+    const eq = distributeEqualPercentages(selected);
+    selected.forEach((uid) => {
+      examBuilderState.customWeights[uid] = eq[uid];
+    });
+  } else {
+    const exacts = selected.map((uid) => {
+      const exact = (Math.max(0, Number(examBuilderState.customWeights[uid] || 0)) / sum) * 100;
+      return { uid, fl: Math.floor(exact), rem: exact - Math.floor(exact) };
+    });
+    let assigned = 0;
+    exacts.forEach((e) => {
+      examBuilderState.customWeights[e.uid] = e.fl;
+      assigned += e.fl;
+    });
+    let rem = 100 - assigned;
+    exacts.sort((a, b) => b.rem - a.rem || a.uid - b.uid);
+    for (let i = 0; i < exacts.length && rem > 0; i += 1) {
+      examBuilderState.customWeights[exacts[i].uid] += 1;
+      rem -= 1;
+    }
+  }
+  renderExamUnitsWeightList();
+}
+
+function renderExamUnitsWeightList() {
+  const listEl = document.getElementById('examUnitsWeightList');
+  const summaryRow = document.getElementById('examWeightSummaryRow');
+  const totalTextEl = document.getElementById('examWeightTotalText');
+  const normBtn = document.getElementById('examNormalizeWeightsBtn');
+  const equalBtn = document.getElementById('examWeightModeEqual');
+  const customBtn = document.getElementById('examWeightModeCustom');
+  const selectAllBtn = document.getElementById('examSelectAllUnitsBtn');
+  if (!listEl || !state.data?.units) return;
+
+  const units = state.data.units;
+  const selectedIds = units.map((u) => u.id).filter((id) => examBuilderState.selectedUnitIds.has(id));
+  const { alloc, pct, sumCustom } = computeUnitQuestionAllocations(
+    selectedIds,
+    examBuilderState.weightMode,
+    examBuilderState.customWeights,
+    examBuilderState.totalQuestions
+  );
+
+  equalBtn?.classList.toggle('active', examBuilderState.weightMode === 'equal');
+  customBtn?.classList.toggle('active', examBuilderState.weightMode === 'custom');
+  if (selectAllBtn) {
+    selectAllBtn.textContent =
+      selectedIds.length === units.length ? 'جميع الوحدات محددة ✓' : 'اختيار جميع الوحدات (شامل 1–6)';
+  }
+
+  listEl.innerHTML = units
+    .map((u) => {
+      const checked = examBuilderState.selectedUnitIds.has(u.id);
+      const qCount = checked ? alloc[u.id] || 0 : 0;
+      const shownPct =
+        !checked
+          ? 0
+          : examBuilderState.weightMode === 'equal'
+            ? pct[u.id] || 0
+            : Math.max(0, Math.min(100, Number(examBuilderState.customWeights[u.id] || 0)));
+
+      return `
+        <div class="exam-unit-row${checked ? '' : ' is-unchecked'}" data-exam-unit-row="${u.id}">
+          <div class="exam-unit-row-top">
+            <label class="exam-unit-check-label">
+              <input type="checkbox" data-exam-unit-check="${u.id}" ${checked ? 'checked' : ''} />
+              <span><strong class="ltr" dir="ltr">${escapeHtml(u.number)}</strong> — ${escapeHtml(u.titleAr || u.titleEn)}</span>
+            </label>
+            <span class="exam-unit-alloc-pill">${checked ? `${qCount} سؤال (${examBuilderState.weightMode === 'equal' ? shownPct : pct[u.id] || 0}%)` : 'غير مشمولة'}</span>
+          </div>
+          ${
+            examBuilderState.weightMode === 'custom' && checked
+              ? `
+                <div class="exam-unit-slider-row">
+                  <input type="range" min="0" max="100" step="1" value="${shownPct}" data-exam-unit-range="${u.id}" aria-label="نسبة التركيز للوحدة ${u.id}" />
+                  <div class="exam-pct-input-wrap">
+                    <input type="number" class="exam-pct-input ltr" dir="ltr" min="0" max="100" value="${shownPct}" data-exam-unit-pct="${u.id}" aria-label="النسبة المئوية للوحدة ${u.id}" />
+                    <span>%</span>
+                  </div>
+                </div>
+              `
+              : ''
+          }
+        </div>
+      `;
+    })
+    .join('');
+
+  if (summaryRow && totalTextEl) {
+    if (!selectedIds.length) {
+      summaryRow.classList.add('is-warn');
+      totalTextEl.textContent = '⚠️ يرجى اختيار وحدة واحدة على الأقل لإنشاء الاختبار.';
+      normBtn?.classList.add('hidden');
+    } else if (examBuilderState.weightMode === 'equal') {
+      summaryRow.classList.remove('is-warn');
+      totalTextEl.textContent = `توزيع متساوٍ تلقائي على ${selectedIds.length} وحدات • إجمالي ${examBuilderState.totalQuestions} سؤالاً (100% ✓)`;
+      normBtn?.classList.add('hidden');
+    } else {
+      const isExact100 = sumCustom === 100;
+      summaryRow.classList.toggle('is-warn', !isExact100);
+      totalTextEl.textContent = isExact100
+        ? `مجموع النسب المحددة: 100% ✓ • إجمالي ${examBuilderState.totalQuestions} سؤالاً`
+        : `مجموع النسب حالياً: ${sumCustom}% (يُفضّل أن يساوي 100% — أو سيُطبّق التوزيع نسبياً تلقائياً)`;
+      normBtn?.classList.toggle('hidden', isExact100);
+    }
+  }
+
+  // ربط أحداث الوحدات والنسب
+  listEl.querySelectorAll('[data-exam-unit-check]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const uid = Number(cb.dataset.examUnitCheck);
+      if (cb.checked) examBuilderState.selectedUnitIds.add(uid);
+      else examBuilderState.selectedUnitIds.delete(uid);
+      if (examBuilderState.weightMode === 'equal') {
+        const sel = Array.from(examBuilderState.selectedUnitIds).sort((a, b) => a - b);
+        const eq = distributeEqualPercentages(sel);
+        sel.forEach((id) => {
+          examBuilderState.customWeights[id] = eq[id];
+        });
+      }
+      renderExamUnitsWeightList();
+    });
+  });
+
+  listEl.querySelectorAll('[data-exam-unit-range]').forEach((rng) => {
+    rng.addEventListener('input', () => {
+      const uid = Number(rng.dataset.examUnitRange);
+      examBuilderState.customWeights[uid] = Math.max(0, Math.min(100, Number(rng.value || 0)));
+      const numInput = listEl.querySelector(`[data-exam-unit-pct="${uid}"]`);
+      if (numInput) numInput.value = String(examBuilderState.customWeights[uid]);
+      updateExamWeightLiveBadges();
+    });
+  });
+
+  listEl.querySelectorAll('[data-exam-unit-pct]').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      const uid = Number(inp.dataset.examUnitPct);
+      const val = Math.max(0, Math.min(100, Number(inp.value || 0)));
+      examBuilderState.customWeights[uid] = val;
+      const rangeInput = listEl.querySelector(`[data-exam-unit-range="${uid}"]`);
+      if (rangeInput) rangeInput.value = String(val);
+      updateExamWeightLiveBadges();
+    });
+  });
+}
+
+function updateExamWeightLiveBadges() {
+  const listEl = document.getElementById('examUnitsWeightList');
+  const summaryRow = document.getElementById('examWeightSummaryRow');
+  const totalTextEl = document.getElementById('examWeightTotalText');
+  const normBtn = document.getElementById('examNormalizeWeightsBtn');
+  if (!listEl || !state.data?.units) return;
+
+  const selectedIds = state.data.units.map((u) => u.id).filter((id) => examBuilderState.selectedUnitIds.has(id));
+  const { alloc, pct, sumCustom } = computeUnitQuestionAllocations(
+    selectedIds,
+    examBuilderState.weightMode,
+    examBuilderState.customWeights,
+    examBuilderState.totalQuestions
+  );
+
+  selectedIds.forEach((uid) => {
+    const row = listEl.querySelector(`[data-exam-unit-row="${uid}"]`);
+    const pill = row?.querySelector('.exam-unit-alloc-pill');
+    if (pill) pill.textContent = `${alloc[uid] || 0} سؤال (${pct[uid] || 0}%)`;
+  });
+
+  if (summaryRow && totalTextEl) {
+    const isExact100 = sumCustom === 100;
+    summaryRow.classList.toggle('is-warn', !isExact100);
+    totalTextEl.textContent = isExact100
+      ? `مجموع النسب المحددة: 100% ✓ • إجمالي ${examBuilderState.totalQuestions} سؤالاً`
+      : `مجموع النسب حالياً: ${sumCustom}% (يُفضّل أن يساوي 100% — أو سيُطبّق التوزيع نسبياً تلقائياً)`;
+    normBtn?.classList.toggle('hidden', isExact100);
+  }
+}
+
+function getSelectedExamTypes() {
+  const grid = document.getElementById('examTypesGrid');
+  if (!grid) return [];
+  return Array.from(grid.querySelectorAll('input[type="checkbox"]:checked')).map((elCb) => elCb.value);
+}
+
+function generateExamQuestionsForUnit(unit, count, allowedTypes) {
+  if (count <= 0) return { mcqs: [], matchPairs: [] };
+  const vocab = Array.isArray(unit.vocabulary) ? unit.vocabulary : [];
+  const curatedGrammar = (unit.quiz || []).filter((q) => q.type !== 'matching' && q.category === 'grammar');
+
+  const usedVocabIds = new Set();
+  const usedGrammarIds = new Set();
+  const mcqs = [];
+  const matchPairs = [];
+
+  const wantsMatch = allowedTypes.includes('matching');
+  const mcqTypes = allowedTypes.filter((t) => t !== 'matching');
+
+  // إذا تم اختيار التوصيل فقط
+  if (wantsMatch && !mcqTypes.length) {
+    const pool = shuffleArray(vocab.filter((v) => v.word && v.arabic));
+    const seenAr = new Set();
+    for (const v of pool) {
+      if (matchPairs.length >= count) break;
+      if (seenAr.has(v.arabic.trim())) continue;
+      seenAr.add(v.arabic.trim());
+      matchPairs.push({ unitId: unit.id, en: v.word, ar: v.arabic });
+    }
+    return { mcqs, matchPairs };
+  }
+
+  // حجز عدد مناسب لأسئلة التوصيل عند تفعيلها مع الأنواع الأخرى
+  let targetMatchCount = 0;
+  if (wantsMatch && count >= 3) {
+    targetMatchCount = Math.max(1, Math.min(3, Math.round(count * 0.2)));
+  }
+  const targetMcqCount = count - targetMatchCount;
+
+  const makeVocabEnAr = () => {
+    const candidates = shuffleArray(vocab.filter((v) => v.word && v.arabic && !usedVocabIds.has(v.id)));
+    for (const item of candidates) {
+      const dist = [];
+      const seen = new Set([item.arabic.trim()]);
+      for (const o of shuffleArray(vocab.filter((x) => x.id !== item.id))) {
+        const ar = (o.arabic || '').trim();
+        if (!ar || seen.has(ar)) continue;
+        seen.add(ar);
+        dist.push(ar);
+        if (dist.length === 3) break;
+      }
+      if (dist.length === 3) {
+        usedVocabIds.add(item.id);
+        return shuffleMcqOptions({
+          unitId: unit.id,
+          section: 'vocab',
+          questionAr: `ما معنى كلمة "${item.word}"؟`,
+          promptEn: item.word,
+          options: [item.arabic, ...dist],
+          correctIndex: 0
+        });
+      }
+    }
+    return null;
+  };
+
+  const makeVocabArEn = () => {
+    const candidates = shuffleArray(vocab.filter((v) => v.word && v.arabic && !usedVocabIds.has(v.id)));
+    for (const item of candidates) {
+      const dist = [];
+      const seen = new Set([item.word.trim().toLowerCase()]);
+      for (const o of shuffleArray(vocab.filter((x) => x.id !== item.id))) {
+        const en = (o.word || '').trim();
+        if (!en || seen.has(en.toLowerCase())) continue;
+        seen.add(en.toLowerCase());
+        dist.push(en);
+        if (dist.length === 3) break;
+      }
+      if (dist.length === 3) {
+        usedVocabIds.add(item.id);
+        return shuffleMcqOptions({
+          unitId: unit.id,
+          section: 'vocab',
+          questionAr: `اختر الكلمة الإنجليزية التي تعني «${item.arabic}»:`,
+          options: [item.word, ...dist],
+          correctIndex: 0
+        });
+      }
+    }
+    return null;
+  };
+
+  const makeContext = () => {
+    const candidates = shuffleArray(vocab.filter((v) => v.word && v.exampleEn && !usedVocabIds.has(v.id)));
+    for (const item of candidates) {
+      const q = buildContextBlankQuestion(item, vocab, Math.random().toString(36).slice(2, 6));
+      if (q) {
+        usedVocabIds.add(item.id);
+        return {
+          ...q,
+          unitId: unit.id,
+          section: 'vocab'
+        };
+      }
+    }
+    return null;
+  };
+
+  const makeGrammar = () => {
+    const candidates = shuffleArray(curatedGrammar.filter((q) => !usedGrammarIds.has(q.id || q.promptEn)));
+    if (!candidates.length) return null;
+    const pick = candidates[0];
+    usedGrammarIds.add(pick.id || pick.promptEn);
+    return shuffleMcqOptions({
+      ...pick,
+      unitId: unit.id,
+      section: 'grammar'
+    });
+  };
+
+  const makeSyllables = () => {
+    const candidates = shuffleArray(
+      vocab.filter((v) => !usedVocabIds.has(v.id) && v.syllables && v.syllables.includes('-') && !v.word.includes(' '))
+    );
+    for (const item of candidates) {
+      const wrongs = generateWrongSyllables(item.syllables);
+      if (wrongs.length === 3) {
+        usedVocabIds.add(item.id);
+        return shuffleMcqOptions({
+          unitId: unit.id,
+          section: 'syllables',
+          questionAr: `ما التقسيم الصحيح للمقاطع الصوتية لكلمة "${item.word}"؟`,
+          promptEn: item.word,
+          options: [item.syllables, ...wrongs],
+          correctIndex: 0
+        });
+      }
+    }
+    return null;
+  };
+
+  const makers = {
+    vocab_en_ar: makeVocabEnAr,
+    vocab_ar_en: makeVocabArEn,
+    context: makeContext,
+    grammar: makeGrammar,
+    syllables: makeSyllables
+  };
+
+  // توزيع متوازن على أنواع الأسئلة المختارة بالتناوب
+  const rotatedTypes = shuffleArray(mcqTypes);
+  let cursor = 0;
+  let guard = 0;
+  while (mcqs.length < targetMcqCount && guard < targetMcqCount * 6) {
+    guard += 1;
+    const t = rotatedTypes[cursor % rotatedTypes.length];
+    cursor += 1;
+    const q = makers[t]?.();
+    if (q) mcqs.push(q);
+  }
+
+  // إضافة أزواج التوصيل المتبقية من كلمات لم تُستخدم
+  if (wantsMatch && (targetMatchCount > 0 || mcqs.length < count)) {
+    const neededMatch = count - mcqs.length;
+    const pool = shuffleArray(vocab.filter((v) => v.word && v.arabic && !usedVocabIds.has(v.id)));
+    const seenAr = new Set();
+    for (const v of [...pool, ...shuffleArray(vocab)]) {
+      if (matchPairs.length >= neededMatch) break;
+      if (seenAr.has(v.arabic.trim())) continue;
+      seenAr.add(v.arabic.trim());
+      usedVocabIds.add(v.id);
+      matchPairs.push({ unitId: unit.id, en: v.word, ar: v.arabic });
+    }
+  }
+
+  return { mcqs, matchPairs };
+}
+
+function renderPrintableExamHtml(exam) {
+  const letters = ['A', 'B', 'C', 'D'];
+  const unitTagsOn = exam.showUnitTags;
+  const answerRows = [];
+  let qNum = 0;
+
+  const sectionsOrder = [
+    { key: 'vocab', titleAr: 'القسم الأول: المفردات وإكمال الجمل', titleEn: 'Vocabulary & Context' },
+    { key: 'grammar', titleAr: 'القسم الثاني: القواعد النحوية', titleEn: 'Grammar' },
+    { key: 'syllables', titleAr: 'القسم الثالث: المقاطع الصوتية والنطق', titleEn: 'Syllables & Pronunciation' }
+  ];
+
+  const mcqSectionsHtml = sectionsOrder
+    .map((sec) => {
+      const items = exam.mcqs.filter((q) => q.section === sec.key);
+      if (!items.length) return '';
+      const itemsHtml = items
+        .map((q) => {
+          qNum += 1;
+          const ansLetter = letters[q.correctIndex] || 'A';
+          const ansText = q.options?.[q.correctIndex] || '';
+          answerRows.push({
+            num: qNum,
+            unitId: q.unitId,
+            answer: `${ansLetter} — ${ansText}`
+          });
+
+          const optsHtml = (q.options || [])
+            .map((opt, idx) => {
+              const isLatin = /^[A-Za-z0-9\s\-'.?!,]+$/.test(opt);
+              return `
+                <div class="exam-q-opt">
+                  <span class="exam-opt-letter">${letters[idx] || idx + 1}</span>
+                  <span class="${isLatin ? 'ltr' : ''}" ${isLatin ? 'dir="ltr"' : ''}>${escapeHtml(opt)}</span>
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="exam-q-item">
+              <div class="exam-q-head">
+                <span class="exam-q-num">${qNum}. ${escapeBiDiHtml(q.questionAr)}</span>
+                ${unitTagsOn ? `<span class="exam-q-unit-tag ltr" dir="ltr">U${q.unitId}</span>` : ''}
+              </div>
+              ${q.promptEn ? `<div class="exam-q-prompt-en">${escapeHtml(q.promptEn)}</div>` : ''}
+              ${q.contextHintAr ? `<p class="exam-q-hint">تلميح المعنى: ${escapeHtml(q.contextHintAr)}</p>` : ''}
+              <div class="exam-q-options">${optsHtml}</div>
+            </div>
+          `;
+        })
+        .join('');
+
+      return `
+        <div class="exam-sec-heading">
+          <span>${sec.titleAr}</span>
+          <span class="ltr" dir="ltr">${sec.titleEn} (${items.length})</span>
+        </div>
+        ${itemsHtml}
+      `;
+    })
+    .join('');
+
+  // بناء قسم التوصيل (يُقسّم إلى جداول بحد أقصى 8 صفوف لكل جدول لجمال الطباعة)
+  let matchingHtml = '';
+  if (exam.matchPairs.length) {
+    const chunks = [];
+    for (let i = 0; i < exam.matchPairs.length; i += 8) {
+      chunks.push(exam.matchPairs.slice(i, i + 8));
+    }
+    const tablesHtml = chunks
+      .map((chunk, cIdx) => {
+        const rightShuffled = shuffleArray(chunk.map((p, idx) => ({ idx, ar: p.ar })));
+        const letterByOrigIdx = {};
+        rightShuffled.forEach((r, pos) => {
+          letterByOrigIdx[r.idx] = String.fromCharCode(97 + pos); // a, b, c...
+        });
+
+        const rowsHtml = chunk
+          .map((p, idx) => {
+            qNum += 1;
+            const correctLetter = letterByOrigIdx[idx];
+            answerRows.push({
+              num: qNum,
+              unitId: p.unitId,
+              answer: `${correctLetter}) ${p.ar}`
+            });
+            const rightItem = rightShuffled[idx];
+            const rightLetter = String.fromCharCode(97 + idx);
+            return `
+              <tr>
+                <td style="width: 44%;"><strong class="ltr" dir="ltr">${qNum}. ${escapeHtml(p.en)}</strong>${unitTagsOn ? ` <span class="exam-q-unit-tag ltr" dir="ltr">U${p.unitId}</span>` : ''}</td>
+                <td style="width: 12%; text-align: center; font-weight: 700;">( &nbsp;&nbsp;&nbsp; )</td>
+                <td style="width: 44%;"><strong>${rightLetter})</strong> ${escapeHtml(rightItem.ar)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="exam-q-item">
+            <div class="exam-q-head">
+              <span class="exam-q-num">وصّل كل كلمة في العمود (A) بالحرف المناسب لمعناها في العمود (B)${chunks.length > 1 ? ` — المجموعة ${cIdx + 1}` : ''}:</span>
+            </div>
+            <table class="exam-match-table">
+              <thead>
+                <tr>
+                  <th>العمود (A) — الكلمة</th>
+                  <th>الإجابة</th>
+                  <th>العمود (B) — المعنى</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      })
+      .join('');
+
+    matchingHtml = `
+      <div class="exam-sec-heading">
+        <span>قسم التوصيل</span>
+        <span class="ltr" dir="ltr">Matching (${exam.matchPairs.length})</span>
+      </div>
+      ${tablesHtml}
+    `;
+  }
+
+  const focusSummaryText = exam.unitBreakdown
+    .map((b) => `Unit ${b.unitId}: ${b.count} سؤال (${b.pct}%)`)
+    .join(' • ');
+
+  const answerKeyHtml = exam.includeAnswerKey
+    ? `
+      <div class="exam-answer-key-page">
+        <div class="exam-sheet-header">
+          <div class="exam-sheet-header-top" style="margin-bottom: 6px; padding-bottom: 6px;">
+            <div>
+              <h2 class="exam-sheet-title">نموذج الإجابة — Answer Key</h2>
+              <p class="exam-sheet-subtitle">${escapeHtml(exam.title)}${exam.modelLabel ? ` — ${escapeHtml(exam.modelLabel)}` : ''}</p>
+            </div>
+            <div class="exam-score-box">
+              <span>إجمالي الدرجات</span>
+              <strong class="ltr" dir="ltr">${exam.totalMarks}</strong>
+            </div>
+          </div>
+          <div class="exam-focus-line" style="margin-top: 0; border-top: none; padding-top: 0;">
+            توزيع التركيز الفعلي: ${escapeHtml(focusSummaryText)}
+          </div>
+        </div>
+        <div class="exam-answer-grid">
+          ${answerRows
+            .map(
+              (r) => `
+                <div class="exam-answer-cell">
+                  <strong>س ${r.num} ${unitTagsOn ? `(U${r.unitId})` : ''}</strong>
+                  <span>${escapeBiDiHtml(r.answer)}</span>
+                </div>
+              `
+            )
+            .join('')}
+        </div>
+      </div>
+    `
+    : '';
+
+  return `
+    <div class="exam-sheet-doc">
+      <div class="exam-sheet-header">
+        <div class="exam-sheet-header-top">
+          <div>
+            <h1 class="exam-sheet-title">${escapeHtml(exam.title)}${exam.modelLabel ? ` (${escapeHtml(exam.modelLabel)})` : ''}</h1>
+            <p class="exam-sheet-subtitle">${escapeHtml(exam.schoolName || 'الصف الثاني المتوسط — منهج Super Goal 2')}</p>
+          </div>
+          <div class="exam-score-box">
+            <span>الدرجة</span>
+            <strong class="ltr" dir="ltr">____ / ${exam.totalMarks}</strong>
+          </div>
+        </div>
+        <div class="exam-student-fields">
+          <div>اسم الطالب: _________________________</div>
+          <div>الفصل: ___________</div>
+          <div>التاريخ: ____ / ____ / ____</div>
+        </div>
+        <div class="exam-focus-line">
+          الوحدات المشمولة ونسبة التركيز: ${escapeHtml(focusSummaryText)}
+        </div>
+      </div>
+
+      ${mcqSectionsHtml}
+      ${matchingHtml}
+      ${answerKeyHtml}
+    </div>
+  `;
+}
+
+function generateComprehensiveExam() {
+  if (!state.data?.units) return;
+  const selectedIds = state.data.units
+    .map((u) => u.id)
+    .filter((id) => examBuilderState.selectedUnitIds.has(id));
+
+  if (!selectedIds.length) {
+    showToast('يرجى اختيار وحدة واحدة على الأقل أولاً.');
+    return;
+  }
+
+  const allowedTypes = getSelectedExamTypes();
+  if (!allowedTypes.length) {
+    showToast('يرجى اختيار نوع واحد على الأقل من الأسئلة.');
+    return;
+  }
+
+  const countInput = document.getElementById('examTotalQuestionsInput');
+  const totalQ = Math.max(5, Math.min(50, parseInt(countInput?.value || '20', 10) || 20));
+  examBuilderState.totalQuestions = totalQ;
+  if (countInput) countInput.value = String(totalQ);
+
+  const { alloc, pct } = computeUnitQuestionAllocations(
+    selectedIds,
+    examBuilderState.weightMode,
+    examBuilderState.customWeights,
+    totalQ
+  );
+
+  const allMcqs = [];
+  const allMatchPairs = [];
+  const actualByUnit = {};
+
+  selectedIds.forEach((uid) => {
+    const unit = state.data.units.find((u) => u.id === uid);
+    if (!unit) return;
+    const needed = alloc[uid] || 0;
+    const res = generateExamQuestionsForUnit(unit, needed, allowedTypes);
+    allMcqs.push(...res.mcqs);
+    allMatchPairs.push(...res.matchPairs);
+    actualByUnit[uid] = res.mcqs.length + res.matchPairs.length;
+  });
+
+  const totalMarks = allMcqs.length + allMatchPairs.length;
+  if (totalMarks === 0) {
+    showToast('تعذر توليد أسئلة بهذه الإعدادات. يرجى تفعيل نوع إضافي من الأسئلة.');
+    return;
+  }
+
+  const title = (document.getElementById('examTitleInput')?.value || '').trim() || 'اختبار شامل — اللغة الإنجليزية (Super Goal 2)';
+  const schoolName = (document.getElementById('examSchoolInput')?.value || '').trim();
+  const modelLabel = document.getElementById('examModelSelect')?.value || '';
+  const includeAnswerKey = Boolean(document.getElementById('examIncludeAnswerKey')?.checked);
+  const showUnitTags = Boolean(document.getElementById('examShowUnitTags')?.checked);
+
+  const unitBreakdown = selectedIds.map((uid) => ({
+    unitId: uid,
+    count: actualByUnit[uid] || 0,
+    pct: totalMarks > 0 ? Math.round(((actualByUnit[uid] || 0) / totalMarks) * 100) : pct[uid] || 0
+  }));
+
+  const examObj = {
+    title,
+    schoolName,
+    modelLabel,
+    includeAnswerKey,
+    showUnitTags,
+    mcqs: shuffleArray(allMcqs),
+    matchPairs: shuffleArray(allMatchPairs),
+    totalMarks,
+    unitBreakdown
+  };
+
+  const html = renderPrintableExamHtml(examObj);
+  examBuilderState.lastGenerated = { ...examObj, html };
+
+  const previewWrap = document.getElementById('examPreviewWrap');
+  const previewSheet = document.getElementById('examPreviewSheet');
+  const previewSummary = document.getElementById('examPreviewSummary');
+  const printSheet = document.getElementById('examPrintSheet');
+
+  if (previewSheet) previewSheet.innerHTML = html;
+  if (printSheet) printSheet.innerHTML = html;
+  if (previewSummary) {
+    previewSummary.textContent = `تم إنشاء اختبار من ${totalMarks} سؤالاً (${unitBreakdown.map((b) => `U${b.unitId}: ${b.count}`).join(' • ')})`;
+  }
+  if (previewWrap) {
+    previewWrap.classList.remove('hidden');
+    previewWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  showToast(`تم إنشاء الاختبار الشامل (${totalMarks} سؤالاً) بنجاح ✓`);
+}
+
+function printGeneratedExamPdf() {
+  if (!examBuilderState.lastGenerated) {
+    generateComprehensiveExam();
+  }
+  if (!examBuilderState.lastGenerated) return;
+
+  const printSheet = document.getElementById('examPrintSheet');
+  if (printSheet) printSheet.innerHTML = examBuilderState.lastGenerated.html;
+
+  document.body.classList.add('printing-exam');
+  const cleanup = () => {
+    document.body.classList.remove('printing-exam');
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+
+  setTimeout(() => {
+    window.print();
+    // احتياط في حال لم يُطلق المتصفح حدث afterprint
+    setTimeout(cleanup, 2500);
+  }, 60);
+}
+
+function downloadStandaloneExamHtml() {
+  if (!examBuilderState.lastGenerated) {
+    generateComprehensiveExam();
+  }
+  if (!examBuilderState.lastGenerated) return;
+
+  const { title, html } = examBuilderState.lastGenerated;
+  const standaloneDoc = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(title)}</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px; background: #F1F5F9; font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif; color: #111827; direction: rtl; }
+    .print-bar { max-width: 820px; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #0F6E6E; color: #fff; padding: 10px 14px; border-radius: 10px; }
+    .print-bar button { background: #fff; color: #0F6E6E; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; font-family: inherit; cursor: pointer; font-size: 0.92rem; }
+    .sheet-container { max-width: 820px; margin: 0 auto; background: #fff; padding: 22px; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,0.08); }
+    .ltr { direction: ltr; unicode-bidi: isolate; font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif; }
+    .exam-sheet-header { border: 2px solid #1E293B; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+    .exam-sheet-header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1.5px solid #CBD5E1; padding-bottom: 8px; margin-bottom: 10px; }
+    .exam-sheet-title { margin: 0 0 3px; font-size: 1.15rem; font-weight: 800; }
+    .exam-sheet-subtitle { margin: 0; font-size: 0.85rem; color: #334155; }
+    .exam-score-box { border: 2px solid #1E293B; border-radius: 6px; padding: 6px 12px; text-align: center; min-width: 88px; }
+    .exam-score-box span { display: block; font-size: 0.72rem; color: #475569; }
+    .exam-student-fields { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px 14px; font-size: 0.85rem; font-weight: 700; }
+    .exam-focus-line { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #CBD5E1; font-size: 0.75rem; color: #475569; }
+    .exam-sec-heading { margin: 14px 0 8px; padding: 5px 10px; background: #F1F5F9; border-right: 4px solid #0F6E6E; border-radius: 4px; font-size: 0.94rem; font-weight: 800; display: flex; justify-content: space-between; }
+    .exam-q-item { border: 1px solid #E2E8F0; border-radius: 6px; padding: 9px 11px; margin-bottom: 9px; break-inside: avoid; }
+    .exam-q-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .exam-q-num { font-weight: 800; font-size: 0.9rem; }
+    .exam-q-unit-tag { font-size: 0.72rem; font-weight: 700; color: #475569; background: #F1F5F9; border: 1px solid #CBD5E1; padding: 1px 6px; border-radius: 999px; }
+    .exam-q-prompt-en { font-size: 0.94rem; font-weight: 700; margin: 3px 0 6px; direction: ltr; text-align: left; }
+    .exam-q-hint { font-size: 0.78rem; color: #475569; margin: 0 0 6px; }
+    .exam-q-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 12px; font-size: 0.85rem; }
+    .exam-q-opt { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 4px; border: 1px solid #E2E8F0; }
+    .exam-opt-letter { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #334155; display: inline-flex; align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 800; }
+    .exam-match-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.85rem; }
+    .exam-match-table th, .exam-match-table td { border: 1px solid #CBD5E1; padding: 6px 8px; }
+    .exam-match-table th { background: #F1F5F9; font-weight: 800; text-align: center; }
+    .exam-answer-key-page { margin-top: 22px; padding-top: 14px; border-top: 2px dashed #64748B; page-break-before: always; break-before: page; }
+    .exam-answer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; font-size: 0.82rem; }
+    .exam-answer-cell { border: 1px solid #CBD5E1; border-radius: 4px; padding: 5px 7px; display: flex; justify-content: space-between; gap: 6px; break-inside: avoid; }
+    @media print { body { background: #fff; padding: 0; } .print-bar { display: none !important; } .sheet-container { box-shadow: none; padding: 0; max-width: none; } }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <span>ورقة الاختبار جاهزة للطباعة أو الحفظ كملف PDF (A4)</span>
+    <button type="button" onclick="window.print()">🖨️ طباعة / حفظ كـ PDF</button>
+  </div>
+  <div class="sheet-container">${html}</div>
+</body>
+</html>`;
+
+  const blob = new Blob([standaloneDoc], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `SuperGoal2_Exam_${new Date().toISOString().slice(0, 10)}.html`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  showToast('تم تنزيل نسخة الاختبار الجاهزة للطباعة ✓');
+}
+
+function openExamBuilderModal() {
+  const modal = document.getElementById('examBuilderModal');
+  if (!modal || !state.data) return;
+  renderExamUnitsWeightList();
+  modal.classList.remove('hidden');
+}
+
+function closeExamBuilderModal() {
+  document.getElementById('examBuilderModal')?.classList.add('hidden');
+}
+
+function bindExamBuilderEvents() {
+  document.getElementById('openExamBuilderBtn')?.addEventListener('click', openExamBuilderModal);
+  document.getElementById('closeExamBuilderBtn')?.addEventListener('click', closeExamBuilderModal);
+  document.getElementById('examBuilderModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'examBuilderModal') closeExamBuilderModal();
+  });
+
+  document.getElementById('examSelectAllUnitsBtn')?.addEventListener('click', () => {
+    if (!state.data?.units) return;
+    state.data.units.forEach((u) => examBuilderState.selectedUnitIds.add(u.id));
+    if (examBuilderState.weightMode === 'custom') {
+      normalizeCustomExamWeights();
+    } else {
+      renderExamUnitsWeightList();
+    }
+  });
+
+  document.getElementById('examWeightModeEqual')?.addEventListener('click', () => {
+    examBuilderState.weightMode = 'equal';
+    const sel = Array.from(examBuilderState.selectedUnitIds).sort((a, b) => a - b);
+    const eq = distributeEqualPercentages(sel);
+    sel.forEach((uid) => {
+      examBuilderState.customWeights[uid] = eq[uid];
+    });
+    renderExamUnitsWeightList();
+  });
+
+  document.getElementById('examWeightModeCustom')?.addEventListener('click', () => {
+    examBuilderState.weightMode = 'custom';
+    const sel = Array.from(examBuilderState.selectedUnitIds).sort((a, b) => a - b);
+    const sum = sel.reduce((acc, uid) => acc + Math.max(0, Number(examBuilderState.customWeights[uid] || 0)), 0);
+    if (sum <= 0) {
+      const eq = distributeEqualPercentages(sel);
+      sel.forEach((uid) => {
+        examBuilderState.customWeights[uid] = eq[uid];
+      });
+    }
+    renderExamUnitsWeightList();
+  });
+
+  document.getElementById('examNormalizeWeightsBtn')?.addEventListener('click', normalizeCustomExamWeights);
+
+  document.querySelectorAll('[data-exam-count]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = Number(btn.dataset.examCount);
+      examBuilderState.totalQuestions = val;
+      const inp = document.getElementById('examTotalQuestionsInput');
+      if (inp) inp.value = String(val);
+      document.querySelectorAll('[data-exam-count]').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.examCount) === val);
+      });
+      renderExamUnitsWeightList();
+    });
+  });
+
+  document.getElementById('examTotalQuestionsInput')?.addEventListener('input', (e) => {
+    const val = Math.max(5, Math.min(50, parseInt(e.target.value || '20', 10) || 20));
+    examBuilderState.totalQuestions = val;
+    document.querySelectorAll('[data-exam-count]').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.examCount) === val);
+    });
+    renderExamUnitsWeightList();
+  });
+
+  document.getElementById('generateExamBtn')?.addEventListener('click', generateComprehensiveExam);
+  document.getElementById('regenerateExamBtn')?.addEventListener('click', generateComprehensiveExam);
+  document.getElementById('printExamPdfBtn')?.addEventListener('click', printGeneratedExamPdf);
+  document.getElementById('downloadExamHtmlBtn')?.addEventListener('click', downloadStandaloneExamHtml);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('examBuilderModal');
+      if (modal && !modal.classList.contains('hidden')) closeExamBuilderModal();
+    }
+  });
+}
+
 function registerServiceWorker() {
   if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
     const hadController = Boolean(navigator.serviceWorker.controller);
@@ -7941,6 +8853,7 @@ document.addEventListener('DOMContentLoaded', () => {
   bindGlobalEvents();
   bindOfflineEvents();
   bindBookViewerEvents();
+  bindExamBuilderEvents();
   registerServiceWorker();
   loadAppData();
 });

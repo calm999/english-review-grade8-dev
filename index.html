@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=31-dev" />
+  <link rel="stylesheet" href="./styles.css?v=32-dev" />
 </head>
 <body>
   <div class="dev-env-ribbon" role="status">
@@ -159,6 +159,23 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- خانة إنشاء اختبار شامل PDF قابل للطباعة -->
+      <section class="exam-builder-banner" aria-labelledby="examBuilderCardHeading">
+        <div class="exam-builder-banner-info">
+          <div class="exam-builder-icon-wrap" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+          </div>
+          <div class="exam-builder-banner-text">
+            <h2 id="examBuilderCardHeading">منشئ الاختبار الشامل القابل للطباعة (PDF)</h2>
+            <p>اختر الوحدات، أنواع الأسئلة، وحدّد نسبة التركيز لكل وحدة بالتساوي أو بنسب مخصصة مع ورقة نموذج الإجابة.</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="openExamBuilderBtn">
+          <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+          <span>إنشاء اختبار PDF</span>
+        </button>
       </section>
 
       <!-- شبكة الوحدات -->
@@ -821,7 +838,164 @@
     </div>
   </div>
 
+  <!-- نافذة منشئ الاختبار الشامل القابل للطباعة (PDF) -->
+  <div class="modal-backdrop hidden" id="examBuilderModal" role="dialog" aria-modal="true" aria-labelledby="examBuilderModalTitle">
+    <div class="modal-sheet exam-builder-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="examBuilderModalTitle">منشئ الاختبار الشامل القابل للطباعة (PDF)</h2>
+          <p class="modal-subtitle">خصّص الوحدات، نسبة التركيز لكل وحدة، ونوع وعدد الأسئلة ثم اطبعه أو احفظه كملف PDF</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeExamBuilderBtn" aria-label="إغلاق">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body exam-builder-body">
+        <!-- 1) الوحدات ونسبة التركيز -->
+        <div class="exam-config-block">
+          <div class="exam-block-head">
+            <h3>1. اختيار الوحدات ونسبة التركيز لكل شابتر</h3>
+            <button type="button" class="btn btn-outline btn-sm" id="examSelectAllUnitsBtn">اختيار جميع الوحدات (شامل 1–6)</button>
+          </div>
+
+          <div class="exam-weight-mode-bar" role="group" aria-label="طريقة توزيع نسبة التركيز">
+            <button type="button" class="exam-mode-btn active" id="examWeightModeEqual" data-weight-mode="equal">
+              توزيع بالتساوي بين الوحدات
+            </button>
+            <button type="button" class="exam-mode-btn" id="examWeightModeCustom" data-weight-mode="custom">
+              تحديد نسبة مئوية لكل وحدة (%)
+            </button>
+          </div>
+
+          <div class="exam-units-weight-list" id="examUnitsWeightList"></div>
+
+          <div class="exam-weight-summary" id="examWeightSummaryRow">
+            <span id="examWeightTotalText">مجموع النسب: 100% ✓</span>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="examNormalizeWeightsBtn">موازنة النسب إلى 100%</button>
+          </div>
+        </div>
+
+        <!-- 2) نوع الأسئلة وعددها -->
+        <div class="exam-config-block">
+          <div class="exam-block-head">
+            <h3>2. أنواع الأسئلة وعددها</h3>
+          </div>
+
+          <div class="exam-types-grid" id="examTypesGrid">
+            <label class="exam-check-card">
+              <input type="checkbox" value="vocab_en_ar" checked />
+              <span>معاني المفردات (EN ← AR)</span>
+            </label>
+            <label class="exam-check-card">
+              <input type="checkbox" value="vocab_ar_en" checked />
+              <span>المفردات العكسية (AR ← EN)</span>
+            </label>
+            <label class="exam-check-card">
+              <input type="checkbox" value="context" checked />
+              <span>إكمال الجمل من السياق</span>
+            </label>
+            <label class="exam-check-card">
+              <input type="checkbox" value="grammar" checked />
+              <span>القواعد النحوية (Grammar)</span>
+            </label>
+            <label class="exam-check-card">
+              <input type="checkbox" value="syllables" checked />
+              <span>المقاطع الصوتية (Syllables)</span>
+            </label>
+            <label class="exam-check-card">
+              <input type="checkbox" value="matching" checked />
+              <span>التوصيل (العمود A مع B)</span>
+            </label>
+          </div>
+
+          <div class="exam-count-row">
+            <label for="examTotalQuestionsInput" class="field-label">إجمالي عدد الأسئلة:</label>
+            <div class="exam-count-controls">
+              <div class="exam-count-presets" role="group" aria-label="أعداد أسئلة مقترحة">
+                <button type="button" class="filter-pill" data-exam-count="10">10</button>
+                <button type="button" class="filter-pill" data-exam-count="15">15</button>
+                <button type="button" class="filter-pill active" data-exam-count="20">20</button>
+                <button type="button" class="filter-pill" data-exam-count="25">25</button>
+                <button type="button" class="filter-pill" data-exam-count="30">30</button>
+              </div>
+              <input type="number" id="examTotalQuestionsInput" class="text-input exam-count-input ltr" dir="ltr" min="5" max="50" value="20" aria-label="عدد أسئلة الاختبار" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3) ترويسة الورقة وخيارات الطباعة -->
+        <div class="exam-config-block">
+          <div class="exam-block-head">
+            <h3>3. ترويسة الورقة وخيارات الطباعة</h3>
+          </div>
+          <div class="exam-meta-grid">
+            <div class="field-group">
+              <label for="examTitleInput" class="field-label">عنوان الاختبار:</label>
+              <input type="text" id="examTitleInput" class="text-input" value="اختبار شامل — اللغة الإنجليزية (Super Goal 2)" />
+            </div>
+            <div class="field-group">
+              <label for="examSchoolInput" class="field-label">اسم المدرسة أو المعلم (اختياري):</label>
+              <input type="text" id="examSchoolInput" class="text-input" placeholder="مثال: متوسطة ... / أ. ..." />
+            </div>
+          </div>
+          <div class="exam-options-row">
+            <div class="field-group" style="min-width: 150px;">
+              <label for="examModelSelect" class="field-label">نموذج الاختبار:</label>
+              <select id="examModelSelect" class="voice-select">
+                <option value="نموذج أ">نموذج أ</option>
+                <option value="نموذج ب">نموذج ب</option>
+                <option value="نموذج ج">نموذج ج</option>
+                <option value="">بدون تسمية نموذج</option>
+              </select>
+            </div>
+            <label class="exam-inline-toggle">
+              <input type="checkbox" id="examIncludeAnswerKey" checked />
+              <span>تضمين ورقة نموذج الإجابة في صفحة مستقلة</span>
+            </label>
+            <label class="exam-inline-toggle">
+              <input type="checkbox" id="examShowUnitTags" checked />
+              <span>إظهار رمز الوحدة بجانب كل سؤال (مثل U1)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- أزرار التوليد والطباعة -->
+        <div class="exam-primary-actions">
+          <button type="button" class="btn btn-primary" id="generateExamBtn">
+            إنشاء ومعاينة الاختبار الشامل
+          </button>
+        </div>
+
+        <!-- معاينة الاختبار الجاهز للطباعة -->
+        <div class="exam-preview-wrap hidden" id="examPreviewWrap">
+          <div class="exam-preview-toolbar">
+            <div class="exam-preview-summary" id="examPreviewSummary"></div>
+            <div class="exam-preview-btns">
+              <button type="button" class="btn btn-primary btn-sm" id="printExamPdfBtn">
+                🖨️ طباعة / حفظ كـ PDF
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="regenerateExamBtn">
+                🔄 توليد أسئلة جديدة
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="downloadExamHtmlBtn">
+                ⬇️ تنزيل نسخة للطباعة
+              </button>
+            </div>
+          </div>
+          <p class="exam-print-tip">💡 عند الضغط على <strong>«طباعة / حفظ كـ PDF»</strong> اختر من قائمة الطابعة خيار <strong>حفظ بتنسيق PDF (Save as PDF)</strong> بحجم ورقة <strong>A4</strong>.</p>
+          <div class="exam-preview-paper" id="examPreviewSheet"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ورقة الطباعة المستقلة (تظهر فقط أثناء الطباعة / حفظ PDF لضمان تنسيق A4 نظيف بدون تداخل) -->
+  <section id="examPrintSheet" class="exam-print-root" aria-hidden="true"></section>
+
   <script src="./vendor/pdf.min.js" defer></script>
-  <script src="./app.js?v=31-dev" defer></script>
+  <script src="./app.js?v=32-dev" defer></script>
 </body>
 </html>
