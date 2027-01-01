@@ -4,15 +4,15 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=33-dev';
-const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v33';
+const DATA_URL = './units_data.json?v=34-dev';
+const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v34';
 const OFFLINE_MEDIA_CACHE = 'en-review-g8-dev-media-v1';
 const OFFLINE_CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=33-dev',
-  './app.js?v=33-dev',
-  './units_data.json?v=33-dev',
+  './styles.css?v=34-dev',
+  './app.js?v=34-dev',
+  './units_data.json?v=34-dev',
   './vendor/pdf.min.js',
   './vendor/pdf.worker.min.js',
   './manifest.json',
@@ -123,6 +123,8 @@ const SESSION_VISIT_KEY = 'en_review_g8_dev_session_counted_v2';
 const STUDY_ANALYTICS_KEY = 'en_review_g8_dev_study_analytics_v2';
 const DEVICE_ID_KEY = 'en_review_g8_dev_device_id_v2';
 const COUNTER_NAMESPACE = 'amzlabs-sg2-g8-dev';
+const GAME_KEY = 'en_review_g8_dev_game_v2';
+const DAILY_GOAL_XP = 50;
 
 // حالة التطبيق المركزية
 const state = {
@@ -1581,6 +1583,11 @@ function startPronunciationCheck(vocabItem) {
 
     if (result.matched) {
       trackStudyEvent('micCorrect');
+      const firstTimePronounced = !state.progress.pronouncedWords[vocabItem.id];
+      if (firstTimePronounced) {
+        gameAddXp(3, 'pronounce');
+        gameCelebrate('small');
+      }
       state.progress.pronouncedWords[vocabItem.id] = {
         transcript: displayHeard,
         updatedAt: Date.now()
@@ -1850,6 +1857,7 @@ function getUnitProgress(unit) {
 
 function renderHomeView() {
   updateHomeStats();
+  renderEngagement();
 
   const units = state.data?.units || [];
   el.unitsGrid.innerHTML = units
@@ -1861,7 +1869,7 @@ function renderHomeView() {
 
       const metaText = p.hasContent
         ? `<span>${p.saved}/${p.totalVocab} محفوظة • ${p.pronounced}/${p.totalVocab} نطق</span>
-           <span>${p.quizRecord ? `أفضل اختبار: ${p.quizRecord.bestPercent}%` : `ص ${escapeHtml(unit.bookPageRange)}`}</span>`
+           <span>ص ${escapeHtml(unit.bookPageRange)}${p.quizRecord ? ` • 🏅 ${p.quizRecord.bestPercent}%` : ''}</span>`
         : `<span>صفحات الكتاب: ${escapeHtml(unit.bookPageRange)}</span>
            <span>أضف المحتوى في units_data.json</span>`;
 
@@ -1955,6 +1963,7 @@ function openUnit(unitId, tab = 'conversation') {
 
   state.currentUnitId = unitId;
   state.currentTab = tab;
+  gameRememberPlace(unitId, tab);
   state.convSubTab = 'listen_discuss';
   state.activeSceneFilter = '0';
   state.activeSceneScope = null;
@@ -2019,6 +2028,7 @@ function switchUnitTab(tabName) {
   stopListening();
   stopAllPlayback();
   state.currentTab = tabName;
+  gameRememberPlace(state.currentUnitId, tabName);
 
   el.tabBtns.forEach((btn) => {
     const isActive = btn.dataset.tab === tabName;
@@ -2301,7 +2311,8 @@ function renderVocabList() {
           showToast(`تمت إزالة "${item.word}" من الكلمات المحفوظة`);
         } else {
           state.progress.savedWords[item.id] = true;
-          showToast(`أحسنت! تم حفظ كلمة "${item.word}"`);
+          gameAddXp(1, 'save');
+          showToast(`أحسنت! تم حفظ كلمة "${item.word}" (+1 نقطة)`);
         }
         saveProgress();
         updateHomeStats();
@@ -5107,7 +5118,11 @@ function initQuizState(unit) {
     answered: false,
     selectedOption: null,
     finished: false,
-    matching: null
+    matching: null,
+    wrong: [],
+    run: 0,
+    xp: 0,
+    retry: false
   };
 }
 
@@ -5144,25 +5159,63 @@ function renderQuizSection() {
   if (qs.finished) {
     const total = qs.questions.length;
     const percent = Math.round((qs.score / total) * 100);
-    let praise = 'محاولة جيدة! راجع الكلمات والقواعد ثم جرّب نموذجاً جديداً لرفع درجتك.';
-    if (percent >= 90) praise = 'ممتاز جداً! إتقان رائع لمفردات وقواعد هذه الوحدة.';
-    else if (percent >= 70) praise = 'عمل رائع! مستواك متقدم جداً في هذه الوحدة.';
+    let praise = 'محاولة جيدة! راجع أخطاءك بالأسفل ثم جرّب مرة أخرى، وستتحسن بسرعة 💪';
+    let emoji = '💪';
+    if (percent >= 90) { praise = 'ممتاز جداً! إتقان رائع لمفردات وقواعد هذه الوحدة.'; emoji = '🏆'; }
+    else if (percent >= 70) { praise = 'عمل رائع! مستواك متقدم جداً في هذه الوحدة.'; emoji = '🌟'; }
+    else if (percent >= 50) { praise = 'أنت في الطريق الصحيح! قليل من المراجعة وتصل للتميز.'; emoji = '👍'; }
+    const wrongList = qs.wrong || [];
+    const reviewHtml = wrongList.length
+      ? `<div class="quiz-review">
+          <h3>راجع أخطاءك (${wrongList.length})</h3>
+          ${wrongList
+            .map(
+              (w) => `<div class="quiz-review-item">
+                <div class="qr-q">${escapeBiDiHtml(w.questionAr || '')}${w.promptEn ? ` <span class="ltr" dir="ltr">${escapeHtml(w.promptEn)}</span>` : ''}</div>
+                <div class="qr-a">✓ الصحيح: <strong class="ltr" dir="auto">${escapeHtml(w.correct || '')}</strong></div>
+                ${w.explanationAr ? `<div class="qr-e">${escapeBiDiHtml(w.explanationAr)}</div>` : ''}
+              </div>`
+            )
+            .join('')}
+        </div>`
+      : '<p class="quiz-all-right">🎉 لا أخطاء! إجاباتك كلها صحيحة.</p>';
 
     el.quizContainer.innerHTML = `
       <div class="quiz-card quiz-summary">
+        <div class="quiz-result-emoji" aria-hidden="true">${emoji}</div>
         <div class="score-circle">
-          <span class="score-percent">${percent}%</span>
-          <span class="score-fraction">${qs.score} / ${total}</span>
+          <span class="score-percent ltr" dir="ltr">${percent}%</span>
+          <span class="score-fraction ltr" dir="ltr">${qs.score} / ${total}</span>
         </div>
-        <h2>انتهى الاختبار السريع! (نموذج #${qs.attemptNumber})</h2>
+        <h2>${qs.retry ? 'انتهت مراجعة الأخطاء!' : `انتهى الاختبار السريع! (نموذج رقم ${qs.attemptNumber})`}</h2>
         <p>${praise}</p>
+        <p class="quiz-xp-earned">⭐ ربحت <strong>${qs.xp || 0}</strong> نقطة في هذا الاختبار</p>
         <div class="feedback-actions" style="justify-content: center;">
+          ${wrongList.length ? '<button type="button" class="btn btn-secondary" id="retryWrongQuizBtn">أعد الأسئلة التي أخطأت فيها فقط</button>' : ''}
           <button type="button" class="btn btn-primary" id="retakeQuizBtn">اختبار جديد بأسئلة مختلفة</button>
           <button type="button" class="btn btn-outline" id="backToVocabBtn">مراجعة المفردات</button>
         </div>
+        ${reviewHtml}
       </div>
     `;
 
+    document.getElementById('retryWrongQuizBtn')?.addEventListener('click', () => {
+      state.quizState = {
+        ...qs,
+        questions: wrongList.map((w) => w.q),
+        currentIndex: 0,
+        score: 0,
+        answered: false,
+        selectedOption: null,
+        finished: false,
+        matching: null,
+        wrong: [],
+        run: 0,
+        xp: 0,
+        retry: true
+      };
+      renderQuizSection();
+    });
     document.getElementById('retakeQuizBtn')?.addEventListener('click', () => {
       initQuizState(unit);
       renderQuizSection();
@@ -5238,7 +5291,14 @@ function renderMcqQuestion(q, qs, progressPercent) {
 
       <h3 class="quiz-question-ar">${escapeBiDiHtml(q.questionAr)}</h3>
       ${q.promptEn ? `<div class="quiz-prompt-en ltr" dir="ltr">${escapeHtml(q.promptEn)}</div>` : ''}
-      ${q.contextHintAr ? `<p class="quiz-context-hint">تلميح المعنى: ${escapeHtml(q.contextHintAr)}</p>` : ''}
+      ${
+        q.contextHintAr
+          ? qs.answered
+            ? `<p class="quiz-context-hint">المعنى: ${escapeHtml(q.contextHintAr)}</p>`
+            : `<button type="button" class="btn btn-ghost btn-sm quiz-hint-btn" id="quizHintBtn">💡 أحتاج تلميحاً</button>
+               <p class="quiz-context-hint hidden" id="quizHintText">تلميح المعنى: ${escapeHtml(q.contextHintAr)}</p>`
+          : ''
+      }
 
       <div class="quiz-options">${optionsHtml}</div>
 
@@ -5246,7 +5306,7 @@ function renderMcqQuestion(q, qs, progressPercent) {
         qs.answered
           ? `
             <div class="quiz-feedback-box ${isCorrect ? 'correct' : 'wrong'}" role="status">
-              <strong>${isCorrect ? 'إجابة صحيحة ✓' : 'إجابة غير صحيحة'}</strong>
+              <strong>${isCorrect ? pickCheer(qs.run) : 'ليست صحيحة — لا بأس، هكذا نتعلم 💡'}</strong>
               <div>${escapeBiDiHtml(q.explanationAr || '')}</div>
             </div>
             <div class="quiz-next-row">
@@ -5268,8 +5328,23 @@ function renderMcqQuestion(q, qs, progressPercent) {
       qs.answered = true;
       if (chosen === q.correctIndex) {
         qs.score += 1;
+        qs.run = (qs.run || 0) + 1;
+        quizXp(qs, 5);
+        gameCelebrate(qs.run >= 3 ? 'medium' : 'small');
+        playGameSound('good');
+      } else {
+        qs.run = 0;
+        qs.wrong.push({
+          q,
+          questionAr: q.questionAr,
+          promptEn: q.promptEn,
+          correct: q.options?.[q.correctIndex] || '',
+          explanationAr: q.explanationAr
+        });
+        playGameSound('bad');
       }
       renderQuizSection();
+      requestAnimationFrame(() => el.quizContainer.querySelector('.quiz-feedback-box')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
     });
   });
 
@@ -5278,6 +5353,11 @@ function renderMcqQuestion(q, qs, progressPercent) {
     initQuizState(unit);
     renderQuizSection();
     showToast(`تم تجهيز نموذج اختبار جديد #${state.quizState.attemptNumber} بأسئلة مختلفة ✓`);
+  });
+
+  document.getElementById('quizHintBtn')?.addEventListener('click', (ev) => {
+    ev.currentTarget.classList.add('hidden');
+    document.getElementById('quizHintText')?.classList.remove('hidden');
   });
 
   document.getElementById('nextQuizBtn')?.addEventListener('click', advanceQuiz);
@@ -5413,6 +5493,20 @@ function renderMatchingQuestion(q, qs, progressPercent) {
             // نمنح الدرجة عند إكمال التوصيل بنجاح (أو مع خطأ واحد بحد أقصى)
             if (m.mistakes <= 1) {
               qs.score += 1;
+              qs.run = (qs.run || 0) + 1;
+              quizXp(qs, 8);
+              gameCelebrate('medium');
+              playGameSound('good');
+            } else {
+              qs.run = 0;
+              quizXp(qs, 3);
+              qs.wrong.push({
+                q,
+                questionAr: q.questionAr,
+                correct: (q.pairs || []).map((p) => `${p.en} = ${p.ar}`).join(' | '),
+                explanationAr: q.explanationAr
+              });
+              playGameSound('bad');
             }
           }
           renderQuizSection();
@@ -5459,16 +5553,28 @@ function advanceQuiz() {
     trackStudyEvent('quizzesCompleted');
     const total = qs.questions.length;
     const percent = Math.round((qs.score / total) * 100);
-    const prev = state.progress.quizScores[qs.unitId];
-    state.progress.quizScores[qs.unitId] = {
-      bestScore: prev ? Math.max(prev.bestScore, qs.score) : qs.score,
-      total,
-      bestPercent: prev ? Math.max(prev.bestPercent, percent) : percent,
-      attempts: (prev?.attempts || 0) + 1,
-      lastUpdated: Date.now()
-    };
-    saveProgress();
-    updateHomeStats();
+    if (!qs.retry) {
+      const prev = state.progress.quizScores[qs.unitId];
+      state.progress.quizScores[qs.unitId] = {
+        bestScore: prev ? Math.max(prev.bestScore, qs.score) : qs.score,
+        total,
+        bestPercent: prev ? Math.max(prev.bestPercent, percent) : percent,
+        attempts: (prev?.attempts || 0) + 1,
+        lastUpdated: Date.now()
+      };
+      saveProgress();
+      updateHomeStats();
+    }
+    game.quizzes = (game.quizzes || 0) + (qs.retry ? 0 : 1);
+    if (percent === 100 && !qs.retry) game.perfect = (game.perfect || 0) + 1;
+    quizXp(qs, qs.retry ? 5 : percent === 100 ? 30 : 10);
+    if (percent >= 70) {
+      gameCelebrate(percent === 100 ? 'big' : 'medium');
+      playGameSound('win');
+    }
+    gameCheckBadges();
+    saveGame();
+    renderEngagement();
   }
 
   renderQuizSection();
@@ -6221,7 +6327,7 @@ function openRegisterModal() {
   if (el.registerEmailInput) el.registerEmailInput.value = existing?.email || '';
   if (el.registerPhoneInput) el.registerPhoneInput.value = existing?.phone || '';
   if (el.registerNewsletterCheck) {
-    el.registerNewsletterCheck.checked = existing ? Boolean(existing.newsletter) : true;
+    el.registerNewsletterCheck.checked = existing ? Boolean(existing.newsletter) : false;
   }
   el.registerModal?.classList.remove('hidden');
 }
@@ -7509,6 +7615,8 @@ function bindGlobalEvents() {
     state.progress = getDefaultProgress();
     state.progress.customBookUrl = preservedBookUrl;
     state.pronunciationFeedback = {};
+    game = getDefaultGame();
+    saveGame();
     saveProgress();
     renderHomeView();
     showToast('تمت إعادة تعيين التقدم بنجاح.');
@@ -8545,7 +8653,7 @@ function renderPrintableExamHtml(model) {
                 ${unitTagsOn ? `<span class="exam-q-unit-tag ltr" dir="ltr">U${q.unitId}</span>` : ''}
               </div>
               ${q.promptEn ? `<div class="exam-q-prompt-en">${escapeHtml(q.promptEn)}</div>` : ''}
-              ${!enOnly && q.contextHintAr ? `<p class="exam-q-hint">تلميح المعنى: ${escapeHtml(q.contextHintAr)}</p>` : ''}
+              
               <div class="exam-q-options">${optsHtml}</div>
             </div>
           `;
@@ -8701,7 +8809,7 @@ function buildWordCompatibleExamHtml(model) {
                   ${q.num}. ${escapeHtml(q.questionAr)}
                   ${unitTagsOn ? `<span style="font-size:9pt; color:#475569; font-weight:normal;"> [U${q.unitId}]</span>` : ''}
                   ${q.promptEn ? `<div style="direction:ltr; text-align:left; font-family:Calibri, Arial, sans-serif; font-size:11pt; margin-top:4pt; color:#0F172A;">${escapeHtml(q.promptEn)}</div>` : ''}
-                  ${!enOnly && q.contextHintAr ? `<div style="font-size:9.5pt; font-weight:normal; color:#475569; margin-top:3pt;">تلميح المعنى: ${escapeHtml(q.contextHintAr)}</div>` : ''}
+                  
                 </td>
               </tr>
               <tr>${optCell(0)}${optCell(1)}</tr>
@@ -9124,6 +9232,274 @@ document.addEventListener('DOMContentLoaded', () => {
   bindOfflineEvents();
   bindBookViewerEvents();
   bindExamBuilderEvents();
+  bindEngagementEvents();
   registerServiceWorker();
   loadAppData();
 });
+
+/* ==========================================================================
+   التحفيز: النقاط، الهدف اليومي، سلسلة الأيام، الشارات، الاحتفال
+   ========================================================================== */
+
+const GAME_BADGES = [
+  { id: 'first_quiz', icon: '🎯', title: 'أول اختبار', desc: 'أنهِ أول اختبار لك' },
+  { id: 'perfect_quiz', icon: '🏆', title: 'درجة كاملة', desc: 'احصل على 100% في اختبار' },
+  { id: 'goal_day', icon: '✅', title: 'هدف اليوم', desc: 'أكمل هدفك اليومي' },
+  { id: 'streak_3', icon: '🔥', title: '3 أيام متتالية', desc: 'ادرس 3 أيام متتالية' },
+  { id: 'streak_7', icon: '⚡', title: 'أسبوع كامل', desc: 'ادرس 7 أيام متتالية' },
+  { id: 'words_10', icon: '🎙️', title: '10 كلمات منطوقة', desc: 'انطق 10 كلمات بشكل صحيح' },
+  { id: 'words_50', icon: '🌟', title: '50 كلمة منطوقة', desc: 'انطق 50 كلمة بشكل صحيح' },
+  { id: 'xp_500', icon: '💎', title: '500 نقطة', desc: 'اجمع 500 نقطة' }
+];
+
+const TAB_LABELS_AR = {
+  conversation: 'الاستماع والمحادثة',
+  vocab: 'المفردات والنطق',
+  grammar: 'القواعد',
+  extras: 'دروس إضافية',
+  quiz: 'الاختبار'
+};
+
+const CHEERS = ['أحسنت! ✓', 'رائع! ✓', 'ممتاز! ✓', 'إجابة صحيحة ✓'];
+
+function getDefaultGame() {
+  return {
+    xp: 0,
+    streak: 0,
+    bestStreak: 0,
+    lastDay: '',
+    dailyDay: '',
+    dailyXp: 0,
+    badges: {},
+    quizzes: 0,
+    perfect: 0,
+    lastUnit: 0,
+    lastTab: 'conversation',
+    sound: true
+  };
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(GAME_KEY);
+    if (!raw) return getDefaultGame();
+    return { ...getDefaultGame(), ...JSON.parse(raw) };
+  } catch {
+    return getDefaultGame();
+  }
+}
+
+let game = loadGame();
+
+function saveGame() {
+  try {
+    localStorage.setItem(GAME_KEY, JSON.stringify(game));
+  } catch {
+    /* تجاهل */
+  }
+}
+
+function gameDayKey(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function gameLevel() {
+  return Math.floor(game.xp / 100) + 1;
+}
+
+function pickCheer(run) {
+  if (run >= 3) return `🔥 ${run} إجابات صحيحة متتالية!`;
+  return CHEERS[Math.floor(Math.random() * CHEERS.length)];
+}
+
+function quizXp(qs, n) {
+  qs.xp = (qs.xp || 0) + n;
+  gameAddXp(n, 'quiz');
+}
+
+function gameRememberPlace(unitId, tab) {
+  if (!unitId) return;
+  game.lastUnit = unitId;
+  game.lastTab = tab || 'conversation';
+  saveGame();
+}
+
+function gameAddXp(amount) {
+  const today = gameDayKey();
+  const notes = [];
+  if (game.lastDay !== today) {
+    const y = gameDayKey(new Date(Date.now() - 86400000));
+    game.streak = game.lastDay === y ? (game.streak || 0) + 1 : 1;
+    game.bestStreak = Math.max(game.bestStreak || 0, game.streak);
+    game.lastDay = today;
+  }
+  if (game.dailyDay !== today) {
+    game.dailyDay = today;
+    game.dailyXp = 0;
+  }
+  const levelBefore = gameLevel();
+  const before = game.dailyXp;
+  game.dailyXp += amount;
+  game.xp += amount;
+  if (before < DAILY_GOAL_XP && game.dailyXp >= DAILY_GOAL_XP) {
+    notes.push('🎉 أكملت هدف اليوم!');
+    gameCelebrate('big');
+    playGameSound('win');
+  }
+  if (gameLevel() > levelBefore) {
+    notes.push(`🚀 وصلت للمستوى ${gameLevel()}!`);
+    gameCelebrate('big');
+  }
+  notes.push(...gameCheckBadges(true));
+  saveGame();
+  renderEngagement();
+  floatXpPop(amount);
+  if (notes.length) showToast(notes.join(' • '));
+}
+
+function gameCheckBadges(silent = false) {
+  const unlocked = [];
+  const pronounced = Object.keys(state.progress?.pronouncedWords || {}).length;
+  const checks = {
+    first_quiz: game.quizzes >= 1,
+    perfect_quiz: game.perfect >= 1,
+    goal_day: game.dailyDay === gameDayKey() && game.dailyXp >= DAILY_GOAL_XP,
+    streak_3: (game.streak || 0) >= 3,
+    streak_7: (game.streak || 0) >= 7,
+    words_10: pronounced >= 10,
+    words_50: pronounced >= 50,
+    xp_500: game.xp >= 500
+  };
+  GAME_BADGES.forEach((b) => {
+    if (checks[b.id] && !game.badges[b.id]) {
+      game.badges[b.id] = Date.now();
+      unlocked.push(`🏅 شارة جديدة: ${b.title}`);
+    }
+  });
+  if (unlocked.length) {
+    gameCelebrate('big');
+    if (!silent) showToast(unlocked.join(' • '));
+  }
+  return unlocked;
+}
+
+function renderEngagement() {
+  const card = document.getElementById('engageCard');
+  if (!card) return;
+  const today = gameDayKey();
+  const dailyXp = game.dailyDay === today ? game.dailyXp : 0;
+  const goalPct = Math.min(100, Math.round((dailyXp / DAILY_GOAL_XP) * 100));
+  const ring = document.getElementById('goalRing');
+  if (ring) ring.style.setProperty('--p', String(goalPct));
+  ring?.classList.toggle('is-done', goalPct >= 100);
+  const setText = (id, v) => {
+    const n = document.getElementById(id);
+    if (n) n.textContent = v;
+  };
+  setText('goalRingText', `${Math.min(dailyXp, DAILY_GOAL_XP)}/${DAILY_GOAL_XP}`);
+  const y = gameDayKey(new Date(Date.now() - 86400000));
+  const streakAlive = game.lastDay === today || game.lastDay === y;
+  setText('engageStreak', String(streakAlive ? game.streak || 0 : 0));
+  setText('engageXp', String(game.xp));
+  setText('engageLevel', String(gameLevel()));
+  const fill = document.getElementById('levelFill');
+  if (fill) fill.style.width = `${game.xp % 100}%`;
+
+  if (goalPct >= 100) {
+    setText('engageHello', '🎉 أنجزت هدف اليوم!');
+    setText('engageSub', 'أحسنت! كل نقطة إضافية ترفع مستواك.');
+  } else if (game.xp === 0) {
+    setText('engageHello', 'أهلاً بك! 👋');
+    setText('engageSub', `اجمع ${DAILY_GOAL_XP} نقطة اليوم من الاستماع والنطق والاختبارات.`);
+  } else {
+    setText('engageHello', 'أهلاً بعودتك! 💪');
+    setText('engageSub', `باقي ${DAILY_GOAL_XP - dailyXp} نقطة لإكمال هدف اليوم.`);
+  }
+
+  const cta = document.getElementById('continueBtn');
+  if (cta) {
+    const u = (state.data?.units || []).find((x) => x.id === game.lastUnit);
+    cta.textContent = u ? `▶ تابع: ${u.number} — ${TAB_LABELS_AR[game.lastTab] || ''}` : '▶ ابدأ الوحدة 1';
+  }
+  const snd = document.getElementById('soundToggleBtn');
+  if (snd) {
+    snd.textContent = game.sound ? '🔊' : '🔇';
+    snd.setAttribute('aria-pressed', String(game.sound));
+  }
+  const row = document.getElementById('badgeRow');
+  if (row) {
+    row.innerHTML = GAME_BADGES.map(
+      (b) =>
+        `<span class="badge-chip${game.badges[b.id] ? ' is-on' : ''}" title="${escapeHtml(b.desc)}"><span aria-hidden="true">${game.badges[b.id] ? b.icon : '🔒'}</span><span>${escapeHtml(b.title)}</span></span>`
+    ).join('');
+  }
+}
+
+function bindEngagementEvents() {
+  document.getElementById('continueBtn')?.addEventListener('click', () => {
+    const units = state.data?.units || [];
+    const u = units.find((x) => x.id === game.lastUnit) || units[0];
+    if (u) openUnit(u.id, game.lastUnit ? game.lastTab : 'conversation');
+  });
+  document.getElementById('soundToggleBtn')?.addEventListener('click', () => {
+    game.sound = !game.sound;
+    saveGame();
+    renderEngagement();
+    if (game.sound) playGameSound('good');
+  });
+}
+
+function gameCelebrate(size = 'small') {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const n = { small: 14, medium: 34, big: 70 }[size] || 14;
+  const colors = ['#0F9D8A', '#F59E0B', '#EF4444', '#3B82F6', '#A855F7', '#22C55E'];
+  const layer = document.createElement('div');
+  layer.className = 'confetti-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < n; i += 1) {
+    const p = document.createElement('i');
+    p.style.left = `${Math.random() * 100}%`;
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = `${Math.random() * 0.25}s`;
+    p.style.setProperty('--dx', `${Math.round(Math.random() * 160 - 80)}px`);
+    layer.appendChild(p);
+  }
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 2000);
+}
+
+function floatXpPop(amount) {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const pop = document.createElement('div');
+  pop.className = 'xp-pop';
+  pop.textContent = `+${amount} ⭐`;
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 1200);
+}
+
+let gameAudioCtx = null;
+function playGameSound(kind) {
+  if (!game.sound) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    gameAudioCtx = gameAudioCtx || new AC();
+    const notes = { good: [659, 880], bad: [260], win: [523, 659, 784, 1047] }[kind] || [659];
+    notes.forEach((f, i) => {
+      const o = gameAudioCtx.createOscillator();
+      const g = gameAudioCtx.createGain();
+      const t = gameAudioCtx.currentTime + i * 0.1;
+      o.type = kind === 'bad' ? 'triangle' : 'sine';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g).connect(gameAudioCtx.destination);
+      o.start(t);
+      o.stop(t + 0.2);
+    });
+  } catch {
+    /* تجاهل */
+  }
+}

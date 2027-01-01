@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=33-dev" />
+  <link rel="stylesheet" href="./styles.css?v=34-dev" />
 </head>
 <body>
   <div class="dev-env-ribbon" role="status">
@@ -81,6 +81,29 @@
 
     <!-- الصفحة الرئيسية -->
     <section id="homeView" class="view hidden" aria-label="الصفحة الرئيسية">
+      <!-- بطاقة التحفيز: الهدف اليومي والنقاط وسلسلة الأيام والشارات -->
+      <section class="engage-card" id="engageCard" aria-label="تقدمك وتحفيزك">
+        <div class="engage-top">
+          <div class="engage-greet">
+            <p class="engage-hello" id="engageHello">أهلاً بك 👋</p>
+            <p class="engage-sub" id="engageSub">ابدأ رحلتك اليوم واجمع نقاطك.</p>
+          </div>
+          <div class="goal-ring" id="goalRing" style="--p:0" role="img" aria-label="هدف اليوم">
+            <span class="goal-ring-num ltr" dir="ltr" id="goalRingText">0/50</span>
+            <small>هدف اليوم</small>
+          </div>
+        </div>
+        <div class="engage-chips">
+          <span class="engage-chip" title="أيام متتالية">🔥 <strong id="engageStreak">0</strong> يوم</span>
+          <span class="engage-chip" title="مجموع النقاط">⭐ <strong id="engageXp">0</strong> نقطة</span>
+          <span class="engage-chip">المستوى <strong id="engageLevel">1</strong></span>
+          <button type="button" class="engage-sound" id="soundToggleBtn" aria-pressed="true" aria-label="الأصوات والمؤثرات">🔊</button>
+        </div>
+        <div class="level-track" aria-hidden="true"><div class="level-fill" id="levelFill"></div></div>
+        <button type="button" class="btn btn-primary engage-cta" id="continueBtn">ابدأ الوحدة 1</button>
+        <div class="badge-row" id="badgeRow" aria-label="الشارات"></div>
+      </section>
+
       <!-- بطاقة الترحيب ونسبة الإنجاز العام -->
       <section class="hero-card" aria-labelledby="homeHeading">
         <div class="hero-top">
@@ -113,6 +136,8 @@
           </div>
         </div>
 
+        <details class="home-tools">
+          <summary>⚙️ أدوات وإعدادات (وقت الدراسة • تسجيل • العمل بدون اتصال)</summary>
         <div class="study-time-strip" id="studyTimeStrip" aria-label="عدّاد وقت الدراسة النشط">
           <div class="study-time-pill">
             <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -159,6 +184,7 @@
             </div>
           </div>
         </div>
+        </details>
       </section>
 
       <!-- شبكة الوحدات -->
@@ -630,7 +656,7 @@
         </div>
 
         <label class="checkbox-row">
-          <input type="checkbox" id="registerNewsletterCheck" checked />
+          <input type="checkbox" id="registerNewsletterCheck" />
           <span>أرغب بالاشتراك في النشرة البريدية للتحديثات والدروس الجديدة</span>
         </label>
 
@@ -838,12 +864,12 @@
     </div>
   </div>
 
-  <!-- نافذة منشئ الاختبار الشامل القابل للطباعة (PDF) -->
+  <!-- نافذة منشئ الاختبار الشامل (PDF / MS Word) -->
   <div class="modal-backdrop hidden" id="examBuilderModal" role="dialog" aria-modal="true" aria-labelledby="examBuilderModalTitle">
     <div class="modal-sheet exam-builder-sheet">
       <div class="modal-header">
         <div>
-          <h2 id="examBuilderModalTitle">منشئ الاختبار الشامل القابل للطباعة (PDF)</h2>
+          <h2 id="examBuilderModalTitle">منشئ الاختبار الشامل (PDF / MS Word)</h2>
           <p class="modal-subtitle">خصّص الوحدات، نسبة التركيز لكل وحدة، ونوع وعدد الأسئلة ثم اطبعه أو احفظه كملف PDF</p>
         </div>
         <button type="button" class="icon-btn" id="closeExamBuilderBtn" aria-label="إغلاق">
@@ -1013,6 +1039,6 @@
   <section id="examPrintSheet" class="exam-print-root" aria-hidden="true"></section>
 
   <script src="./vendor/pdf.min.js" defer></script>
-  <script src="./app.js?v=33-dev" defer></script>
+  <script src="./app.js?v=34-dev" defer></script>
 </body>
 </html>
