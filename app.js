@@ -4,17 +4,17 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_dev_progress_v2';
-const DATA_URL = './units_data.json?v=35-dev';
-const TTS_MANIFEST_URL = './assets/tts/tts_manifest.json?v=35-dev';
-const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v35';
+const DATA_URL = './units_data.json?v=36-dev';
+const TTS_MANIFEST_URL = './assets/tts/tts_manifest.json?v=36-dev';
+const OFFLINE_CORE_CACHE = 'en-review-g8-dev-v36';
 const OFFLINE_MEDIA_CACHE = 'en-review-g8-dev-media-v1';
 const OFFLINE_CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=35-dev',
-  './app.js?v=35-dev',
-  './units_data.json?v=35-dev',
-  './assets/tts/tts_manifest.json?v=35-dev',
+  './styles.css?v=36-dev',
+  './app.js?v=36-dev',
+  './units_data.json?v=36-dev',
+  './assets/tts/tts_manifest.json?v=36-dev',
   './vendor/pdf.min.js',
   './vendor/pdf.worker.min.js',
   './manifest.json',
@@ -346,7 +346,7 @@ const el = {
 function loadSavedAccent() {
   try {
     const a = localStorage.getItem('en_review_g8_accent_v1');
-    return a === 'uk' ? 'uk' : 'us';
+    return a === 'uk' || a === 'us_m' ? a : 'us';
   } catch {
     return 'us';
   }
@@ -1120,6 +1120,7 @@ function scoreEnglishVoice(voice, accent) {
   if (/enhanced|premium|siri/.test(name)) score += 50;
   if (/google (us|uk) english/.test(name)) score += 45;
   if (/aria|jenny|guy|sonia|ryan|samantha|ava|zoe|allison|daniel|karen|moira|serena|kate/.test(name)) score += 35;
+  if (accent === 'us_m' && /christopher|andrew|brian|guy|eric|steffan|david|mark|alex|daniel|male/.test(name)) score += 40;
   if (voice.localService === false) score += 10;
 
   // استبعاد الأصوات الآلية الرديئة
@@ -1185,7 +1186,7 @@ async function getNeuralTtsAudioUrl(text, lang = 'en', voiceOverride = '') {
     manifest.en?.[normalizeTtsLookupKey(text)] ||
     manifest.en?.[normalizeTtsLookupKey(cleanEnglishForSpeech(text))];
   if (!sid) return '';
-  const dir = state.accent === 'uk' ? 'uk' : 'us';
+  const dir = state.accent === 'uk' ? 'uk' : state.accent === 'us_m' ? 'us_m' : 'us';
   return `./assets/tts/${dir}/${sid}.mp3`;
 }
 
@@ -7629,7 +7630,8 @@ function bindGlobalEvents() {
 
   document.querySelectorAll('[data-accent]').forEach((pill) => {
     pill.addEventListener('click', () => {
-      const accent = pill.dataset.accent === 'uk' ? 'uk' : 'us';
+      const raw = pill.dataset.accent;
+      const accent = raw === 'uk' ? 'uk' : raw === 'us_m' ? 'us_m' : 'us';
       state.accent = accent;
       try {
         localStorage.setItem('en_review_g8_accent_v1', accent);
@@ -7639,7 +7641,13 @@ function bindGlobalEvents() {
       document.querySelectorAll('[data-accent]').forEach((p) => {
         p.classList.toggle('active', p.dataset.accent === accent);
       });
-      showToast(accent === 'uk' ? 'تم التبديل إلى النطق البريطاني (UK) ✓' : 'تم التبديل إلى النطق الأمريكي (US) ✓');
+      const accentMsg =
+        accent === 'uk'
+          ? 'تم التبديل إلى النطق البريطاني — Sonia (UK) ✓'
+          : accent === 'us_m'
+            ? 'تم التبديل إلى النطق الأمريكي الرجالي الواضح — Christopher (US) ✓'
+            : 'تم التبديل إلى النطق الأمريكي — Ava (US) ✓';
+      showToast(accentMsg);
     });
   });
 

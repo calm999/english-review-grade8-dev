@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=35-dev" />
+  <link rel="stylesheet" href="./styles.css?v=36-dev" />
 </head>
 <body>
   <div class="dev-env-ribbon" role="status">
@@ -307,9 +307,10 @@
         <div class="vocab-toolbar" id="vocabToolbar">
           <div class="vocab-search-row">
             <input type="search" id="vocabSearchInput" class="text-input" placeholder="ابحث عن كلمة بالإنجليزية أو معناها بالعربية..." aria-label="بحث في مفردات الوحدة" />
-            <div class="accent-bar" role="group" aria-label="لهجة النطق البشري">
-              <span class="accent-label" id="audioSourceLabel">صوت ناطق أصلي:</span>
-              <button type="button" class="accent-pill active" data-accent="us">أمريكي US</button>
+            <div class="accent-bar" role="group" aria-label="لهجة وصوت النطق الإنجليزي">
+              <span class="accent-label" id="audioSourceLabel">صوت النطق الإنجليزي:</span>
+              <button type="button" class="accent-pill active" data-accent="us">أمريكي US (أنثى)</button>
+              <button type="button" class="accent-pill" data-accent="us_m">أمريكي US (رجل • واضح)</button>
               <button type="button" class="accent-pill" data-accent="uk">بريطاني UK</button>
             </div>
           </div>
@@ -335,11 +336,17 @@
           <summary>
             <span style="display:inline-flex;align-items:center;gap:6px;">
               <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-              <span>إعدادات صوت الشرح العربي</span>
+              <span>إعدادات أصوات القواعد (عربي / إنجليزي)</span>
             </span>
             <span aria-hidden="true">▾</span>
           </summary>
           <div class="grammar-voice-bar">
+            <div class="accent-bar grammar-en-accent-bar" role="group" aria-label="صوت النطق الإنجليزي">
+              <span class="accent-label">صوت النطق الإنجليزي:</span>
+              <button type="button" class="accent-pill active" data-accent="us">أمريكي US (أنثى)</button>
+              <button type="button" class="accent-pill" data-accent="us_m">أمريكي US (رجل • واضح)</button>
+              <button type="button" class="accent-pill" data-accent="uk">بريطاني UK</button>
+            </div>
             <div class="grammar-voice-controls">
               <label for="arabicVoiceSelect" class="grammar-voice-label">صوت الشرح العربي:</label>
               <select id="arabicVoiceSelect" class="voice-select" aria-label="اختيار صوت المتحدث العربي"></select>
@@ -1057,6 +1064,6 @@
   <section id="examPrintSheet" class="exam-print-root" aria-hidden="true"></section>
 
   <script src="./vendor/pdf.min.js" defer></script>
-  <script src="./app.js?v=35-dev" defer></script>
+  <script src="./app.js?v=36-dev" defer></script>
 </body>
 </html>

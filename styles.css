@@ -7547,3 +7547,14 @@ body[data-app-mode="classic"] .xp-pop {
   display: none !important;
 }
 
+/* شريط اختيار صوت النطق الإنجليزي (3 خيارات متجاوبة بدون قص) */
+.accent-bar {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.grammar-en-accent-bar {
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+
